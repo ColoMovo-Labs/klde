@@ -1002,6 +1002,7 @@
   "settings.updates.components": "owoDE 与子系统当前版本",
   "settings.updates.not-installed": "未安装",
   "settings.updates.pending": "可更新软件包列表",
+  "settings.updates.msg.check-fail": "无法检查软件包更新。",
   "settings.updates.msg.refresh-fail": "软件源索引刷新未完成。",
   "settings.updates.msg.upgraded": "软件包更新完成。",
   "settings.updates.msg.upgrade-fail": "软件包升级失败。",

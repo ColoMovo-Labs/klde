@@ -1002,6 +1002,7 @@
   "settings.updates.components": "Installed owoDE & subsystem versions",
   "settings.updates.not-installed": "Not installed",
   "settings.updates.pending": "Available package updates",
+  "settings.updates.msg.check-fail": "Could not check for package updates.",
   "settings.updates.msg.refresh-fail": "Repository refresh did not complete.",
   "settings.updates.msg.upgraded": "Packages updated.",
   "settings.updates.msg.upgrade-fail": "Package upgrade failed.",
