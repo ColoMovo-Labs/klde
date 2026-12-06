@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.owode
+Exec=/usr/libexec/owode-settings-portal

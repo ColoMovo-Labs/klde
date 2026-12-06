@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=owoDE Image Viewer
+Name[zh_CN]=owoDE 图片查看器
+Comment=Open, zoom and rotate images
+Comment[zh_CN]=打开、缩放和旋转图片
+Exec=owode-utilities --viewer %f
+Icon=image-viewer
+Categories=Graphics;Viewer;
+Terminal=false
+StartupNotify=true
+MimeType=image/png;image/jpeg;image/webp;image/bmp;image/gif;image/svg+xml;

@@ -1,0 +1,8 @@
+<RCC><qresource prefix="/qml">
+<file alias="Main.qml">qml/Main.qml</file>
+<file alias="Theme.qml">qml/Theme.qml</file>
+<file alias="CalcButton.qml">qml/CalcButton.qml</file>
+<file alias="StandardCalcView.qml">qml/StandardCalcView.qml</file>
+<file alias="HandwritingView.qml">qml/HandwritingView.qml</file>
+<file alias="HandwritingPad.qml">qml/HandwritingPad.qml</file>
+</qresource></RCC>

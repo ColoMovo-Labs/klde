@@ -7,7 +7,133 @@ SPDX-FileCopyrightText = "2026 KLDE contributors"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
 [[annotations]]
+path = ["apps/calculator/vendor/lingmo-programmer/*.cpp", "apps/calculator/vendor/lingmo-programmer/*.h"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 LingmoOS Contributors"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
 path = ["*.md", "docs/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 KLDE contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["apps/files/vendor/lingmo-filemanager/model/*.h", "apps/files/vendor/lingmo-filemanager/model/*.cpp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Reion Wong <reionwong@gmail.com>", "2026 LingmoOS Contributors"]
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ["apps/files/vendor/lingmo-filemanager/LICENSE"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Reion Wong <reionwong@gmail.com>"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+[[annotations]]
+path = ["assets/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 KLDE contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["assets/fonts/glow-sans/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2020 Celestial Phineas"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["assets/fonts/roboto-condensed/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2011 The Roboto Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["packaging/lockscreen/org.owode.shell/contents/lockscreen/Greeter.qml"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2011 Martin Gräßlin", "2023 Nate Graham", "2026 KLDE contributors"]
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+path = ["packaging/lockscreen/org.owode.shell/contents/lockscreen/PasswordSync.qml", "packaging/lockscreen/org.owode.shell/contents/lockscreen/qmldir"]
+precedence = "override"
+SPDX-FileCopyrightText = "2025 Yifan Zhu"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+path = ["assets/fonts/comfortaa/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2011 The Comfortaa Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["assets/fonts/rubik/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2015 The Rubik Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["tests/native/protocols/fake-input.xml"]
+precedence = "override"
+SPDX-FileCopyrightText = "2015 Martin Gräßlin"
+SPDX-License-Identifier = "LGPL-2.1-or-later"
+
+[[annotations]]
+path = ["assets/fonts/google-sans-flex/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2025 The Google Sans Flex Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["third_party/material-color-utilities/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2021-2025 Google LLC"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["third_party/material-color-utilities/upstream.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 owoDE contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["third_party/dux-qml-common/**", "design/Owo/Vendor/Dux/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2025-2026 Avenge Media LLC"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["third_party/dux-qml-common/upstream.json", "assets/fonts/material-symbols/upstream.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 owoDE contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["assets/fonts/material-symbols/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "Google LLC and Material Symbols authors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["design/Owo/Vendor/Dux/Common/Fonts.qml"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 owoDE contributors"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ["assets/fonts/material-symbols/upstream.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 owoDE contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["third_party/prism-ui/**", "design/Owo/Materials/shaders/liquid_glass.frag"]
+precedence = "override"
+SPDX-FileCopyrightText = ["Prism UI contributors", "2026 owoDE contributors"]
+SPDX-License-Identifier = "GPL-3.0-only"
+
+[[annotations]]
+path = ["third_party/prism-ui/upstream.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 owoDE contributors"
 SPDX-License-Identifier = "CC-BY-SA-4.0"

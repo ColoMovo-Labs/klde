@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Plugins]
+blurEnabled=true
+owode-gesturesEnabled=true
+overviewEnabled=true
+
+[TabBox]
+LayoutName=org.owode.switcher

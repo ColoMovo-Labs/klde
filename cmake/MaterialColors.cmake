@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+find_package(absl CONFIG REQUIRED)
+set(material_colors_root "${CMAKE_SOURCE_DIR}/third_party/material-color-utilities")
+file(READ "${material_colors_root}/upstream.json" material_colors_provenance)
+string(JSON material_colors_count LENGTH "${material_colors_provenance}" files)
+math(EXPR material_colors_last "${material_colors_count} - 1")
+foreach(index RANGE ${material_colors_last})
+    string(JSON path MEMBER "${material_colors_provenance}" files ${index})
+    string(JSON expected GET "${material_colors_provenance}" files "${path}")
+    file(SHA256 "${material_colors_root}/${path}" actual)
+    if(NOT actual STREQUAL expected)
+        message(FATAL_ERROR "Material Color Utilities source mismatch: ${path}")
+    endif()
+endforeach()
+file(GLOB_RECURSE material_colors_sources CONFIGURE_DEPENDS "${material_colors_root}/cpp/*.cc")
+add_library(owode_material_colors STATIC ${material_colors_sources})
+# The upstream temperature header relies on <optional> being present first.
+# Supply that build context without changing the audited upstream bytes.
+target_precompile_headers(owode_material_colors PRIVATE <optional>)
+set_target_properties(owode_material_colors PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(owode_material_colors PUBLIC "${material_colors_root}")
+target_link_libraries(owode_material_colors PUBLIC absl::strings absl::flat_hash_map)

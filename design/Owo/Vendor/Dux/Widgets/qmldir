@@ -1,0 +1,13 @@
+module Owo.Vendor.Dux.Widgets
+DButton 1.0 DButton.qml
+DIcon 1.0 DIcon.qml
+DRipple 1.0 DRipple.qml
+DSpinner 1.0 DSpinner.qml
+DToggle 1.0 DToggle.qml
+DTooltipHost 1.0 DTooltipHost.qml
+DTooltipV2 1.0 DTooltipV2.qml
+FocusRing 1.0 FocusRing.qml
+StateLayer 1.0 StateLayer.qml
+StyledButton 1.0 StyledButton.qml
+StyledRect 1.0 StyledRect.qml
+StyledText 1.0 StyledText.qml

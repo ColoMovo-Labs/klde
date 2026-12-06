@@ -1,0 +1,10 @@
+{
+  "KPackageStructure": "KWin/WindowSwitcher",
+  "KPlugin": {
+    "Id": "org.owode.switcher",
+    "Name": "owoDE Window Switcher",
+    "Name[zh_CN]": "owoDE 窗口切换器",
+    "License": "GPL-3.0-or-later"
+  },
+  "X-Plasma-API": "declarativeappletscript"
+}

@@ -1,0 +1,18 @@
+{
+  "project": "KDE KScreenLocker",
+  "version": "6.7.5",
+  "commit": "057b3774d9ad322cfccc2683ea057aed87e0f878",
+  "license": "GPL-2.0-or-later",
+  "source": "https://github.com/KDE/kscreenlocker",
+  "files_sha256": {
+    "Greeter.qml": "99abc67708ca4bf8fde0c95ce2ac2c5fc6be3884d5bac7a3b7698c7cb63835ba",
+    "PasswordSync.qml": "94fd1d117213e4ff0f7aad48eb12d8a6b937312ae190d5df583ed04c6e6841f5",
+    "qmldir": "5659e5885fdec064fbe9e615e7484c93c427624da91331e8b30c04e181acefa0"
+  },
+  "modifications": "2026-11-01: Greeter.qml defers secret replies with Qt.callLater and ignores cleared prompts, for KScreenLocker asynchronous PAM-worker compatibility. Authentication and successful exit remain system-owned. PasswordSync.qml and qmldir are unchanged. 2026-11-28: add an optional bottom-positioned account and password capsule using the Plasma password field and a focusable unlock action.",
+  "upstream_files_sha256": {
+    "Greeter.qml": "04eba130853de8a4e3541332c27e8ed17da49ad9cb4ad7ad78c4b7685fb6800f",
+    "PasswordSync.qml": "94fd1d117213e4ff0f7aad48eb12d8a6b937312ae190d5df583ed04c6e6841f5",
+    "qmldir": "5659e5885fdec064fbe9e615e7484c93c427624da91331e8b30c04e181acefa0"
+  }
+}

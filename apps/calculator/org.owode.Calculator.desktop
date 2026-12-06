@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=owoDE Calculator
+Name[zh_CN]=owoDE 计算器
+Comment=Calculator adapted from the Lingmo engine
+Exec=owode-calculator
+Icon=accessories-calculator
+Categories=Utility;Calculator;
+Terminal=false
+StartupNotify=true
+Actions=Programmer;
+
+[Desktop Action Programmer]
+Name=Programmer
+Name[zh_CN]=程序员
+Exec=owode-calculator --mode programmer

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=owoDE
+Name[zh_CN]=owoDE 桌面环境
+Comment=Experimental owoDE Wayland desktop session
+Comment[zh_CN]=实验性的 owoDE Wayland 桌面会话
+Exec=owode-session
+TryExec=owode-session
+Type=Application

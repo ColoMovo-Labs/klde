@@ -1,0 +1,140 @@
+# Debian native-session build and installed-runtime acceptance.
+"(main|feat/debian-native-session|feat/desktop-feedback)":
+  push:
+    - docker:
+        image: debian:trixie-slim
+      stages:
+        - name: build, test and package owoDE on Debian 13
+          script: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC LC_ALL=C.UTF-8
+            apt-get update
+            # CNB mounts /etc/localtime. Avoid upgrading the image's tzdata.
+            apt-get install -y --no-install-recommends --no-upgrade ca-certificates git openssh-client
+            xargs -a .circleci/packages.txt apt-get install -y --no-install-recommends --no-upgrade
+            cmake -S . -B build/cnb-deb -G Ninja -DBUILD_TESTING=ON -DOWODE_REQUIRE_SYSTEM_APPLICATIONS=ON -DOWODE_REQUIRE_NATIVE_SURFACES=ON -DOWODE_BUILD_NATIVE_TESTS=ON
+            cmake --build build/cnb-deb --parallel "$(nproc)"
+            ctest --test-dir build/cnb-deb --output-on-failure
+            clang-tidy -p build/cnb-deb src/input/Fcitx5Backend.cpp
+            clang-tidy -p build/cnb-deb src/platform/common/DisplayScaleController.cpp src/platform/common/AppearanceController.cpp
+            apt-get install -y --no-install-recommends --no-upgrade kwin-wayland kwin-dev qt6-base-private-dev extra-cmake-modules libkf6kcmutils-dev libkf6configwidgets-dev libkf6i18n-dev libdrm-dev libepoxy-dev
+            OWODE_CLOUD_EFFECTS_BUILD=1 bash tools/build-window-effects.sh
+            OWODE_DEB_NATIVE_SESSION=1 CIRCLECI=true bash tools/package-deb.sh build/cnb-deb
+            (cd artifacts/packages && sha256sum -c SHA256SUMS)
+        - name: build and verify the imported desktop applications
+          script: |
+            set -eu
+            bash tools/cloud-calculator.sh
+            bash tools/cloud-files.sh
+        - name: build and verify owoDE Terminal on KWin Wayland
+          script: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC LC_ALL=C.UTF-8
+            apt-get install -y --no-install-recommends --no-upgrade libqtermwidget-dev libutf8proc-dev libsqlite3-dev dbus-x11 xdotool imagemagick
+            bash tools/cloud-terminal.sh
+        - name: verify offline formula calculator on Qt 5 and Qt 6
+          image: python:3.12-slim-trixie
+          script: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC LC_ALL=C.UTF-8
+            apt-get update
+            apt-get install -y --no-install-recommends --no-upgrade cmake ninja-build g++ git xvfb xauth libxcb-cursor0 libgl1 libglib2.0-0t64 qt6-base-dev qt6-declarative-dev qt6-qpa-plugins qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript qtbase5-dev qtdeclarative5-dev qtquickcontrols2-5-dev qml-module-qtquick2 qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtquick-window2
+            bash tools/cloud-formula-calculator.sh
+        - name: install, smoke test and purge the Debian packages
+          image: debian:trixie
+          script: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC LC_ALL=C.UTF-8
+            apt-get update
+            # Check the normal installation contract before the minimal-runtime test.
+            mkdir -p artifacts/package-runtime
+            apt-get --simulate --install-recommends install ./artifacts/packages/*.deb > artifacts/package-runtime/default-install-plan.txt
+            grep -E '^Inst pipewire-pulse ' artifacts/package-runtime/default-install-plan.txt
+            grep -E '^Inst wireplumber ' artifacts/package-runtime/default-install-plan.txt
+            apt-get install -y --no-install-recommends --no-upgrade \
+              -o 'Dpkg::Options::=--path-include=/usr/share/doc/klde-shell-preview/*' \
+              ./artifacts/packages/*.deb ./artifacts/window-effects/*.deb desktop-file-utils xvfb xauth mesa-utils libgl1-mesa-dri xdotool libkf6service-bin libglib2.0-bin python3 python3-gi gir1.2-adw-1 git gnome-calculator kcalc imagemagick libqt6test6
+            OWODE_DEB_NATIVE_SESSION=1 CIRCLECI=true timeout 110s bash tools/login-session-smoke.sh build/cnb-deb artifacts/debian-native-session
+            timeout 75s bash tools/multi-output-smoke.sh build/cnb-deb artifacts/debian-multi-output
+            OWODE_NATIVE_SCALE_AUDIT=1 timeout 90s bash tools/native-session-smoke.sh build/cnb-deb artifacts/debian-mixed-scale
+            # The installed session dependencies include XWayland. Exercise a
+            # mixed desktop here; run the hardware scale checks in a DRM guest.
+            OWODE_NATIVE_XWAYLAND=1 OWODE_NATIVE_APP_TESTS=1 OWODE_WALLPAPER_PREVIEWS=1 timeout 420s bash tools/native-session-smoke.sh build/cnb-deb artifacts/debian-feedback-native
+            OWODE_CLOUD_LOCKER_TEST=1 OWODE_LOCKER_INSTALLED=1 timeout 80s bash tools/locker-theme-smoke.sh build/cnb-deb artifacts/debian-locker
+            OWODE_CLOUD_LOCKER_TEST=1 OWODE_LOCKER_INSTALLED=1 OWODE_LOCKER_FORCE_FALLBACK=1 timeout 80s bash tools/locker-theme-smoke.sh build/cnb-deb artifacts/debian-locker-fallback
+            mkdir -p artifacts/desktop-feedback
+            cp artifacts/debian-locker/summary.json artifacts/desktop-feedback/locker-theme.json
+            cp artifacts/debian-locker/greeter.png artifacts/desktop-feedback/locker-theme.png
+            cp artifacts/debian-locker-fallback/summary.json artifacts/desktop-feedback/locker-fallback.json
+            cp artifacts/debian-feedback-native/live-window-state.json artifacts/desktop-feedback/live-window-state.json
+            cp artifacts/debian-feedback-native/native-tests.xml artifacts/desktop-feedback/native-tests.xml
+            cp artifacts/debian-feedback-native/screenshot-shortcut.json artifacts/desktop-feedback/screenshot-shortcut.json
+            cp artifacts/debian-feedback-native/native-quick-settings.png artifacts/desktop-feedback/quick-settings.png
+            cp artifacts/debian-feedback-native/native-dock-overflow-end.png artifacts/desktop-feedback/dock-overflow.png
+            cp artifacts/debian-feedback-native/native-dock-minimized-windows.png artifacts/desktop-feedback/dock-minimized-windows.png
+            cp artifacts/debian-feedback-native/native-wallpaper-*.png artifacts/desktop-feedback/
+            cp artifacts/debian-feedback-native/native-settings-expressive-*.png artifacts/desktop-feedback/
+            cp artifacts/debian-feedback-native/native-files-dock-restored.png artifacts/desktop-feedback/
+            cp artifacts/debian-feedback-native/native-calculator-dock-restored.png artifacts/desktop-feedback/
+            OWODE_DEB_NATIVE_SESSION=1 CIRCLECI=true timeout 90s bash tools/check-deb-runtime.sh
+            # CNB stores attachments by basename. Keep each test suite and
+            # checksum manifest distinct instead of overwriting tests.xml or SHA256SUMS.
+            cp artifacts/files/tests.xml artifacts/files/files-tests.xml
+            cp artifacts/calculator/tests.xml artifacts/calculator/calculator-tests.xml
+            cp artifacts/formula-calculator/qt5/tests.xml artifacts/formula-calculator/formula-qt5-tests.xml
+            cp artifacts/formula-calculator/qt6/tests.xml artifacts/formula-calculator/formula-qt6-tests.xml
+            cp artifacts/packages/SHA256SUMS artifacts/packages/packages-SHA256SUMS.txt
+            cp artifacts/window-effects/SHA256SUMS artifacts/window-effects/window-effects-SHA256SUMS.txt
+            cp artifacts/files/SHA256SUMS artifacts/files/files-SHA256SUMS.txt
+            cp artifacts/calculator/SHA256SUMS artifacts/calculator/calculator-SHA256SUMS.txt
+        - name: attach application validation
+          image: cnbcool/attachments:latest
+          settings:
+            attachments:
+              - "./artifacts/files/*.deb"
+              - "./artifacts/files/*.tar.gz"
+              - "./artifacts/files/files-tests.xml"
+              - "./artifacts/files/files-SHA256SUMS.txt"
+              - "./artifacts/files/*.png"
+              - "./artifacts/calculator/*.deb"
+              - "./artifacts/calculator/*.tar.gz"
+              - "./artifacts/calculator/calculator-tests.xml"
+              - "./artifacts/calculator/calculator-SHA256SUMS.txt"
+              - "./artifacts/formula-calculator/formula-qt5-tests.xml"
+              - "./artifacts/formula-calculator/formula-qt6-tests.xml"
+              - "./artifacts/formula-calculator/backend-tests.log"
+              - "./artifacts/terminal/*.deb"
+              - "./artifacts/terminal/terminal-*.png"
+              - "./artifacts/terminal/terminal-result.txt"
+              - "./artifacts/terminal/terminal-SHA256SUMS.txt"
+        - name: attach Debian packages
+          image: cnbcool/attachments:latest
+          settings:
+            attachments:
+              - "./artifacts/packages/*.deb"
+              - "./artifacts/packages/*.tar.gz"
+              - "./artifacts/packages/*.txt"
+        - name: attach ABI-matched window effect and corresponding source
+          image: cnbcool/attachments:latest
+          settings:
+            attachments:
+              - "./artifacts/window-effects/*.deb"
+              - "./artifacts/window-effects/*.tar.gz"
+              - "./artifacts/window-effects/COPYING"
+              - "./artifacts/window-effects/*.patch"
+              - "./artifacts/window-effects/*.txt"
+
+        - name: attach Debian native session evidence
+          image: cnbcool/attachments:latest
+          settings:
+            attachments:
+              - "./artifacts/debian-native-session/first-buffers.json"
+              - "./artifacts/debian-native-session/compatibility-windows.json"
+              - "./artifacts/debian-native-session/fcitx-group.txt"
+              - "./artifacts/debian-native-session/shutdown.txt"
+              - "./artifacts/debian-multi-output/summary.json"
+              - "./artifacts/debian-mixed-scale/mixed-scale.json"
+              - "./artifacts/debian-mixed-scale/mixed-scale-tests.xml"
+              - "./artifacts/desktop-feedback/*.json"
+              - "./artifacts/desktop-feedback/*.xml"
+              - "./artifacts/desktop-feedback/*.png"

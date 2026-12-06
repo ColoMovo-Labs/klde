@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=owoDE Text Editor
+Name[zh_CN]=owoDE 文本编辑器
+Comment=Edit plain text files
+Comment[zh_CN]=编辑纯文本文件
+Exec=owode-utilities %f
+Icon=accessories-text-editor
+Categories=Utility;TextEditor;
+Terminal=false
+StartupNotify=true
+MimeType=text/plain;text/markdown;text/x-log;text/csv;

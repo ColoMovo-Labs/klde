@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Libinput][Defaults]
+NaturalScroll=true
+
+[Libinput][Defaults][Pointer]
+NaturalScroll=true
+
+[Libinput][Defaults][Touchpad]
+NaturalScroll=true
