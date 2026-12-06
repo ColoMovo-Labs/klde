@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=owoDE Formula Calculator
+Name[zh_CN]=owoDE 手写计算器
+Exec=owode-formula-calculator
+Icon=accessories-calculator
+Categories=Utility;Calculator;
+Terminal=false
+StartupNotify=true

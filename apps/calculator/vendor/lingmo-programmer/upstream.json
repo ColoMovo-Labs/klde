@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/LingmoOS/lingmo-calculator",
+  "revision": "33d7ec8fa78181b02143aa63acea9326674722fd",
+  "license": "GPL-3.0-or-later",
+  "copyright": "2026 LingmoOS Contributors",
+  "imported": "2026-11-10",
+  "modifications": "None. Byte-identical src files; only programmer.cpp is compiled. calculator.h supplies the shared Error enum, not the floating-point engine or UI.",
+  "files": {
+    "programmer.cpp": {
+      "upstream": "src/programmer.cpp",
+      "sha256": "4e59269692ce592683abb07c2cf778ce41f11d6ac4f4579e10e1bf52b1978784"
+    },
+    "programmer.h": {
+      "upstream": "src/programmer.h",
+      "sha256": "cbd424f9e3cb451483ace3f754e4de6abcf4ed330a6244f8e782f4981b534b0f"
+    },
+    "calculator.h": {
+      "upstream": "src/calculator.h",
+      "sha256": "ec1c517b9e2d065e13b24c81d6792b3d69f2079adca6a486a642dbc924ccfb00"
+    }
+  }
+}

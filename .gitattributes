@@ -1,0 +1,4 @@
+assets/fonts/roboto-condensed/OFL.txt whitespace=-blank-at-eol
+assets/icons/oasis-glass/ export-ignore
+assets/icons/oasis-glass/** export-ignore
+assets/welcome/klde-guide-*.png export-ignore

@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/chen08209/prism_ui",
+  "commit": "393bdf4e14c8af5def128cf307fd0d6c643beace",
+  "version": "0.1.2",
+  "license": "GPL-3.0-only",
+  "files": {
+    "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "NOTICE": "10d286af3ca92adf6d54bff32386eee309a949f732b0ec9df636e45c233778cb",
+    "shaders/liquid_glass.frag": "13b807e3c493812bb90333ab72372f47d200045bd30341c23b28f602fbdd081e"
+  },
+  "adaptedFiles": {
+    "design/Owo/Materials/shaders/liquid_glass.frag": "bac7b3e3c268819aa512c838e1ad860148cfc5b44b0139fc71ccb7faef63b45c"
+  },
+  "adaptations": [
+    "Qt std140/QSB uniform and sampler binding",
+    "Local panel and shared owned-item texture coordinates instead of FlutterFragCoord/uFrame/atlas slots",
+    "Compile-time Vogel-disc frost budgets 16/32/64",
+    "Rounded-box optics and rim only; no Impeller superellipse/Goo/custom outline port",
+    "Explicit signed-distance AA and premultiplied Qt output",
+    "No copied Flutter runtime, capture Layer, Dart HCT or navigation widgets"
+  ],
+  "status": "Source prototype; CNB compilation and graphics verification pending a new SSH workspace"
+}

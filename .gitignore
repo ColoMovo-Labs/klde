@@ -1,6 +1,10 @@
 /build/
+/build-fedora/
 /artifacts/
 /.cache/
 /.venv/
 *.user
 __pycache__/
+
+# Qt Design Studio machine-local settings and environment backups.
+*.qmlproject.qtds*

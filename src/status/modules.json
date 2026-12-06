@@ -1,0 +1,181 @@
+[
+  {
+    "id": "workspaces",
+    "titleId": "lab.module.workspaces",
+    "icon": "overview",
+    "section": 0,
+    "priority": 0,
+    "widthUnits": 4,
+    "enabled": true,
+    "group": "workspaces",
+    "required": true
+  },
+  {
+    "id": "notifications",
+    "titleId": "lab.module.notifications",
+    "icon": "bell",
+    "section": 0,
+    "priority": 0,
+    "widthUnits": 1,
+    "enabled": true,
+    "group": "notifications",
+    "required": true
+  },
+  {
+    "id": "context",
+    "titleId": "lab.module.context",
+    "icon": "display",
+    "section": 0,
+    "priority": 4,
+    "widthUnits": 2,
+    "enabled": true,
+    "group": "context",
+    "required": true
+  },
+  {
+    "id": "time",
+    "titleId": "lab.module.time",
+    "icon": "info",
+    "section": 1,
+    "priority": 0,
+    "widthUnits": 2,
+    "enabled": true,
+    "group": "temporal",
+    "required": true
+  },
+  {
+    "id": "input",
+    "titleId": "lab.module.input",
+    "icon": "note",
+    "section": 2,
+    "priority": 1,
+    "widthUnits": 1,
+    "enabled": true,
+    "group": "input",
+    "required": true
+  },
+  {
+    "id": "cpu",
+    "titleId": "lab.module.cpu",
+    "icon": "cpu",
+    "section": 2,
+    "priority": 3,
+    "widthUnits": 1,
+    "enabled": true,
+    "group": "telemetry",
+    "required": true
+  },
+  {
+    "id": "memory",
+    "titleId": "lab.module.memory",
+    "icon": "memory",
+    "section": 2,
+    "priority": 4,
+    "widthUnits": 1,
+    "enabled": true,
+    "group": "telemetry",
+    "required": true
+  },
+  {
+    "id": "temperature",
+    "titleId": "lab.module.temperature",
+    "icon": "thermometer",
+    "section": 2,
+    "priority": 5,
+    "widthUnits": 1,
+    "enabled": true,
+    "group": "telemetry"
+  },
+  {
+    "id": "battery",
+    "titleId": "lab.module.battery",
+    "icon": "battery",
+    "section": 2,
+    "priority": 0,
+    "widthUnits": 2,
+    "enabled": true,
+    "group": "telemetry"
+  },
+  {
+    "id": "network",
+    "titleId": "lab.module.network",
+    "icon": "wifi",
+    "section": 2,
+    "priority": 1,
+    "widthUnits": 1,
+    "enabled": true,
+    "group": "connectivity",
+    "required": true
+  },
+  {
+    "id": "bluetooth",
+    "titleId": "lab.module.bluetooth",
+    "icon": "bluetooth",
+    "section": 2,
+    "priority": 7,
+    "widthUnits": 1,
+    "enabled": true,
+    "group": "connectivity"
+  },
+  {
+    "id": "audio",
+    "titleId": "lab.module.audio",
+    "icon": "volume",
+    "section": 2,
+    "priority": 4,
+    "widthUnits": 1,
+    "enabled": true,
+    "group": "connectivity"
+  },
+  {
+    "id": "microphone",
+    "titleId": "lab.module.microphone",
+    "icon": "microphone",
+    "section": 2,
+    "priority": 8,
+    "widthUnits": 1,
+    "enabled": true,
+    "group": "connectivity"
+  },
+  {
+    "id": "settings",
+    "titleId": "lab.module.settings",
+    "icon": "settings",
+    "section": 2,
+    "priority": 1,
+    "widthUnits": 1,
+    "enabled": true,
+    "group": "connectivity"
+  },
+  {
+    "id": "tray",
+    "titleId": "tray.title",
+    "icon": "chevron-down",
+    "section": 2,
+    "priority": 1,
+    "widthUnits": 1,
+    "enabled": true,
+    "group": "tray"
+  },
+  {
+    "id": "scene",
+    "titleId": "lab.module.scene",
+    "icon": "leaf",
+    "section": 2,
+    "priority": 6,
+    "widthUnits": 1,
+    "enabled": false,
+    "group": "connectivity"
+  },
+  {
+    "id": "power",
+    "titleId": "lab.module.power",
+    "icon": "power",
+    "section": 2,
+    "priority": 2,
+    "widthUnits": 1,
+    "enabled": true,
+    "group": "power",
+    "required": true
+  }
+]

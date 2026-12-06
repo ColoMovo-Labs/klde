@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=MetroList Integration
+Name[zh_CN]=MetroList 集成
+Comment=Enable the optional MetroList Linux application
+Comment[zh_CN]=启用可选的 MetroList Linux 应用
+Exec=owode-utilities --metrolist
+Icon=audio-x-generic
+Categories=AudioVideo;Audio;
+Terminal=false
+StartupNotify=true

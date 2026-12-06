@@ -1,0 +1,10 @@
+module Owo.Vendor.Dux.Common
+singleton Anims 1.0 Anims.qml
+singleton Appearance 1.0 Appearance.qml
+DAnim 1.0 DAnim.qml
+DColorAnim 1.0 DColorAnim.qml
+singleton Fonts 1.0 Fonts.qml
+singleton I18n 1.0 I18n.qml
+SpringMotion 1.0 SpringMotion.qml
+singleton SpringSolver 1.0 SpringSolver.qml
+singleton Style 1.0 Style.qml

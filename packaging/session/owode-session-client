@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+[[ "${OWODE_MANAGED_SESSION:-}" == 1 && -n "${WAYLAND_DISPLAY:-}" ]] || {
+    echo 'This helper must be launched by the owoDE KWin session.' >&2; exit 2;
+}
+[[ -n "${XDG_RUNTIME_DIR:-}" && -d "$XDG_RUNTIME_DIR" && -O "$XDG_RUNTIME_DIR" ]] || exit 2
+kwin_owner=$(dbus-send --session --print-reply --dest=org.freedesktop.DBus \
+    /org/freedesktop/DBus org.freedesktop.DBus.NameHasOwner string:org.kde.KWin)
+[[ "$kwin_owner" == *'boolean true'* ]] || {
+    echo 'The managed-session bus has no KWin owner; refusing environment import.' >&2; exit 2;
+}
+# Import only this compositor's display/identity fields, after KWin has supplied
+# its inner Wayland and Xwayland environment. Never import all process variables
+# or a GNOME/KDE compatibility profile into activation/portal services.
+activation_options=()
+systemd_owner=$(dbus-send --session --print-reply --dest=org.freedesktop.DBus \
+    /org/freedesktop/DBus org.freedesktop.DBus.NameHasOwner string:org.freedesktop.systemd1)
+if [[ "$systemd_owner" == *'boolean true'* ]]; then activation_options+=(--systemd); fi
+# start-owode's session-only GSettings defaults (buttons and icons) must also
+# reach D-Bus-activated GTK apps and the GTK portal.
+session_schemas=()
+if [[ -n "${GSETTINGS_SCHEMA_DIR:-}" ]]; then session_schemas+=("GSETTINGS_SCHEMA_DIR=$GSETTINGS_SCHEMA_DIR"); fi
+if [[ -n "${OWODE_ICON_THEME:-}" ]]; then session_schemas+=("OWODE_ICON_THEME=$OWODE_ICON_THEME"); fi
+dbus-update-activation-environment "${activation_options[@]}" "${session_schemas[@]}" \
+    "DISPLAY=${DISPLAY:-}" "WAYLAND_DISPLAY=$WAYLAND_DISPLAY" "XAUTHORITY=${XAUTHORITY:-}" \
+    "XDG_CURRENT_DESKTOP=${XDG_CURRENT_DESKTOP:-owoDE}" \
+    "XDG_SESSION_DESKTOP=${XDG_SESSION_DESKTOP:-owode}" \
+    "DESKTOP_SESSION=${DESKTOP_SESSION:-owode}" "XDG_SESSION_TYPE=wayland" \
+    "XDG_CONFIG_DIRS=${XDG_CONFIG_DIRS:-/etc/xdg}" \
+    "QT_QPA_PLATFORMTHEME=kde" \
+    "XMODIFIERS=${XMODIFIERS:-@im=fcitx}" "GTK_IM_MODULE=" "QT_IM_MODULE=" \
+    "QT_IM_MODULES=" "SDL_IM_MODULE="
+# Clear any inherited GSettings keyfile override and reload portals if systemd
+# kept an earlier desktop session's xdg-desktop-portal alive across logout.
+if [[ "$systemd_owner" == *'boolean true'* ]] && command -v systemctl >/dev/null 2>&1; then
+    systemctl --user unset-environment GSETTINGS_BACKEND 2>/dev/null || true
+    systemctl --user stop xdg-desktop-portal-lingmo.service 2>/dev/null || true
+    systemctl --user restart xdg-desktop-portal.service 2>/dev/null || true
+    systemctl --user try-restart xdg-desktop-portal-gtk.service 2>/dev/null || true
+fi
+# KWin supplies QT_QPA_PLATFORM=wayland to its session child. Drop that
+# override before starting Shell so it cannot pass it on to KIO launches.
+# QT_NO_XDG_DESKTOP_PORTAL is also compositor-only; our apps need portals.
+unset QT_QPA_PLATFORM QT_NO_XDG_DESKTOP_PORTAL
+export QT_QPA_PLATFORMTHEME=kde
+if ! kbuildsycoca6 --noincremental; then
+    echo 'owoDE: desktop application metadata could not be refreshed.' >&2
+fi
+# KWin owns this supervisor for the lifetime of the login. The Shell can
+# restart without destroying the compositor or its other clients.
+child_pid=
+stop_child() {
+    trap '' HUP INT TERM
+    if [[ -n "$child_pid" ]]; then
+        kill -TERM "$child_pid" 2>/dev/null || true
+        wait "$child_pid" 2>/dev/null || true
+    fi
+    exit "$1"
+}
+trap 'stop_child 129' HUP
+trap 'stop_child 130' INT
+trap 'stop_child 143' TERM
+
+kwin_name_owner() {
+    dbus-send --session --print-reply --reply-timeout=1500 --dest=org.freedesktop.DBus \
+        /org/freedesktop/DBus org.freedesktop.DBus.GetNameOwner string:org.kde.KWin |
+        awk '/string ":/ { gsub(/"/, "", $2); print $2 }'
+}
+owned_kwin=$(kwin_name_owner)
+[[ -n "$owned_kwin" ]] || exit 2
+restarts=0
+while true; do
+    started=$SECONDS
+    # LayerShellQt needs Wayland in this process. Pass the Qt option on argv so
+    # applications launched directly by KIO still choose their own backend.
+    /usr/bin/klde-shell -platform wayland --native-shell-surfaces --applications system --managed-session &
+    child_pid=$!
+    status=0
+    wait "$child_pid" || status=$?
+    child_pid=
+    # The normal org.owode.Session1 logout exits cleanly and ends KWin.
+    if (( status == 0 )); then exit 0; fi
+    if (( SECONDS - started >= 60 )); then restarts=0; fi
+    if (( restarts >= 2 )); then
+        echo "owoDE: Shell exited with status $status; recovery limit reached." >&2
+        exit "$status"
+    fi
+    if [[ "$(kwin_name_owner)" != "$owned_kwin" ]]; then exit "$status"; fi
+    # A killed process cannot unload its own KWin reporter. Retire the old
+    # layout and shortcut callbacks before a new process registers them.
+    if ! dbus-send --session --print-reply --reply-timeout=1500 --dest="$owned_kwin" \
+        /Scripting org.kde.kwin.Scripting.unloadScript string:owode-managed-state >/dev/null; then
+        echo 'owoDE: could not retire the previous Shell KWin reporter.' >&2
+        exit "$status"
+    fi
+    restarts=$((restarts + 1))
+    echo "owoDE: Shell exited with status $status; restarting ($restarts/2)." >&2
+    sleep "$restarts" &
+    child_pid=$!
+    wait "$child_pid"
+    child_pid=
+    if [[ "$(kwin_name_owner)" != "$owned_kwin" ]]; then exit "$status"; fi
+done

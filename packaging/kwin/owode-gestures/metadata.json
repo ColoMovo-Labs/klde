@@ -1,0 +1,13 @@
+{
+  "KPlugin": {
+    "Id": "owode-gestures",
+    "Name": "owoDE window overview gestures",
+    "Description": "Open the window overview with a three-finger upward touchpad swipe",
+    "Version": "1.0",
+    "License": "GPL-3.0-or-later",
+    "EnabledByDefault": false
+  },
+  "X-Plasma-API": "declarativescript",
+  "X-Plasma-MainScript": "ui/main.qml",
+  "KPackageStructure": "KWin/Script"
+}

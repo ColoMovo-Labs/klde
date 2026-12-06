@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/Gloridust/WowType",
+  "commit": "dfdaf7ff7c4798a4704fbbd52e806edf6a727cca",
+  "inspectedOn": "2026-11-10",
+  "integration": "External optional Fcitx5 addon; no upstream files redistributed",
+  "inputMethodId": "wowtype",
+  "addonId": "wowtype",
+  "settingsCommand": ["wowtype-config", "--page", "general"],
+  "desktopId": "io.github.Gloridust.WowType.Config.desktop",
+  "frameworkMinimum": "Fcitx5 5.1",
+  "inspectedFiles": [
+    "README.md", "docs/CONFIG.md", "docs/LIMITATIONS.md",
+    "fcitx5-addon/CMakeLists.txt", "fcitx5-addon/conf/wowtype.conf.in",
+    "settings/wowtype-config", "scripts/package-rpm.sh"
+  ],
+  "redistributedFiles": []
+}

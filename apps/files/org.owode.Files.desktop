@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=owoDE Files
+Name[zh_CN]=owoDE 文件
+Comment=Browse and organize files
+Comment[zh_CN]=浏览和整理文件
+Exec=owode-files %U
+Icon=system-file-manager
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+Terminal=false
+StartupNotify=true

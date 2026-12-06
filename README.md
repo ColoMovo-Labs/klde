@@ -1,6 +1,6 @@
 # owoDE · owo Desktop Environment
 
-**owoDE 正在准备预发布。**
+**正在准备 owoDE 0.0.1 Alpha · 云霜（YunShuang）。**
 
 一个基于 Qt 6、QML 与 KWin 的 Linux / Wayland 桌面环境。浮动胶囊顶栏、
 简洁的 Dock、随时间变化的山景时钟，以及跟随壁纸配色的深浅主题，共同组成 owoDE 的桌面体验。
@@ -12,28 +12,32 @@
 
 *项目拥有者提供的实机截图，2026 年 11 月 12 日。*
 
+[云霜浅色桌面](docs/screenshots/yunshuang-debian13-light.png) ·
+[云霜深色桌面](docs/screenshots/yunshuang-debian13-dark.png)
+
 ## 桌面体验
 
 - 原生 Wayland 顶栏与 Dock：应用启动、窗口切换、工作区、系统托盘与通知。
 - Dock 保留最小化应用，单窗口点击恢复并置前，多窗口可选择要恢复的窗口；支持更换启动器 Logo。
 - 时序胶囊：山景、太阳与月亮随本地时间变化；音乐、网络、音量、电源等系统状态集中展示。
-- 壁纸配色与自动深浅主题，支持调整透明、模糊、动效和界面密度。
+- 自定义壁纸支持本地路径和网络图片地址，自动生成 Material You 深浅配色，提供 end-4 风格自动选色与多种方案；支持透明、模糊、动效和界面密度调整。
 - 整体显示缩放，修改后可确认保留或自动恢复。
-- 原生锁屏：日期位于时钟上方，多种时钟字体样式与本地字体导入。
+- 原生锁屏：日期位于时钟上方，默认安卓风格圆润粗体，保留多种时钟字体与本地字体导入。
+- 在 owoDE 内管理工作区，手动切换浮动或平铺；浮动应用提供三个窗口按钮。
 - 可独立构建的应用：高精度及程序员计算器、Files 文件管理器；另有离线手写公式计算器开发版。
 
-当前开发与安装验证以 Debian 13 / KWin 6.3 为主，保留 Ubuntu 与 Fedora 构建路径。
-当前活跃开发位于 [CNB 开发分支](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/tree/feat/desktop-feedback)。
-预发布前的剩余工作、测试记录和安装说明见 CNB 文档；本仓库同步项目介绍与发布入口。
+云霜 Alpha 提供 Debian 13 amd64 和 Fedora 45 x86_64 两套配对安装包。
+预发布前的剩余工作、测试记录和安装说明集中保存在下列文档中。
 
 ## 安装与应用
 
-- [Debian 登录会话](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/blob/feat/desktop-feedback/docs/development/cutefish-debian.md)
-- [Fedora 登录会话](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/blob/feat/desktop-feedback/docs/development/fedora-login-session.md)
-- [预发布验收进度](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/blob/feat/desktop-feedback/docs/development/production-readiness.md)
-- [Files 文件管理器](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/blob/feat/desktop-feedback/apps/files/README.md)
-- [高精度与程序员计算器](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/blob/feat/desktop-feedback/apps/calculator/README.md)
-- [离线手写公式计算器](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/blob/feat/desktop-feedback/apps/formula-calculator/README.md)
+- [云霜安装、升级与恢复](docs/release/0.0.1/INSTALLATION.md)
+- [GitHub Releases](https://github.com/ColoMovo-Labs/klde/releases)
+- [预发布验收进度](docs/development/production-readiness.md)
+- [云霜发布说明](docs/release/0.0.1/RELEASE_NOTES.md)
+- [Files 文件管理器](apps/files/README.md)
+- [高精度与程序员计算器](apps/calculator/README.md)
+- [离线手写公式计算器](apps/formula-calculator/README.md)
 
 预发布安装包通过 CNB 流水线生成，并附对应源码、提交编号、校验值与测试记录。
 `KLDE`、`klde-shell` 和 `org.klde.*` 保留为源码与包的兼容标识。
@@ -68,28 +72,10 @@ klde-shell --native-shell-surfaces
 [CircleCI 工作流](docs/development/circleci.md)、[Fedora 运行时](docs/development/fedora-runtime.md)
 和 [Real Session 0.2](docs/development/real-session-02.md)。
 
-### Fedora 云端安装包
+### Fedora 开发制品
 
-Fedora 版本由 CircleCI 的 `fedora-build` 在云端构建，不需要在本机编译。
-打开成功流水线的 `core → fedora-build → Artifacts`，下载
-`artifacts/fedora-package/` 下的 `klde-shell-preview-*.rpm`、匹配的
-`owode-shell-fedora44-*.tar.gz`、`SHA256SUMS` 和 manifest。Fedora 44 上优先安装 RPM：
-
-```sh
-sudo dnf install ./klde-shell-preview-*.rpm
-```
-
-如果需要无 root 的用户安装，则解压 tarball：
-
-```sh
-mkdir -p "$HOME/.local"
-tar -xzf owode-shell-fedora44-*.tar.gz -C "$HOME/.local" --strip-components=1
-"$HOME/.local/bin/klde-shell"
-```
-
-这是独立预览窗口，不会替换当前桌面。若要测试嵌套 KWin 原生表面，需使用
-匹配提交中的 `tools/run-owode-session.sh`，并设置 `OWODE_MODE=native`；
-它仍然不会安装登录会话。Fedora 目前提供云端 RPM 和 tarball，另提供实验性的可选登录会话包，参见上方会话指南。
+Fedora 44 的 CircleCI 构建仍提供开发快照和独立预览包。云霜的配对 RPM 在 Fedora 45
+构建和验收，安装说明见 [云霜安装指南](docs/release/0.0.1/INSTALLATION.md#fedora-45)。
 
 ## 贡献与许可
 
@@ -107,7 +93,7 @@ GitHub 和 CircleCI 继续保留；CNB 镜像不会替换 CircleCI 的权威检�
 
 ## Visual Workspace · 可视化工作区
 
-首个计划版本：**v0.0.1 Alpha · YunShuang（云霜）**。现有开发包的技术版本不是正式发布承诺。
+首个计划版本为 **v0.0.1 Alpha · YunShuang（云霜）**。Debian 包沿用 `0.1.0` 版本系列，以便候选版用户升级。
 
 在 Qt Design Studio 打开 [`design/owoDE.qmlproject`](design/owoDE.qmlproject)。
 桌面、背景、Ribbon、Dock、启动器、快捷设置、通知、锁屏视觉、语言/欢迎页、设置与窗口/OSD 可分别选择。

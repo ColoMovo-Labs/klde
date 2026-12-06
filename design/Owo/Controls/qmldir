@@ -1,0 +1,12 @@
+module Owo.Controls
+singleton ControlTheme 1.0 ControlTheme.qml
+OwoButton 1.0 OwoButton.qml
+OwoSwitch 1.0 OwoSwitch.qml
+OwoSelect 1.0 OwoSelect.qml
+OwoElevatedButton 1.0 OwoElevatedButton.qml
+OwoTextField 1.0 OwoTextField.qml
+OwoTextArea 1.0 OwoTextArea.qml
+OwoSlider 1.0 OwoSlider.qml
+OwoCheckBox 1.0 OwoCheckBox.qml
+OwoMenu 1.0 OwoMenu.qml
+OwoMenuItem 1.0 OwoMenuItem.qml

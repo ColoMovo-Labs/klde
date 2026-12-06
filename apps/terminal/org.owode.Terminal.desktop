@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=owoDE Terminal
+Name[zh_CN]=owoDE 终端
+GenericName=Terminal
+GenericName[zh_CN]=终端
+Comment=Open a command-line session
+Comment[zh_CN]=打开命令行会话
+Exec=owode-terminal
+TryExec=owode-terminal
+Icon=org.owode.Terminal
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=shell;command;console;
+Keywords[zh_CN]=终端;命令行;控制台;

@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+
+shell=/usr/bin/klde-shell
+if [ ! -x "$shell" ]; then
+    echo "owode-session: klde-shell is not installed" >&2
+    exit 127
+fi
+
+# The current shell can run inside the compositor supplied by the display
+# manager. Native LayerShellQt surfaces are opt-in until the target compositor
+# has passed the protocol and role checks documented by the project.
+if [ "${OWODE_NATIVE_SHELL_SURFACES:-0}" = 1 ]; then
+    exec "$shell" --native-shell-surfaces "$@"
+fi
+exec "$shell" "$@"

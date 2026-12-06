@@ -1,0 +1,11 @@
+# Supported Python: 3.10–3.12 (rapid-latex-ocr currently requires <3.13).
+rapid-latex-ocr==0.0.9
+latex2sympy2==1.9.1
+sympy==1.13.3
+Pillow==11.3.0
+numpy==1.26.4
+opencv-python==4.11.0.86
+onnxruntime==1.20.1
+tokenizers==0.20.3
+requests>=2.32,<3
+tqdm>=4.66,<5

@@ -1,6 +1,6 @@
 # owoDE · owo Desktop Environment
 
-**owoDE is preparing for its first prerelease.**
+**owoDE 0.0.1 Alpha · YunShuang is in preparation.**
 
 A Linux / Wayland desktop built with Qt 6, QML and KWin: floating capsule panels,
 a compact Dock, a landscape clock that follows local time, and wallpaper-based colors.
@@ -12,6 +12,9 @@ a compact Dock, a landscape clock that follows local time, and wallpaper-based c
 
 *Desktop screenshot supplied by the project owner, November 12, 2026.*
 
+[YunShuang in light mode](docs/screenshots/yunshuang-debian13-light.png) ·
+[YunShuang in dark mode](docs/screenshots/yunshuang-debian13-dark.png)
+
 The development branch includes native application and window switching, notifications,
 system services, display scaling with automatic rollback, scheduled light/dark themes,
 and a configurable lock-screen clock. Optional applications include Files and the
@@ -20,12 +23,13 @@ high-precision/programmer calculator. The offline handwriting calculator has its
 The Dock keeps minimized applications available: click to restore a single window,
 or choose a window when an application has several. Its launcher logo is customizable.
 
-Current installation validation targets Debian 13 / KWin 6.3, with Ubuntu and Fedora build paths.
+YunShuang Alpha provides paired packages for Debian 13 amd64 and Fedora 45 x86_64.
 
-- [Debian session](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/blob/feat/desktop-feedback/docs/development/cutefish-debian.md)
-- [Fedora session](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/blob/feat/desktop-feedback/docs/development/fedora-login-session.md)
-- [Prerelease acceptance](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/blob/feat/desktop-feedback/docs/development/production-readiness.md)
-- [Files](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/blob/feat/desktop-feedback/apps/files/README.md) · [Calculator](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/blob/feat/desktop-feedback/apps/calculator/README.md) · [Formula calculator](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/blob/feat/desktop-feedback/apps/formula-calculator/README.md)
+- [YunShuang installation, upgrades and recovery](docs/release/0.0.1/INSTALLATION.md)
+- [GitHub Releases](https://github.com/ColoMovo-Labs/klde/releases)
+- [Prerelease acceptance](docs/development/production-readiness.md)
+- [YunShuang release notes](docs/release/0.0.1/RELEASE_NOTES.md)
+- [Files](apps/files/README.md) · [Calculator](apps/calculator/README.md) · [Formula calculator](apps/formula-calculator/README.md)
 - [Architecture](ARCHITECTURE.md) · [Design](DESIGN.md) · [Building](README.md#开发)
 - [Contributing](CONTRIBUTING.md) · [Licenses and sources](docs/legal/third-party.md)
 

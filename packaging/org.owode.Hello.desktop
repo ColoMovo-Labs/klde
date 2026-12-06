@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Hello, owo
+GenericName=Desktop setup
+GenericName[zh_CN]=桌面引导
+Comment=Open the setup guide in your owoDE session
+Comment[zh_CN]=设置语言、外观、输入法和窗口布局
+Exec=klde-shell --open-hello
+TryExec=klde-shell
+Icon=klde
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=Welcome;Onboarding;Setup;
+Keywords[zh_CN]=欢迎;开箱;引导;设置;

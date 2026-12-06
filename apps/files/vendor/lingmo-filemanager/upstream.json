@@ -1,0 +1,28 @@
+{
+  "repository": "https://github.com/LingmoOS/lingmo-filemanager",
+  "revision": "d1d7b91425d529f79567685f7679f017667fc6cb",
+  "imported": "2026-11-10",
+  "copyright": [
+    "2026 Reion Wong <reionwong@gmail.com>",
+    "2026 LingmoOS Contributors"
+  ],
+  "licenses": [
+    "GPL-3.0-or-later (source headers)",
+    "BSD-3-Clause (original notice retained in LICENSE)"
+  ],
+  "modifications": "None. Navigation-history source and original BSD notice are byte-identical. Only pathhistory.cpp is compiled; KIO and an original Qt Quick frontend replace the SDK integration.",
+  "files": {
+    "model/pathhistory.cpp": {
+      "upstream": "src/model/pathhistory.cpp",
+      "sha256": "6755bc51d1d6945d3a2cb67069eb7e2b7f55fd422d117b8410d4d012b0957ec1"
+    },
+    "model/pathhistory.h": {
+      "upstream": "src/model/pathhistory.h",
+      "sha256": "cdf846e96a2296a5238738b27cddd541471a925f7855a356717119bfed958efa"
+    },
+    "LICENSE": {
+      "upstream": "LICENSE",
+      "sha256": "1062ee6e15c8b21796e8e966d27579a017be4fd00c7c51c3f9dd1c1402af76ba"
+    }
+  }
+}

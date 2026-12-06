@@ -1,0 +1,5 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!doctype html><meta charset="utf-8"><title>owoDE isolated Chromium IME test</title>
+<style>body{font:20px sans-serif;background:#fff;color:#15222d;padding:40px}textarea{width:90%;height:220px;font:22px monospace}</style>
+<p>Native Wayland / Fcitx / WowType · synthetic input only</p><textarea id="input" autofocus></textarea>
+<script>window.imeEvents=[];window.imeComposing=false;for(const type of ['compositionstart','compositionupdate','compositionend','beforeinput','input'])document.querySelector('#input').addEventListener(type,e=>{if(e.type==="compositionstart")imeComposing=true;if(e.type==="compositionend")imeComposing=false;imeEvents.push({type:e.type,data:e.data,inputType:e.inputType,value:e.target.value});if(imeEvents.length>1000)imeEvents.shift()});</script>

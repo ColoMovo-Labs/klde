@@ -1,9 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=KLDE Shell Preview
-Comment=Experimental Kemono Linux Desktop Environment foundation
+Name=owoDE Shell Preview
+Name[zh_CN]=owoDE 桌面外壳预览
+Comment=Experimental owo Desktop Environment foundation
+Comment[zh_CN]=owo Desktop Environment 的实验性外壳
 Exec=klde-shell
-Icon=preferences-desktop
+Icon=owode
 Terminal=false
-Categories=Utility;Development;
+Categories=Utility;
 StartupNotify=true
