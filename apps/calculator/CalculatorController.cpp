@@ -3,14 +3,26 @@
 #include "evaluator.h"
 #include "programmer.h"
 #include <QClipboard>
-#include <QGuiApplication>
 #include <QCoreApplication>
+#include <QGuiApplication>
 #include <QLocale>
 #include <QRegularExpression>
 #include <QVariant>
 #include <cstdlib>
 
 namespace owode {
+namespace {
+constexpr int maxHistoryEntries = 24;
+
+QString normalizeExpression(const QString &expression) {
+    auto input = expression.trimmed();
+    input.replace(QChar(0x00d7), '*');
+    input.replace(QChar(0x00f7), '/');
+    input.replace(QChar(0x2212), '-');
+    return input;
+}
+} // namespace
+
 CalculatorController::CalculatorController(QObject *parent)
     : QObject(parent), m_evaluator(std::make_unique<Evaluator>()),
       m_programmer(qApp->property("owodeProgrammer").toBool()) {
@@ -29,6 +41,25 @@ void CalculatorController::clear() {
     m_error.clear();
     m_integerValue.reset();
     emit changed();
+}
+void CalculatorController::clearHistory() {
+    if (m_history.isEmpty())
+        return;
+    m_history.clear();
+    emit historyChanged();
+}
+void CalculatorController::recordHistory(const QString &expression, const QString &result) {
+    const auto trimmed = expression.trimmed();
+    if (trimmed.isEmpty() || result.isEmpty() || trimmed == result)
+        return;
+    QVariantMap entry{{"expression", trimmed},
+                      {"result", result},
+                      {"programmer", m_programmer},
+                      {"base", m_base}};
+    m_history.prepend(entry);
+    while (m_history.size() > maxHistoryEntries)
+        m_history.removeLast();
+    emit historyChanged();
 }
 void CalculatorController::setProgrammer(bool value) {
     if (m_programmer == value)
@@ -54,12 +85,35 @@ QStringList CalculatorController::conversions() const {
                           : QString());
     return values;
 }
+QString CalculatorController::preview(const QString &expression) const {
+    const auto input = normalizeExpression(expression);
+    if (input.isEmpty())
+        return {};
+    if (m_programmer) {
+        const auto value = Calculator::evaluateInteger(input.toStdString(), m_base);
+        if (value.error != Calculator::Error::None)
+            return {};
+        const auto formatted = QString::fromStdString(Calculator::formatInteger(value.value, m_base));
+        return formatted.compare(input, Qt::CaseInsensitive) == 0 ? QString() : formatted;
+    }
+    static const QRegularExpression allowed(QStringLiteral("^[0-9+*/().%\\s-]+$"));
+    if (input.size() > 256 || !allowed.match(input).hasMatch())
+        return {};
+    Evaluator scratch;
+    scratch.setExpression(input);
+    const auto value = scratch.eval();
+    if (!scratch.error().isEmpty() || value.isNan())
+        return {};
+    const std::unique_ptr<char, decltype(&std::free)> formatted(HMath::formatFixed(value),
+                                                                &std::free);
+    if (!formatted)
+        return {};
+    const auto out = QString::fromLatin1(formatted.get());
+    return out == input ? QString() : out;
+}
 bool CalculatorController::evaluate(const QString &expression) {
     clear();
-    auto input = expression.trimmed();
-    input.replace(QChar(0x00d7), '*');
-    input.replace(QChar(0x00f7), '/');
-    input.replace(QChar(0x2212), '-');
+    const auto input = normalizeExpression(expression);
     if (m_programmer) {
         const auto value = Calculator::evaluateInteger(input.toStdString(), m_base);
         if (value.error != Calculator::Error::None) {
@@ -92,6 +146,7 @@ bool CalculatorController::evaluate(const QString &expression) {
         }
         m_integerValue = value.value;
         m_result = QString::fromStdString(Calculator::formatInteger(value.value, m_base));
+        recordHistory(expression, m_result);
         emit changed();
         return true;
     }
@@ -122,6 +177,7 @@ bool CalculatorController::evaluate(const QString &expression) {
         return false;
     }
     m_result = QString::fromLatin1(formatted.get());
+    recordHistory(expression, m_result);
     emit changed();
     return true;
 }

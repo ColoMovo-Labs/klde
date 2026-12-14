@@ -3,6 +3,7 @@
 #include "../common/AppAppearance.h"
 #include <QObject>
 #include <QStringList>
+#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 #include <cstdint>
 #include <memory>
@@ -26,6 +27,7 @@ class CalculatorController final : public QObject {
     Q_PROPERTY(bool programmer READ programmer WRITE setProgrammer NOTIFY modeChanged)
     Q_PROPERTY(int base READ base WRITE setBase NOTIFY baseChanged)
     Q_PROPERTY(QStringList conversions READ conversions NOTIFY changed)
+    Q_PROPERTY(QVariantList history READ history NOTIFY historyChanged)
   public:
     explicit CalculatorController(QObject *parent = nullptr);
     ~CalculatorController() override;
@@ -43,16 +45,21 @@ class CalculatorController final : public QObject {
     int base() const { return m_base; }
     void setBase(int value);
     QStringList conversions() const;
+    QVariantList history() const { return m_history; }
     Q_INVOKABLE bool evaluate(const QString &expression);
+    Q_INVOKABLE QString preview(const QString &expression) const;
     Q_INVOKABLE void clear();
+    Q_INVOKABLE void clearHistory();
     Q_INVOKABLE void copyResult() const;
   signals:
     void changed();
     void modeChanged();
     void baseChanged();
     void appearanceChanged();
+    void historyChanged();
 
   private:
+    void recordHistory(const QString &expression, const QString &result);
     std::unique_ptr<Evaluator> m_evaluator;
     AppAppearance m_appearance;
     QString m_result;
@@ -60,5 +67,6 @@ class CalculatorController final : public QObject {
     bool m_programmer = false;
     int m_base = 10;
     std::optional<std::uint64_t> m_integerValue;
+    QVariantList m_history;
 };
 } // namespace owode

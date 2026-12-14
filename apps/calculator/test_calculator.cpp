@@ -86,6 +86,23 @@ class CalculatorTest : public QObject {
         QVERIFY(calculator.evaluate("0.1+0.2"));
         QCOMPARE(calculator.result(), QString("0.3"));
     }
+    void livePreviewAndSessionHistory() {
+        owode::CalculatorController calculator;
+        QCOMPARE(calculator.preview("2+3*4"), QString("14"));
+        QVERIFY(calculator.result().isEmpty());
+        QVERIFY(calculator.error().isEmpty());
+        QVERIFY(calculator.preview("42").isEmpty());
+        QVERIFY(calculator.preview("1/0").isEmpty());
+        QVERIFY(calculator.evaluate("12*12"));
+        QCOMPARE(calculator.history().size(), 1);
+        calculator.setProgrammer(true);
+        calculator.setBase(16);
+        QCOMPARE(calculator.preview("FF+1"), QString("100"));
+        QVERIFY(calculator.evaluate("FF+1"));
+        QCOMPARE(calculator.history().size(), 2);
+        calculator.clearHistory();
+        QVERIFY(calculator.history().isEmpty());
+    }
 };
 QTEST_GUILESS_MAIN(CalculatorTest)
 #include "test_calculator.moc"
