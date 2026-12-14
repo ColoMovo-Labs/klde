@@ -2,8 +2,10 @@
 #include "FilesController.h"
 #include <QClipboard>
 #include <QDir>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QMimeData>
+#include <QProcess>
 #include <QStandardPaths>
 
 namespace owode {
@@ -98,6 +100,39 @@ void FilesController::copyLocation() {
     m_message = chinese() ? QStringLiteral("已复制当前位置。")
                           : QStringLiteral("Location copied.");
     emit messageChanged();
+}
+void FilesController::copyText(const QString &text) {
+    if (text.isEmpty())
+        return;
+    QGuiApplication::clipboard()->setText(text);
+    m_message = chinese() ? QStringLiteral("已复制到剪贴板。")
+                          : QStringLiteral("Copied to clipboard.");
+    emit messageChanged();
+}
+bool FilesController::openTerminal() {
+    const auto *folder = currentFolder();
+    if (!folder || folder->isTrash() || !folder->url().isLocalFile()) {
+        m_message = chinese() ? QStringLiteral("只能在本地文件夹中打开终端。")
+                              : QStringLiteral("Terminal can only be opened in a local folder.");
+        emit messageChanged();
+        return false;
+    }
+    const QString workDir = folder->url().toLocalFile();
+    if (const QString owoTerm = QStandardPaths::findExecutable(QStringLiteral("owode-terminal"));
+        !owoTerm.isEmpty()) {
+        if (QProcess::startDetached(owoTerm, {QStringLiteral("--working-directory"), workDir}, workDir))
+            return true;
+    }
+    for (const auto &candidate : {QStringLiteral("x-terminal-emulator"), QStringLiteral("konsole"),
+                                  QStringLiteral("kgx"), QStringLiteral("gnome-terminal")}) {
+        const QString exe = QStandardPaths::findExecutable(candidate);
+        if (!exe.isEmpty() && QProcess::startDetached(exe, {}, workDir))
+            return true;
+    }
+    m_message = chinese() ? QStringLiteral("未找到可用的终端程序（可安装 owode-terminal）。")
+                          : QStringLiteral("No terminal emulator found (install owode-terminal).");
+    emit messageChanged();
+    return false;
 }
 bool FilesController::canPaste() const {
     const auto *mime = QGuiApplication::clipboard()->mimeData();

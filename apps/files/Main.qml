@@ -28,9 +28,11 @@ AppWindow {
     palette.dark: Theme.colors.textSecondary
     font.pixelSize: 14
     readonly property FolderPage folder: Files.currentFolder
-    readonly property bool modalOpen: nameDialog.opened || trashDialog.opened || about.opened || quitDialog.opened
+    readonly property bool modalOpen: nameDialog.opened || trashDialog.opened || propertiesDialog.opened || about.opened || quitDialog.opened
     readonly property bool fileKeys: !pathInput.activeFocus && !filterInput.activeFocus && !modalOpen
     property bool renaming: false
+    property string nameDialogMode: "newFolder"
+    property var currentProps: ({})
     property bool editingPath: false
     readonly property var crumbs: {
         const path = folder.location;
@@ -77,12 +79,33 @@ AppWindow {
         else
             Files.closeTab(index);
     }
-    function editName(rename: bool): void {
-        renaming = rename;
-        nameInput.text = rename ? folder.selectedName : "";
+    function openNameDialog(mode: string): void {
+        nameDialogMode = mode;
+        renaming = mode === "rename";
+        const initial = renaming ? folder.selectedName : "";
+        nameInput.text = initial;
         nameDialog.open();
         nameInput.forceActiveFocus();
-        nameInput.selectAll();
+        if (renaming) {
+            const dot = initial.lastIndexOf(".");
+            const props = folder.selectionProperties();
+            if (!props.isDir && dot > 0)
+                nameInput.select(0, dot);
+            else
+                nameInput.selectAll();
+        } else {
+            nameInput.selectAll();
+        }
+    }
+    function editName(rename: bool): void {
+        openNameDialog(rename ? "rename" : "newFolder");
+    }
+    function openProperties(): void {
+        const info = folder.selectionProperties();
+        if (info && info.valid) {
+            currentProps = info;
+            propertiesDialog.open();
+        }
     }
     function restoreView(): void {
         syncPath();
@@ -197,7 +220,22 @@ AppWindow {
     Shortcut {
         sequence: "Ctrl+Shift+N"
         enabled: root.fileKeys && !root.folder.busy && !root.folder.isTrash
-        onActivated: root.editName(false)
+        onActivated: root.openNameDialog("newFolder")
+    }
+    Shortcut {
+        sequence: "Ctrl+Alt+N"
+        enabled: root.fileKeys && !root.folder.busy && !root.folder.isTrash
+        onActivated: root.openNameDialog("newFile")
+    }
+    Shortcut {
+        sequence: "Alt+Return"
+        enabled: root.fileKeys && !root.folder.isTrash
+        onActivated: root.openProperties()
+    }
+    Shortcut {
+        sequence: "F4"
+        enabled: root.fileKeys && !root.folder.isTrash
+        onActivated: Files.openTerminal()
     }
     Shortcut {
         sequence: "Delete"
@@ -758,6 +796,21 @@ AppWindow {
             onTriggered: Files.newTab()
         }
         MenuItem {
+            text: Files.chinese ? "新建文本文件" : "New text file"
+            enabled: !root.folder.isTrash && !root.folder.busy
+            onTriggered: root.openNameDialog("newFile")
+        }
+        MenuItem {
+            text: Files.chinese ? "在此处打开终端 (F4)" : "Open terminal here (F4)"
+            enabled: !root.folder.isTrash
+            onTriggered: Files.openTerminal()
+        }
+        MenuItem {
+            text: Files.chinese ? "属性 (Alt+Enter)" : "Properties (Alt+Enter)"
+            enabled: !root.folder.isTrash
+            onTriggered: root.openProperties()
+        }
+        MenuItem {
             text: Files.chinese ? "粘贴" : "Paste"
             enabled: Files.canPaste && !root.folder.isTrash && !root.folder.busy
             onTriggered: root.folder.paste()
@@ -846,6 +899,12 @@ AppWindow {
             enabled: !root.folder.isTrash && !root.folder.busy
             onTriggered: trashDialog.open()
         }
+        MenuSeparator {}
+        MenuItem {
+            text: Files.chinese ? "属性" : "Properties"
+            enabled: !root.folder.isTrash
+            onTriggered: root.openProperties()
+        }
     }
     FileDialog {
         id: nameDialog
@@ -853,7 +912,9 @@ AppWindow {
         width: Math.min(420, root.width - 40)
         modal: true
         focus: true
-        title: root.renaming ? (Files.chinese ? "重命名" : "Rename") : (Files.chinese ? "新建文件夹" : "New folder")
+        title: root.nameDialogMode === "rename" ? (Files.chinese ? "重命名" : "Rename")
+               : root.nameDialogMode === "newFile" ? (Files.chinese ? "新建文本文件" : "New text file")
+               : (Files.chinese ? "新建文件夹" : "New folder")
         contentItem: TextField {
             id: nameInput
             objectName: "filesNameInput"
@@ -862,11 +923,59 @@ AppWindow {
             onAccepted: nameDialog.accept()
         }
         onAccepted: {
-            if (root.renaming)
+            if (root.nameDialogMode === "rename")
                 root.folder.rename(nameInput.text);
+            else if (root.nameDialogMode === "newFile")
+                root.folder.newTextFile(nameInput.text);
             else
                 root.folder.newFolder(nameInput.text);
             fileList.forceActiveFocus();
+        }
+    }
+    FileDialog {
+        id: propertiesDialog
+        objectName: "filesPropertiesDialog"
+        anchors.centerIn: parent
+        width: Math.min(480, root.width - 40)
+        modal: true
+        focus: true
+        title: Files.chinese ? "属性" : "Properties"
+        cancelEnabled: false
+        acceptText: Files.chinese ? "关闭" : "Close"
+        contentItem: ColumnLayout {
+            spacing: 8
+            Label {
+                Layout.fillWidth: true
+                text: String(root.currentProps.name || "")
+                font.pixelSize: 16
+                font.weight: Font.DemiBold
+                elide: Text.ElideMiddle
+                color: Theme.colors.textPrimary
+            }
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: 14
+                rowSpacing: 6
+                Label { text: Files.chinese ? "类型" : "Type"; color: Theme.colors.textSecondary }
+                Label { Layout.fillWidth: true; text: String(root.currentProps.type || ""); wrapMode: Text.Wrap; color: Theme.colors.textPrimary }
+                Label { text: Files.chinese ? "大小" : "Size"; color: Theme.colors.textSecondary }
+                Label { Layout.fillWidth: true; text: String(root.currentProps.sizeText || ""); color: Theme.colors.textPrimary }
+                Label { text: Files.chinese ? "修改时间" : "Modified"; color: Theme.colors.textSecondary }
+                Label { Layout.fillWidth: true; text: String(root.currentProps.modified || ""); color: Theme.colors.textPrimary }
+                Label { text: Files.chinese ? "权限" : "Permissions"; color: Theme.colors.textSecondary }
+                Label { Layout.fillWidth: true; text: String(root.currentProps.permissions || ""); font.family: "monospace"; color: Theme.colors.textPrimary }
+                Label { text: Files.chinese ? "位置" : "Path"; color: Theme.colors.textSecondary }
+                Label { Layout.fillWidth: true; text: String(root.currentProps.path || ""); wrapMode: Text.WrapAnywhere; color: Theme.colors.textPrimary }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: Files.chinese ? "复制路径" : "Copy path"
+                    onClicked: Files.copyText(String(root.currentProps.path || ""))
+                }
+            }
         }
     }
     FileDialog {

@@ -428,6 +428,21 @@ class FilesTest : public QObject {
         QTRY_VERIFY(!appearance.chinese());
         QTRY_VERIFY(appearance.dark());
     }
+    void newTextFileAndSelectionProperties() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        owode::FolderPage page(QUrl::fromLocalFile(dir.path()));
+        QTRY_VERIFY(!page.loading());
+        QVERIFY(page.newTextFile(QStringLiteral("notes.txt")));
+        QVERIFY(QFileInfo::exists(dir.filePath("notes.txt")));
+        // Reject overwriting an existing file and invalid names
+        QVERIFY(!page.newTextFile(QStringLiteral("notes.txt")));
+        QVERIFY(!page.newTextFile(QStringLiteral("bad/name.txt")));
+        const auto folderProps = page.selectionProperties();
+        QVERIFY(folderProps.value("valid").toBool());
+        QVERIFY(folderProps.value("isDir").toBool());
+        QCOMPARE(folderProps.value("itemCount").toInt(), 1);
+    }
 };
 
 int main(int argc, char **argv) {
