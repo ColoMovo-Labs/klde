@@ -1,16 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "Utilities.h"
+#include <QClipboard>
+#include <QCollator>
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QSaveFile>
+#include <QSet>
 #include <QStandardPaths>
 #include <QStringDecoder>
+#include <algorithm>
 
 namespace owode {
 namespace {
 constexpr qint64 maxDocumentBytes = 4 * 1024 * 1024;
 const QByteArray utf8Bom("\xEF\xBB\xBF", 3);
+
+const QSet<QString> &imageExtensions() {
+    static const QSet<QString> exts = {
+        QStringLiteral("png"),  QStringLiteral("jpg"),  QStringLiteral("jpeg"),
+        QStringLiteral("webp"), QStringLiteral("bmp"),  QStringLiteral("gif"),
+        QStringLiteral("avif"), QStringLiteral("svg"),  QStringLiteral("ico"),
+        QStringLiteral("tif"),  QStringLiteral("tiff")};
+    return exts;
+}
 
 QString metroListHelper() {
     return QCoreApplication::applicationDirPath() + QStringLiteral("/owode-metrolist");
@@ -129,6 +144,40 @@ void Utilities::clearDocument() {
     m_utf8Bom = m_windowsEndings = false;
     emit documentChanged();
     setMessage({});
+}
+
+QList<QUrl> Utilities::siblingImages(const QUrl &url) const {
+    if (!hasLocalPath(url))
+        return {};
+    const QFileInfo info(url.toLocalFile());
+    const QDir dir = info.dir();
+    if (!dir.exists())
+        return {};
+    QFileInfoList entries = dir.entryInfoList(QDir::Files | QDir::Readable, QDir::NoSort);
+    QFileInfoList images;
+    images.reserve(entries.size());
+    for (const auto &entry : entries) {
+        if (imageExtensions().contains(entry.suffix().toLower()))
+            images.append(entry);
+    }
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::sort(images.begin(), images.end(), [&collator](const QFileInfo &a, const QFileInfo &b) {
+        return collator.compare(a.fileName(), b.fileName()) < 0;
+    });
+    QList<QUrl> result;
+    result.reserve(images.size());
+    for (const auto &entry : images)
+        result.append(QUrl::fromLocalFile(entry.absoluteFilePath()));
+    return result;
+}
+
+void Utilities::copyPath(const QUrl &url) {
+    if (!hasLocalPath(url))
+        return;
+    if (auto *clipboard = QGuiApplication::clipboard())
+        clipboard->setText(url.toLocalFile());
 }
 
 bool Utilities::metroListEnabled() const {
