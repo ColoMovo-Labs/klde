@@ -1,0 +1,287 @@
+/* Motion choreography — stays readable and static when motion is reduced or JS is absent. */
+
+/* Subtle top scroll progress bar */
+.scroll-progress{
+  position:fixed;top:0;left:0;right:0;height:2.5px;z-index:60;pointer-events:none;
+  background:linear-gradient(90deg,#5b8ae3,#2e548e);
+  transform-origin:0 50%;
+  transform:scaleX(var(--scroll-progress,0));
+  opacity:0;
+  transition:opacity 240ms ease;
+}
+[data-scroll-effects].has-scrolled .scroll-progress{opacity:1}
+
+/* Brief intro splash that clears BEFORE Hero pieces fly in (~540ms total) */
+.site-intro{
+  position:fixed;inset:0;z-index:80;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 42%,#f3f7ff,#e2ecfd 74%);
+  color:#203b61;pointer-events:none;
+  animation:intro-exit 240ms 300ms cubic-bezier(.4,0,.2,1) both;
+}
+.intro-box{display:grid;justify-items:center;gap:12px;width:min(196px,60vw)}
+.intro-logo{width:68px;height:68px;object-fit:contain;animation:intro-bob 320ms cubic-bezier(.22,1,.36,1) both}
+.intro-track{width:100%;height:10px;padding:2.5px;border-radius:999px;background:#c8d7f3}
+.intro-fill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#5985e0,#2e548e);transform-origin:left;animation:intro-fill 300ms cubic-bezier(.22,.68,.32,1) both}
+@keyframes intro-bob{0%{transform:translateY(8px) scale(.88);opacity:.3}60%{transform:translateY(-4px) scale(1.05);opacity:1}100%{transform:none;opacity:1}}
+@keyframes intro-fill{from{transform:scaleX(.08)}to{transform:scaleX(1)}}
+@keyframes intro-exit{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.03)}}
+
+/* Hero masthead + bold, unmistakable directional fly-in AFTER splash clears */
+[data-scroll-effects] .collage-masthead .masthead-eyebrow,
+[data-scroll-effects] .collage-masthead h1,
+[data-scroll-effects] .collage-masthead .masthead-meta{
+  opacity:0;transform:translateY(20px);
+  transition:transform 560ms cubic-bezier(.16,1,.3,1),opacity 400ms ease;
+}
+[data-scroll-effects] .collage-masthead h1{transition-delay:55ms}
+[data-scroll-effects] .collage-masthead .masthead-meta{transition-delay:115ms}
+[data-scroll-effects].title-shown .collage-masthead .masthead-eyebrow,
+[data-scroll-effects].title-shown .collage-masthead h1,
+[data-scroll-effects].title-shown .collage-masthead .masthead-meta{opacity:1;transform:none}
+
+[data-scroll-effects] .piece{
+  opacity:0;
+  transform:var(--enter-transform,translateY(48px)) scale(.93);
+  transition:
+    transform 720ms cubic-bezier(.16,1,.3,1),
+    opacity 460ms ease,
+    translate 380ms cubic-bezier(.22,1,.36,1);
+  transition-delay:calc(var(--order,0) * 58ms);
+}
+[data-scroll-effects] .piece[data-from="left"]{--enter-transform:translate(-72px, 16px)}
+[data-scroll-effects] .piece[data-from="right"]{--enter-transform:translate(72px, 16px)}
+[data-scroll-effects] .piece[data-from="top"]{--enter-transform:translateY(-46px)}
+[data-scroll-effects] .piece[data-from="bottom"]{--enter-transform:translateY(68px)}
+[data-scroll-effects] .piece[data-from="bottom-right"]{--enter-transform:translate(58px, 44px)}
+[data-scroll-effects] .spec-grid{
+  opacity:0;transform:translateY(20px);
+  transition:transform 560ms cubic-bezier(.16,1,.3,1) 300ms,opacity 440ms ease 300ms;
+}
+[data-scroll-effects].cards-shown .piece,
+[data-scroll-effects] .piece:focus-within,
+[data-scroll-effects].cards-shown .spec-grid{
+  opacity:1;transform:none;
+}
+[data-scroll-effects].cards-settled .piece{transition-delay:0ms}
+
+/* Semi-skeuomorphic Monitor Sticky Showcase (#features) */
+[data-scroll-effects] .monitor-runway[data-monitor-sticky]{
+  min-height:235svh;
+  margin-bottom:28px;
+}
+[data-scroll-effects] .monitor-runway[data-monitor-sticky] .monitor-sticky{
+  position:sticky;
+  top:58px;
+  height:calc(100svh - 58px);
+  padding-block:10px 14px;
+}
+[data-scroll-effects] .monitor-runway[data-monitor-sticky] .monitor-hardware{
+  width:min(100%, 1120px, calc((100svh - 178px) * 1.6));
+  transform:translate3d(0, var(--mon-y, 0px), 0) scale(var(--mon-scale, 1));
+  will-change:transform;
+}
+[data-scroll-effects] .monitor-runway[data-monitor-sticky] .monitor-stand{
+  opacity:var(--stand-alpha, 1);
+  transform:translate3d(0, var(--stand-y, 0px), 0);
+  will-change:transform,opacity;
+}
+
+/* Scroll-linked depth parallax inside the monitor screen */
+[data-scroll-effects] [data-parallax-stage] .sky{
+  transform:translate3d(0,calc(var(--parallax,0) * -12px),0) scale(1.06);
+}
+[data-scroll-effects] [data-parallax-stage] .mountains{
+  transform:translate3d(0,calc(var(--parallax,0) * 6px),0) scale(1.025);
+}
+[data-scroll-effects] [data-parallax-stage] .desktop-message{
+  translate:0 calc(var(--parallax,0) * 24px);
+}
+[data-scroll-effects] [data-parallax-stage] .depth-clock{
+  translate:0 calc(var(--parallax,0) * 18px);
+}
+
+/* Crisp window fly-in EVERY time a desktop slide activates inside the monitor */
+[data-scroll-effects] .scene-slide .desktop-message{
+  opacity:0;
+  transform:translateY(34px);
+  transition:transform 620ms cubic-bezier(.16,1,.3,1),opacity 420ms ease;
+}
+[data-scroll-effects] .scene-slide .window{
+  opacity:0;
+  transform:translate3d(0, 48px, 0) scale(.92);
+  transition:
+    top 560ms cubic-bezier(.22,1,.36,1),
+    left 560ms cubic-bezier(.22,1,.36,1),
+    right 560ms cubic-bezier(.22,1,.36,1),
+    width 560ms cubic-bezier(.22,1,.36,1),
+    transform 660ms cubic-bezier(.16,1,.3,1),
+    opacity 440ms ease,
+    box-shadow 320ms ease;
+}
+[data-scroll-effects] .scene-slide .window[data-fly="left"]{
+  transform:translate3d(-58px, 40px, 0) scale(.91);
+  transition-delay:80ms;
+}
+[data-scroll-effects] .scene-slide .window[data-fly="right"]{
+  transform:translate3d(58px, 40px, 0) scale(.91);
+  transition-delay:175ms;
+}
+[data-scroll-effects] .scene-slide .dock{
+  opacity:0;
+  transform:translateX(-50%) translateY(34px) scale(.92);
+  transition:transform 580ms cubic-bezier(.16,1,.3,1) 230ms,opacity 420ms ease 230ms,box-shadow 300ms ease;
+}
+
+[data-scroll-effects] .monitor-runway.in-view .scene-slide.is-active .desktop-message{
+  opacity:1;transform:none;
+}
+[data-scroll-effects] .monitor-runway.in-view .scene-slide.is-active .window{
+  opacity:1;transform:none;
+}
+[data-scroll-effects] .monitor-runway.in-view .scene-slide.is-active .dock{
+  opacity:1;transform:translateX(-50%);
+}
+[data-scroll-effects] .monitor-runway.in-view .scene-slide.is-active .dock:hover{
+  transform:translateX(-50%) translateY(-4px) scale(1.03);transition-delay:0ms;
+}
+[data-scroll-effects] .monitor-runway.in-view .scene-slide.is-active .window:hover{
+  transform:translateY(-4px) scale(1.012);transition-delay:0ms;
+}
+/* Preserve Scene 2 Day/Night cross-fade visibility inside active slide */
+[data-scroll-effects] .monitor-runway.in-view .scene-slide.is-active .scene-cycle.is-night .layer-day,
+[data-scroll-effects] .monitor-runway.in-view .scene-slide.is-active .scene-cycle:not(.is-night) .layer-night{
+  opacity:0;
+}
+
+/* Sticky architecture transition — zero overlap, zero protruding backing box */
+.architecture-transition{
+  position:relative;
+  padding-inline:max(28px,calc((100% - 1320px) / 2));
+  overflow:clip;
+  background:var(--paper);
+}
+.arch-runway{position:relative}
+.arch-story{
+  min-width:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+  align-items:center;
+  gap:clamp(28px,5.2vw,84px);
+  padding:64px 0;
+  border-block:1px solid var(--line);
+}
+.arch-story p{margin-top:16px;color:var(--quiet);max-width:44ch}
+.arch-note{
+  margin-top:18px;
+  padding:11px 15px;
+  border-radius:14px;
+  background:rgba(255,255,255,.72);
+  border:1px solid var(--line-soft);
+  font-size:.88rem;
+  font-weight:600;
+  color:var(--ink) !important;
+  transition:opacity 180ms ease;
+}
+.arch-view{min-width:0}
+.arch-target{
+  position:relative;
+  aspect-ratio:8/5;
+  min-width:0;
+  background:transparent;
+  border-radius:22px;
+}
+.arch-screen{
+  position:absolute;inset:0;z-index:2;
+  border-radius:20px;
+  overflow:hidden;
+  contain:layout paint style;
+  box-shadow:0 16px 40px rgba(22,41,84,.18),0 2px 8px rgba(22,41,84,.08);
+  border:1px solid rgba(155,177,213,.75);
+  transform-origin:0 0;
+  will-change:transform;
+}
+.arch-screen .desktop-stage{height:100%}
+.arch-stack{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.arch-pill{
+  border:1px solid rgba(155,177,213,.65);
+  border-radius:999px;
+  background:rgba(255,255,255,.78);
+  color:#2b4670;
+  font:inherit;font-size:.86rem;font-weight:700;
+  padding:6px 14px;
+  cursor:pointer;
+  transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease,transform 200ms cubic-bezier(.22,1,.36,1),box-shadow 180ms ease;
+}
+.arch-pill:hover{transform:translateY(-2px);background:#fff;border-color:#7ea0d8}
+.arch-pill.is-active{
+  background:var(--ink);color:#fff;border-color:var(--ink);
+  box-shadow:0 6px 14px rgba(25,47,81,.2);
+}
+
+[data-scroll-effects] .architecture-transition[data-shrink]{min-height:152svh}
+[data-scroll-effects] .architecture-transition[data-shrink] .arch-runway{
+  position:sticky;top:0;min-height:100svh;display:grid;align-items:center;
+}
+[data-scroll-effects] .architecture-transition[data-shrink] .arch-story{border-block:0;padding-top:78px}
+[data-scroll-effects] .architecture-transition[data-shrink] .arch-screen{
+  transform:translate3d(var(--shift-x,0px),var(--shift-y,0px),0) scale(var(--desktop-scale,1));
+}
+[data-scroll-effects] .architecture-transition[data-shrink] .arch-copy{
+  opacity:var(--arch-copy,1);
+  transform:translate3d(0,var(--arch-y,0px),0);
+  will-change:transform,opacity;
+}
+[data-scroll-effects] .architecture-transition[data-shrink] .arch-stack{
+  opacity:var(--arch-stack,1);
+  transform:translate3d(0,var(--arch-stack-y,0px),0);
+  will-change:transform,opacity;
+}
+
+/* Editorial stories & plugin reveal — subtle, grounded motion */
+[data-scroll-effects] .story-swap>*,
+[data-scroll-effects] .plugin>*{
+  opacity:0;
+  transform:translate3d(var(--from,0px),18px,0) scale(.985);
+  transition:transform 620ms cubic-bezier(.22,1,.36,1),opacity 480ms ease;
+}
+[data-scroll-effects] :is(.story-swap,.plugin)>:first-child{--from:-20px}
+[data-scroll-effects] :is(.story-swap,.plugin)>:last-child{--from:20px;transition-delay:80ms}
+[data-scroll-effects] :is(.story-swap,.plugin).in-view>*,
+[data-scroll-effects] :is(.story-swap,.plugin):focus-within>*{
+  opacity:1;transform:none;
+}
+.editorial{overflow:clip}
+
+@media(max-width:720px){
+  [data-scroll-effects] .monitor-runway[data-monitor-sticky]{min-height:auto}
+  [data-scroll-effects] .monitor-runway[data-monitor-sticky] .monitor-sticky{position:relative;top:auto;height:auto;padding-block:0}
+  [data-scroll-effects] .monitor-runway[data-monitor-sticky] .monitor-hardware,
+  [data-scroll-effects] .monitor-runway[data-monitor-sticky] .monitor-deck{width:100%;transform:none !important}
+  [data-scroll-effects] .monitor-runway[data-monitor-sticky] .monitor-stand{opacity:1 !important;transform:none !important}
+
+  .architecture-transition{padding-inline:14px}
+  .arch-story{grid-template-columns:1fr;gap:20px;padding:36px 0}
+  .arch-target{border-radius:16px;width:100%}
+  [data-scroll-effects] .architecture-transition[data-shrink]{min-height:auto}
+  [data-scroll-effects] .architecture-transition[data-shrink] .arch-runway{position:relative;min-height:auto}
+  [data-scroll-effects] .architecture-transition[data-shrink] .arch-story{padding-top:36px}
+  [data-scroll-effects] .architecture-transition[data-shrink] .arch-screen,
+  [data-scroll-effects] .architecture-transition[data-shrink] .arch-copy,
+  [data-scroll-effects] .architecture-transition[data-shrink] .arch-stack{
+    transform:none !important;opacity:1 !important;
+  }
+  [data-scroll-effects] :is(.story-swap,.plugin)>:first-child,
+  [data-scroll-effects] :is(.story-swap,.plugin)>:last-child{--from:0px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .site-intro,.scroll-progress{display:none}
+  .ambient-clouds .cloud,.ambient-stars span,.depth-clock .clock-colon{animation:none !important}
+  [data-scroll-effects] *,
+  [data-scroll-effects] *::before,
+  [data-scroll-effects] *::after{
+    animation-duration:0.001ms !important;
+    transition-duration:0.001ms !important;
+    transition-delay:0s !important;
+  }
+}

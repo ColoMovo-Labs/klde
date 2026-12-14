@@ -1,0 +1,325 @@
+.skip{
+  position:absolute;left:1rem;top:1rem;transform:translateY(-220%);z-index:60;
+  background:#fff;color:var(--ink);padding:8px 14px;border-radius:12px;
+  box-shadow:0 8px 22px rgba(25,47,81,.18);text-decoration:none;font-weight:700;
+}
+.skip:focus{transform:translateY(0)}
+
+/* Sketch-inspired Hero Poster: completely borderless on day mode — windows float directly on page canvas */
+.cover{
+  --edge:rgba(155,177,213,.48);
+  --edge-soft:rgba(155,177,213,.36);
+  width:100%;
+  max-width:1440px;
+  margin-inline:auto;
+  margin-top:0;
+  border:0;
+  border-radius:0;
+  overflow:hidden;
+  background:transparent;
+  box-shadow:none;
+  transition:background 560ms cubic-bezier(.22,1,.36,1),color 420ms ease;
+}
+
+/* Night mode triggered by full-site theme switch — seamless with dark page canvas */
+.cover[data-hero-theme="night"]{
+  --edge:rgba(130,166,228,.28);
+  --edge-soft:rgba(130,166,228,.2);
+  background:transparent;
+  color:#edf3ff;
+  border-radius:0;
+}
+
+/* Free-form scattered collage canvas — tuned so full borderless Hero + 2-row spec grid fits 1440x900 */
+.collage-stage{
+  position:relative;
+  container-type:inline-size;
+  aspect-ratio:20.6 / 10;
+  width:100%;
+  overflow:hidden;
+  isolation:isolate;
+}
+
+/* Bare floating UI windows — NO wrapper boxes, NO captions */
+.piece{
+  position:absolute;
+  z-index:2;
+  will-change:transform;
+  translate:calc(var(--px,0px) * var(--depth,1)) calc(var(--py,0px) * var(--depth,1));
+  transition:translate 420ms cubic-bezier(.22,1,.36,1),z-index 0s;
+}
+.piece > img{
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:1.05cqw;
+  border:1px solid rgba(155,177,213,.68);
+  box-shadow:0 1cqw 2.6cqw rgba(22,41,84,.16),0 .25cqw .6cqw rgba(22,41,84,.08);
+  transition:transform 320ms cubic-bezier(.22,1,.36,1),box-shadow 320ms ease,border-color 260ms ease;
+}
+.piece:hover{z-index:8}
+.piece:hover > img{
+  transform:translateY(-4px) scale(1.024);
+  box-shadow:0 1.6cqw 3.6cqw rgba(22,41,84,.24),0 .35cqw .9cqw rgba(22,41,84,.12);
+  border-color:rgba(91,138,227,.85);
+}
+.cover[data-hero-theme="night"] .piece > img{
+  border-color:rgba(150,186,245,.34);
+  box-shadow:0 1.2cqw 3cqw rgba(4,10,24,.46);
+}
+
+/* 1. Far-left Calculator (bleeding softly off left edge) */
+.piece-calc{left:-1.3%;top:1.5cqw;width:13.8%}
+.piece-calc > img{border-radius:1.25cqw;border-color:rgba(56,76,112,.55)}
+
+/* 2. Bottom-left Files (lower than center Settings, bleeding off bottom-left) */
+.piece-files{left:-2.2%;bottom:-1.4cqw;width:32.5%}
+
+/* 3. Lower-center Settings (tall anchor rising up into center space; fixed aspect keeps Light/Dark swap steady!) */
+.piece-settings{left:32.2%;bottom:-1.6cqw;width:41.2%;z-index:3}
+.piece-settings > img{border-radius:1.2cqw;aspect-ratio:1076 / 645;object-fit:cover;object-position:left top}
+
+/* 4. Top-right Terminal (peeking from top-right edge) */
+.piece-terminal{right:-2%;top:-1.2cqw;width:28.4%}
+.piece-terminal > img{border-color:rgba(66,88,128,.6)}
+
+/* 5. Mid-right Quick Settings (stepped inward asymmetrically) */
+.piece-quick{right:8.4%;top:19.2cqw;width:15%;z-index:4}
+.piece-quick > img{border-radius:1.3cqw;border-color:rgba(76,104,154,.55)}
+
+/* 6. Bottom-right Alt+Tab Switcher (bleeding slightly off right edge) */
+.piece-switcher{right:-1.8%;top:35.8cqw;width:25.4%;z-index:3}
+.piece-switcher > img{border-radius:1cqw}
+
+/* 7. Floating Dock tucked cleanly at bottom-right */
+.piece-dock{right:4.5%;bottom:1.6cqw;width:16.2%;z-index:5}
+.piece-dock > img{border-radius:1.35cqw;border-color:rgba(255,255,255,.78)}
+
+/* 8. Top-center Scattered Status Capsules (1 giant + 2 staggered mini rows) */
+.piece-capsules{
+  left:15.2%;top:2.1cqw;width:55.5%;
+  display:flex;align-items:center;gap:1.5cqw;
+  z-index:5;
+}
+.hero-capsule-big,.hero-capsule-mini{
+  border:0;padding:0;margin:0;background:transparent;
+  border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;flex:none;
+  box-shadow:0 0 0 2px transparent;
+  transition:transform 260ms cubic-bezier(.22,1,.36,1),box-shadow 240ms ease,filter 240ms ease;
+}
+.hero-capsule-big img{
+  height:4.6cqw;width:auto;border-radius:999px;
+  filter:drop-shadow(0 .45cqw 1.1cqw rgba(25,47,81,.16));
+}
+.hero-capsule-mini img{
+  height:2.55cqw;width:auto;border-radius:999px;
+  filter:drop-shadow(0 .3cqw .7cqw rgba(25,47,81,.15));
+}
+.hero-capsule-big:hover,.hero-capsule-mini:hover{transform:translateY(-2.5px) scale(1.03)}
+.hero-capsule-big.is-active,.hero-capsule-mini.is-active{
+  box-shadow:0 0 0 2.5px rgba(59,107,209,.78),0 .5cqw 1.2cqw rgba(25,47,81,.18);
+}
+.cover[data-hero-theme="night"] .hero-capsule-big.is-active,
+.cover[data-hero-theme="night"] .hero-capsule-mini.is-active{
+  box-shadow:0 0 0 2.5px rgba(154,195,255,.92),0 .5cqw 1.5cqw rgba(84,132,224,.38);
+}
+
+.capsule-cluster{display:grid;gap:.65cqw;min-width:0}
+.capsule-row{display:flex;align-items:center;gap:.65cqw;flex-wrap:nowrap}
+.capsule-row.row-b{padding-left:1.3cqw}
+.capsule-row .pill-img{
+  height:2.55cqw;width:auto;border-radius:999px;
+  filter:drop-shadow(0 .25cqw .65cqw rgba(25,47,81,.12));
+  transition:transform 240ms cubic-bezier(.22,1,.36,1);
+}
+.capsule-row .pill-img:hover{transform:translateY(-2px) scale(1.04)}
+.pill-chip{
+  display:inline-flex;align-items:center;
+  height:2.45cqw;padding:0 1cqw;border-radius:999px;
+  background:rgba(255,255,255,.7);border:1px solid rgba(155,177,213,.65);
+  color:var(--blue);font-size:.86cqw;font-weight:750;letter-spacing:.03em;white-space:nowrap;
+  box-shadow:0 .25cqw .6cqw rgba(25,47,81,.07);
+  transition:background-color 300ms ease,color 300ms ease,border-color 300ms ease;
+}
+.cover[data-hero-theme="night"] .pill-chip{
+  background:rgba(255,255,255,.1);border-color:rgba(160,192,248,.3);color:#cfe1ff;
+}
+
+/* Center open editorial masthead */
+.collage-masthead{
+  position:absolute;
+  left:15.2%;top:10.6cqw;width:55.6%;
+  z-index:6;
+  display:grid;
+  gap:.8cqw;
+}
+.masthead-eyebrow{
+  font-size:.98cqw;font-weight:700;letter-spacing:.04em;color:var(--blue);opacity:.9;
+  transition:color 340ms ease;
+}
+.cover[data-hero-theme="night"] .masthead-eyebrow{color:#9ec2ff}
+.collage-masthead h1{
+  font-family:"Quicksand","MiSans",system-ui,sans-serif;
+  font-size:4.25cqw;
+  font-weight:750;
+  line-height:1.02;
+  letter-spacing:-.045em;
+  white-space:nowrap;
+}
+.masthead-meta{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:1.2cqw;margin-top:.35cqw;
+}
+.meta-left{display:grid;gap:.15cqw}
+.meta-ver{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:1.05cqw;font-weight:700;color:var(--blue);
+  transition:color 340ms ease;
+}
+.meta-en{font-size:2.15cqw;font-weight:750;letter-spacing:-.02em;line-height:1.05}
+.meta-right{display:flex;align-items:center;gap:1cqw}
+.meta-zh-copy{display:grid;justify-items:end;gap:.18cqw;text-align:right}
+.meta-zh{font-size:1.35cqw;font-weight:750;letter-spacing:.02em}
+.meta-hint{font-size:.82cqw;font-weight:600;color:var(--quiet);transition:color 340ms ease}
+.cover[data-hero-theme="night"] .meta-ver{color:#9ec2ff}
+.cover[data-hero-theme="night"] .meta-hint{color:#b1c7ec}
+
+/* Subtle flat-editorial YunShuang mascot stamp tucked next to 代号云霜 */
+.hero-mascot-wrap{position:relative;display:flex;align-items:center}
+.hero-mascot-btn{
+  border:1px solid rgba(155,177,213,.62);
+  padding:0;margin:0;
+  width:5.4cqw;min-width:54px;aspect-ratio:1;
+  border-radius:1.35cqw;
+  overflow:hidden;background:#e4edfc;cursor:pointer;
+  box-shadow:0 .45cqw 1.2cqw rgba(25,47,81,.1);
+  transition:transform 300ms cubic-bezier(.22,1,.36,1),box-shadow 260ms ease,border-color 260ms ease,filter 260ms ease;
+}
+.hero-mascot-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-mascot-btn:hover{transform:translateY(-3px) rotate(-2deg) scale(1.06);box-shadow:0 .8cqw 1.8cqw rgba(25,47,81,.18)}
+.hero-mascot-btn.is-boop{animation:mascot-boop 460ms cubic-bezier(.22,1,.36,1)}
+@keyframes mascot-boop{
+  0%{transform:scale(1)}
+  35%{transform:translateY(-6px) rotate(3deg) scale(1.09)}
+  70%{transform:translateY(1px) rotate(-2deg) scale(.97)}
+  100%{transform:none}
+}
+.cover[data-hero-theme="night"] .hero-mascot-btn{
+  border-color:rgba(154,192,250,.4);
+  box-shadow:0 .6cqw 1.6cqw rgba(5,12,28,.45);
+  filter:brightness(.92) saturate(.94);
+}
+.hero-mascot-toast{
+  position:absolute;top:calc(100% + 7px);right:0;white-space:nowrap;z-index:12;
+  padding:5px 11px;border-radius:12px 4px 12px 12px;
+  background:rgba(255,255,255,.96);border:1px solid rgba(155,177,213,.72);
+  box-shadow:0 8px 20px rgba(25,47,81,.15);
+  color:var(--ink);font-size:.76rem;font-weight:700;pointer-events:none;
+  opacity:0;transform:translateY(-5px) scale(.94);
+  transition:opacity 220ms ease,transform 260ms cubic-bezier(.22,1,.36,1);
+}
+.hero-mascot-toast.is-visible{opacity:1;transform:none}
+.cover[data-hero-theme="night"] .hero-mascot-toast{
+  background:rgba(20,34,62,.95);border-color:rgba(155,192,255,.4);color:#e8f1ff;
+}
+
+/* Bottom Architectural Spec Grid (straight from the sketch's bottom table!) */
+.spec-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  border-top:1px solid var(--edge);
+  background:rgba(250,252,255,.68);
+  transition:background-color 420ms ease,border-color 420ms ease;
+}
+.cover[data-hero-theme="night"] .spec-grid{
+  background:rgba(14,25,46,.62);
+}
+.spec-cell{
+  display:flex;flex-direction:column;justify-content:center;gap:2px;
+  padding:10px 20px;
+  text-decoration:none;
+  border-right:1px solid var(--edge-soft);
+  border-bottom:1px solid var(--edge-soft);
+  transition:background-color 180ms ease,color 180ms ease;
+}
+.spec-cell:nth-child(3n){border-right:0}
+.spec-cell:nth-child(n+4){border-bottom:0;padding-block:8px}
+a.spec-cell:hover{background:rgba(255,255,255,.78)}
+.cover[data-hero-theme="night"] a.spec-cell:hover{background:rgba(255,255,255,.08)}
+
+.spec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.spec-head strong{font-size:clamp(1rem,1.45vw,1.22rem);font-weight:750}
+.spec-head em{font-style:normal;font-size:.8rem;font-weight:700;color:var(--blue)}
+.spec-sub{font-size:.79rem;color:var(--quiet);font-weight:550}
+.spec-k{font-size:.73rem;font-weight:750;letter-spacing:.05em;color:var(--blue);text-transform:uppercase}
+.spec-v{font-size:.82rem;color:var(--quiet);font-weight:600}
+.cover[data-hero-theme="night"] .spec-head em,
+.cover[data-hero-theme="night"] .spec-k{color:#9dc1ff}
+.cover[data-hero-theme="night"] .spec-sub,
+.cover[data-hero-theme="night"] .spec-v{color:#c0d3f5}
+
+.spec-cta{
+  flex-direction:row;align-items:center;justify-content:space-between;
+  background:var(--ink);color:#fff;font-weight:750;font-size:.9rem;
+}
+.spec-cta:hover{background:var(--blue) !important}
+.spec-cta i{font-style:normal;font-size:1.05rem;transition:transform 220ms cubic-bezier(.22,1,.36,1)}
+.spec-cta:hover i{transform:translateY(3px)}
+.cover[data-hero-theme="night"] .spec-cta{background:#e7f0ff;color:#142542}
+.cover[data-hero-theme="night"] .spec-cta:hover{background:#ffffff !important}
+
+/* Medium tablet refinement */
+@media(max-width:960px){
+  .collage-stage{aspect-ratio:16 / 10.2}
+  .collage-masthead h1{font-size:4.1cqw}
+  .spec-grid{grid-template-columns:1fr 1fr}
+  .spec-cell:nth-child(3n){border-right:1px solid var(--edge-soft)}
+  .spec-cell:nth-child(2n){border-right:0}
+  .spec-cell:nth-child(n+4){border-bottom:1px solid var(--edge-soft)}
+  .spec-cell:nth-last-child(-n+2){border-bottom:0}
+}
+
+/* Mobile: clean airy asymmetric collage stacked gracefully */
+@media(max-width:720px){
+  .cover{border-radius:18px;margin-top:6px}
+  .collage-stage{
+    aspect-ratio:auto;
+    padding:16px 14px 14px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .piece,.collage-masthead{position:relative;inset:auto;width:auto;translate:none !important}
+  .piece > img{border-radius:12px}
+  .piece-capsules{
+    grid-column:1/-1;order:1;
+    flex-wrap:wrap;gap:8px;
+  }
+  .hero-capsule-big img{height:34px}
+  .hero-capsule-mini img,.capsule-row .pill-img{height:24px}
+  .capsule-cluster{gap:6px}
+  .capsule-row.row-b{padding-left:0}
+  .pill-chip{height:24px;padding:0 9px;font-size:.74rem}
+  .collage-masthead{grid-column:1/-1;order:2;gap:8px;margin-block:4px 6px}
+  .masthead-eyebrow{font-size:.78rem}
+  .collage-masthead h1{font-size:clamp(1.7rem,7.8vw,2.4rem);white-space:normal;line-height:1.05}
+  .masthead-meta{flex-wrap:wrap;align-items:center;gap:10px}
+  .meta-ver{font-size:.78rem}
+  .meta-en{font-size:1.3rem}
+  .meta-zh{font-size:.95rem}
+  .meta-hint{font-size:.72rem}
+  .meta-right{gap:10px}
+  .meta-zh-copy{justify-items:start;text-align:left}
+  .hero-mascot-btn{width:56px;min-width:56px;border-radius:14px}
+  .piece-calc{display:none}
+  .piece-settings{grid-column:1/-1;order:3}
+  .piece-files{order:4}
+  .piece-terminal{order:5}
+  .piece-quick{order:6}
+  .piece-switcher{order:7;align-self:center}
+  .piece-dock{grid-column:1/-1;order:8;width:68%;justify-self:center}
+
+  .spec-grid{grid-template-columns:1fr}
+  .spec-cell{border-right:0 !important;border-bottom:1px solid var(--edge-soft) !important;padding:11px 14px}
+  .spec-cell:last-child{border-bottom:0 !important}
+}
