@@ -2,6 +2,7 @@
 #pragma once
 #include "../common/AppAppearance.h"
 #include <QByteArray>
+#include <QList>
 #include <QProcess>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
@@ -21,6 +22,7 @@ class Utilities final : public QObject {
     Q_PROPERTY(QVariantMap palette READ palette NOTIFY appearanceChanged)
     Q_PROPERTY(QUrl document READ document NOTIFY documentChanged)
     Q_PROPERTY(QString loadedText READ loadedText NOTIFY documentChanged)
+    Q_PROPERTY(QString lineEnding READ lineEnding NOTIFY documentChanged)
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
     Q_PROPERTY(bool metroListEnabled READ metroListEnabled NOTIFY metroListChanged)
     Q_PROPERTY(bool metroListBusy READ metroListBusy NOTIFY metroListChanged)
@@ -35,6 +37,7 @@ class Utilities final : public QObject {
     QVariantMap palette() const { return m_appearance.palette(); }
     QUrl document() const { return m_document; }
     QString loadedText() const { return m_text; }
+    QString lineEnding() const { return m_windowsEndings ? QStringLiteral("CRLF") : QStringLiteral("LF"); }
     QString message() const { return m_message; }
     bool metroListEnabled() const;
     bool metroListBusy() const { return m_metrolist.state() != QProcess::NotRunning; }
@@ -42,6 +45,8 @@ class Utilities final : public QObject {
     Q_INVOKABLE bool openDocument(const QUrl &url);
     Q_INVOKABLE bool saveDocument(const QUrl &url, const QString &text);
     Q_INVOKABLE void clearDocument();
+    Q_INVOKABLE QList<QUrl> siblingImages(const QUrl &url) const;
+    Q_INVOKABLE void copyPath(const QUrl &url);
     Q_INVOKABLE void enableMetroList(const QUrl &image, const QUrl &checksums);
     Q_INVOKABLE void disableMetroList();
     Q_INVOKABLE void launchMetroList();

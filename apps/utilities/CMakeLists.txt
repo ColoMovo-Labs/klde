@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(OwoUtilities VERSION 0.1.0 LANGUAGES CXX)
+project(OwoUtilities VERSION 0.2.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
@@ -30,7 +30,7 @@ if(BUILD_TESTING)
         owode_utilities_ui owode_utilities_uiplugin Qt6::Test)
     add_test(NAME utilities-documents-and-windows COMMAND owode-utilities-test)
     set_tests_properties(utilities-documents-and-windows PROPERTIES TIMEOUT 35
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QUICK_CONTROLS_STYLE=Basic")
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QUICK_CONTROLS_STYLE=Basic;QT_QPA_PLATFORMTHEME=")
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
     add_test(NAME metrolist-local-integration
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_metrolist.py")

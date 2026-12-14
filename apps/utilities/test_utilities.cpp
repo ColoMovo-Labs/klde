@@ -26,6 +26,7 @@ class UtilitiesTest final : public QObject {
         const auto url = QUrl::fromLocalFile(path);
         QVERIFY(utility.openDocument(url));
         QCOMPARE(utility.loadedText(), QStringLiteral("早上好\n第二行\n"));
+        QCOMPARE(utility.lineEnding(), QStringLiteral("CRLF"));
         auto text = utility.loadedText() + QStringLiteral("更新\n");
         QVERIFY(utility.saveDocument(url, text));
         {
@@ -39,6 +40,25 @@ class UtilitiesTest final : public QObject {
         QVERIFY(!utility.openDocument(QUrl("https://example.invalid/test.txt")));
         QVERIFY(rewrite(QByteArray("\xc3", 1)));
         QVERIFY(!utility.openDocument(url));
+    }
+
+    void listsSiblingImagesInNaturalOrder() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QImage frame(16, 16, QImage::Format_ARGB32);
+        frame.fill(Qt::cyan);
+        for (const auto &name : {"img10.png", "img2.png", "img1.webp"})
+            QVERIFY(frame.save(dir.filePath(name)));
+        QFile note(dir.filePath("readme.txt"));
+        QVERIFY(note.open(QIODevice::WriteOnly));
+        note.write("ignore");
+        note.close();
+        owode::Utilities utility;
+        const auto list = utility.siblingImages(QUrl::fromLocalFile(dir.filePath("img2.png")));
+        QCOMPARE(list.size(), 3);
+        QCOMPARE(utility.fileName(list[0]), QStringLiteral("img1.webp"));
+        QCOMPARE(utility.fileName(list[1]), QStringLiteral("img2.png"));
+        QCOMPARE(utility.fileName(list[2]), QStringLiteral("img10.png"));
     }
 
     void loadsTheThreeInstalledWindowTypes() {
