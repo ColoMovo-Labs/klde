@@ -25,12 +25,416 @@ let titleTimer;
 let splashTimer;
 let loadHandled = false;
 let activeSlideIndex = 0;
+let activeLang = "zh";
+let activeArchKey = "qt";
+let activeToneMode = "cute";
 
-const monitorCaptions = [
-  "第一次登录，从 Hello, owo 设置外观、输入法和窗口布局。常用应用放在 Dock，最小化的窗口也能从这里打开。",
-  "同一片雪山有昼夜两副颜色。雪山后方的景深时钟随本机时间实时走动，壁纸与时序胶囊皆可分别调整。",
-  "每个工作区可在浮动与平铺间随时切换，最小化的窗口点一下 Dock 就回来。"
-];
+const I18N = {
+  zh: {
+    htmlLang: "zh-CN",
+    pageTitle: "owoDE 云霜 · 0.0.1 Alpha",
+    navDesktop: "桌面",
+    navProject: "项目",
+    navTry: "试用云霜",
+    themeToNight: "☾ 雪夜",
+    themeToDay: "☀ 晴昼",
+    toastToNight: "全站雪夜模式已开启 ❄",
+    toastToDay: "早安，晴昼云霜 ☀",
+    mascotDay: [
+      "欢迎来到云霜～",
+      "让我们开始接下来的旅行吧～",
+      "点上方 22:40 看看全站雪夜模式 ❄"
+    ],
+    mascotNight: [
+      "全站雪夜模式已开启 ❄",
+      "晚安，星空下的雪山也很安静～",
+      "点 15:21 可以回到晴朗早晨 ☀"
+    ],
+    heroEyebrow: "open Wayland Desktop · 随昼夜变色的雪山工作区",
+    heroSubtitle: "owo 桌面环境 · 代号云霜",
+    heroHint: "点上方时序胶囊可切换昼夜",
+    specDebianSub: "amd64 配套安装包 · 源码 9c41fd7c5d2c",
+    specFedoraSub: "x86_64 配套安装包 · 源码 d3af790c6b53",
+    specOtherTitle: "其他发行版",
+    specOtherTag: "自行构建 uwu ↗",
+    specOtherSub: "Qt 6 / CMake / Ninja · 完整源码开放",
+    specArchK: "支持架构",
+    specStackK: "桌面会话栈",
+    specExplore: "探索云霜桌面",
+    scene1Title: "一个简单的桌面",
+    scene2Pre: "Material 3 Expressive · 时序胶囊 · 景深时钟",
+    scene2Title: "一个美观的桌面",
+    scene3Pre: "工作区 · 平铺窗口 · 快捷键",
+    scene3Title: "一个高效的桌面",
+    chinDay: "☀ 晴昼",
+    chinNight: "☾ 雪夜",
+    chinTiled: "平铺",
+    chinFloating: "浮动",
+    btnMin: "最小化终端",
+    btnRestore: "从 Dock 还原终端",
+    chipTiled: "当前：平铺布局",
+    chipFloating: "当前：浮动布局",
+    chipTiledMin: "平铺布局 · 终端已收至 Dock",
+    chipFloatingMin: "浮动布局 · 终端已收至 Dock",
+    archKicker: "底层构成",
+    archTitle: "性能与架构",
+    archDesc: "owoDE 的界面以 Qt 6 和 Qt Quick 编写。KWin 管理窗口和显示器，Wayland 负责会话，部分旧应用仍可通过 XWayland 运行。",
+    archNotes: {
+      qt: "Qt 6 / Qt Quick：绘制顶栏、Dock、快捷设置与流畅界面动效。",
+      kwin: "KWin 合成器：负责窗口平铺、多显示器排版与丝滑合成渲染。",
+      wayland: "Wayland 会话：原生低延迟输入、每屏独立缩放与更清晰的隔离模型。",
+      xwayland: "XWayland 兼容层：让依赖 X11 的旧应用也能在云霜中顺畅运行。"
+    },
+    localHead: "本地偏好设置 · ~/.config/owode",
+    localBadge: "仅存本机",
+    localRow1: "桌面外观",
+    localRow2: "固定的应用",
+    localRow3: "快捷键",
+    localTag: "本地",
+    privacyTitle: "隐私与开源",
+    privacyDesc: "桌面外观和常用偏好保存在本机。你可以查看 Shell 的源码和项目许可证，卸载会话也不会破坏你原有的桌面配置。",
+    privacyLink: "查看 GitHub 仓库",
+    kemonoTitle: "Kemono / Furry 友好",
+    kemonoDesc: "喜欢可爱一点的语言，可以在 Hello, owo 里选萌系中文。「让我们开始接下来的旅行吧～」也可以随时换回普通中文。",
+    toneCuteBtn: "萌系中文",
+    toneStdBtn: "普通中文",
+    toneQuotes: {
+      cute: "「让我们开始接下来的旅行吧～」",
+      standard: "「欢迎使用 owoDE，开始设置你的桌面。」"
+    },
+    pluginKicker: "后续方向",
+    pluginTitle: "为插件化做好准备",
+    pluginDesc: "想把主题包、语言包和小组件做成可以单独安装的模块。这些还在规划中。",
+    mod1Title: "主题包",
+    mod1Sub: "壁纸、配色与昼夜方案",
+    mod2Title: "语言包",
+    mod2Sub: "普通中文、萌系与多语扩展",
+    mod3Title: "小组件",
+    mod3Sub: "时序胶囊、顶栏状态与桌面扩展模块",
+    dlTitle: "试用云霜",
+    dlDesc: "owoDE 0.0.1 Alpha (Pre-release)。每个 ZIP 均含配套桌面 Shell 与会话两份包，一起安装后注销，在登录界面选择 owoDE (Wayland)。",
+    dlBadge: "双平台各通过 35 项自动测试",
+    dlDebianMeta: "amd64 · 源码 9c41fd7c5d2c · 前往 GitHub Releases 下载",
+    dlFedoraMeta: "x86_64 · 源码 d3af790c6b53 · 前往 GitHub Releases 下载",
+    copyCmd: "复制命令",
+    copySha: "复制校验值",
+    copied: "已复制 ✓",
+    copyFallback: "请手动复制",
+    cliNotes: {
+      debian: "恢复原桌面可在登录界面直接切回；卸载登录项：<code>sudo apt remove owode-session</code>",
+      fedora: "Alpha RPM 尚未签名，该选项仅影响本次安装；卸载登录项：<code>sudo dnf remove owode-session</code>"
+    },
+    hintReleases: "GitHub Releases（含冻结源码与 SHA256SUMS）",
+    hintInstall: "安装、升级与恢复文档",
+    hintNotes: "详细发布说明",
+    footerLeft: "owo Desktop Environment · 云霜 0.0.1 Alpha",
+    footerRight: "界面取自 owoDE 运行截图，各幕将窗口与雪山壁纸重新排版。"
+  },
+  cute: {
+    htmlLang: "zh-CN",
+    pageTitle: "owoDE 云霜 · 0.0.1 Alpha (软乎乎版～)",
+    navDesktop: "小桌面",
+    navProject: "关于云霜",
+    navTry: "抱走云霜～",
+    themeToNight: "☾ 晚安雪夜",
+    themeToDay: "☀ 早安晴昼",
+    toastToNight: "呼呼～整页都换成星空雪夜啦 ❄",
+    toastToDay: "早安呀！晴朗软乎乎的云霜回来咯 ☀",
+    mascotDay: [
+      "呀呼～欢迎来到云霜的小雪山！",
+      "让我们一起开启接下来的旅行吧～ owo",
+      "点点上面的 22:40，陪我看星空雪夜嘛 ❄"
+    ],
+    mascotNight: [
+      "雪夜模式开好啦～记得早点休息哦 ❄",
+      "星空下的小雪山安安静静的，贴贴～",
+      "点 15:21 就能叫醒早安太阳公公 ☀"
+    ],
+    heroEyebrow: "open Wayland Desktop · 会陪你从清晨走到星夜的雪山小桌面～",
+    heroSubtitle: "owo 桌面环境 · 代号云霜 uwu",
+    heroHint: "戳戳上方时序胶囊，可以变白天黑夜哦～",
+    specDebianSub: "amd64 配套安装包 · 源码 9c41fd7c5d2c",
+    specFedoraSub: "x86_64 配套安装包 · 源码 d3af790c6b53",
+    specOtherTitle: "其他发行版小伙伴",
+    specOtherTag: "自己动手编译 uwu ↗",
+    specOtherSub: "Qt 6 / CMake / Ninja · 源码全部乖乖开放啦",
+    specArchK: "支持架构",
+    specStackK: "桌面小组件栈",
+    specExplore: "去逛逛云霜桌面～",
+    scene1Title: "软乎乎又简单的桌面",
+    scene2Pre: "Material 3 Expressive · 时序胶囊 · 景深时钟",
+    scene2Title: "一眼心动的雪山桌面",
+    scene3Pre: "多工作区 · 乖巧平铺 · 顺手快捷键",
+    scene3Title: "干活超顺手的小桌面",
+    chinDay: "☀ 晴昼",
+    chinNight: "☾ 雪夜",
+    chinTiled: "乖乖平铺",
+    chinFloating: "自由浮动",
+    btnMin: "藏起终端",
+    btnRestore: "从 Dock 唤回终端～",
+    chipTiled: "现在是：乖乖平铺布局",
+    chipFloating: "现在是：自由浮动布局",
+    chipTiledMin: "平铺布局 · 终端躲进 Dock 啦",
+    chipFloatingMin: "浮动布局 · 终端躲进 Dock 啦",
+    archKicker: "内部小秘密",
+    archTitle: "轻快又稳稳的底层",
+    archDesc: "owoDE 用 Qt 6 和 Qt Quick 细心搭出来哒～ KWin 帮你管好窗口和屏幕，Wayland 负责顺滑会话，老朋友应用也可以通过 XWayland 乖乖运行。",
+    archNotes: {
+      qt: "Qt 6 / Qt Quick：画出软软的顶栏、Dock、快捷面板和顺滑小动效～",
+      kwin: "KWin 合成器：稳稳照顾窗口平铺、多屏排版和每一帧丝滑画面。",
+      wayland: "Wayland 会话：低延迟跟手输入、每个屏幕各自缩放，干净又安心。",
+      xwayland: "XWayland 小桥梁：让依赖 X11 的老朋友应用也能安心住进云霜里～"
+    },
+    localHead: "只留在本机的小偏好 · ~/.config/owode",
+    localBadge: "绝不乱传",
+    localRow1: "桌面打扮",
+    localRow2: "常驻小应用",
+    localRow3: "顺手快捷键",
+    localTag: "存本机",
+    privacyTitle: "隐私与开源，都让人放心",
+    privacyDesc: "外观和小心思都乖乖留在你自己电脑里～ Shell 源码和协议全都大大方方公开，就算卸载会话也不会弄乱你原来的桌面哦。",
+    privacyLink: "去 GitHub 仓库逛逛",
+    kemonoTitle: "对 Kemono / Furry 超友好！",
+    kemonoDesc: "喜欢可可爱爱的语气？在 Hello, owo 里选萌系中文就好啦～「让我们开始接下来的旅行吧～」想要认真办公时也能随时一键切回普通中文哦。",
+    toneCuteBtn: "萌系中文 owo",
+    toneStdBtn: "正经普通中文",
+    toneQuotes: {
+      cute: "「让我们开始接下来的旅行吧～」",
+      standard: "「欢迎使用 owoDE，开始设置你的桌面。」"
+    },
+    pluginKicker: "未来的小愿望",
+    pluginTitle: "为插件化留好小口袋",
+    pluginDesc: "以后想把主题包、语言包和可爱小组件都做成可以单独装卸的模块～正在认真规划中！",
+    mod1Title: "主题包",
+    mod1Sub: "壁纸、软萌配色与昼夜小方案",
+    mod2Title: "语言包",
+    mod2Sub: "普通中文、萌系语风与多语贴贴",
+    mod3Title: "小组件",
+    mod3Sub: "时序胶囊、顶栏状态与更多桌面小挂件",
+    dlTitle: "把云霜带回家试试～",
+    dlDesc: "owoDE 0.0.1 Alpha 抢先体验版来啦！每个 ZIP 里都包好了 Shell 和会话两份安装包，装完注销后在登录界面挑 owoDE (Wayland) 就能见面咯。",
+    dlBadge: "双平台各通过 35 项自动小测验 ✓",
+    dlDebianMeta: "amd64 · 源码 9c41fd7c5d2c · 去 GitHub Releases 抱走",
+    dlFedoraMeta: "x86_64 · 源码 d3af790c6b53 · 去 GitHub Releases 抱走",
+    copyCmd: "复制安装命令",
+    copySha: "复制校验值",
+    copied: "复制好啦 ✓",
+    copyFallback: "麻烦手动复制一下～",
+    cliNotes: {
+      debian: "想回原桌面直接在登录界面切回去就好～卸载登录项：<code>sudo apt remove owode-session</code>",
+      fedora: "Alpha RPM 还没来得及签名，该选项只影响这次安装哦；卸载登录项：<code>sudo dnf remove owode-session</code>"
+    },
+    hintReleases: "GitHub Releases（含冻结源码与 SHA256SUMS）",
+    hintInstall: "安装、升级与安全恢复指南",
+    hintNotes: "详细更新小本本",
+    footerLeft: "owo Desktop Environment · 云霜 0.0.1 Alpha uwu",
+    footerRight: "界面都来自真实的 owoDE 运行截图，把窗口和雪山壁纸重新排得漂漂亮亮哒。"
+  },
+  en: {
+    htmlLang: "en",
+    pageTitle: "owoDE YunShuang · 0.0.1 Alpha",
+    navDesktop: "Desktop",
+    navProject: "Project",
+    navTry: "Try YunShuang",
+    themeToNight: "☾ Night",
+    themeToDay: "☀ Day",
+    toastToNight: "Alpine Night mode enabled ❄",
+    toastToDay: "Good morning — Clear Day mode ☀",
+    mascotDay: [
+      "Welcome to YunShuang~",
+      "Let's begin the journey ahead~",
+      "Click 22:40 above to preview Night mode ❄"
+    ],
+    mascotNight: [
+      "Alpine Night mode is active ❄",
+      "Quiet snowy peaks under the stars~",
+      "Click 15:21 to return to bright morning ☀"
+    ],
+    heroEyebrow: "open Wayland Desktop · Alpine workspace shifting from day to night",
+    heroSubtitle: "owo Desktop Environment · Codename YunShuang",
+    heroHint: "Click the time capsules above to toggle Day / Night",
+    specDebianSub: "amd64 bundle · commit 9c41fd7c5d2c",
+    specFedoraSub: "x86_64 bundle · commit d3af790c6b53",
+    specOtherTitle: "Other Distros",
+    specOtherTag: "Build it yourself uwu ↗",
+    specOtherSub: "Qt 6 / CMake / Ninja · Full open source",
+    specArchK: "Architectures",
+    specStackK: "Session Stack",
+    specExplore: "Explore YunShuang",
+    scene1Title: "A simple desktop",
+    scene2Pre: "Material 3 Expressive · Time Capsule · Depth Clock",
+    scene2Title: "A scenic desktop",
+    scene3Pre: "Workspaces · Tiling Windows · Shortcuts",
+    scene3Title: "A focused desktop",
+    chinDay: "☀ Day",
+    chinNight: "☾ Night",
+    chinTiled: "Tiled",
+    chinFloating: "Floating",
+    btnMin: "Minimize Terminal",
+    btnRestore: "Restore from Dock",
+    chipTiled: "Layout: Tiled",
+    chipFloating: "Layout: Floating",
+    chipTiledMin: "Tiled · Terminal minimized to Dock",
+    chipFloatingMin: "Floating · Terminal minimized to Dock",
+    archKicker: "Under the Hood",
+    archTitle: "Performance & Architecture",
+    archDesc: "owoDE's interface is crafted with Qt 6 and Qt Quick. KWin manages windows and displays, Wayland powers the session, and XWayland keeps legacy apps running.",
+    archNotes: {
+      qt: "Qt 6 / Qt Quick: Renders the top bar, Dock, Quick Settings, and smooth UI motion.",
+      kwin: "KWin Compositor: Handles window tiling, multi-monitor layout, and silky compositing.",
+      wayland: "Wayland Session: Low-latency native input, per-display scaling, and clean isolation.",
+      xwayland: "XWayland Layer: Keeps classic X11 applications working smoothly inside YunShuang."
+    },
+    localHead: "Local Preferences · ~/.config/owode",
+    localBadge: "Local Only",
+    localRow1: "Appearance",
+    localRow2: "Pinned Apps",
+    localRow3: "Shortcuts",
+    localTag: "Local",
+    privacyTitle: "Private & Open Source",
+    privacyDesc: "Appearance and desktop preferences stay on your machine. Inspect the shell source and license anytime — removing the session never breaks your existing desktop.",
+    privacyLink: "View GitHub Repository",
+    kemonoTitle: "Kemono / Furry Friendly",
+    kemonoDesc: "Prefer a warmer, cuter tone? Pick Cute / awww~ mode right inside Hello, owo — or switch back to standard crisp phrasing whenever you like.",
+    toneCuteBtn: "awww~ Tone",
+    toneStdBtn: "Standard",
+    toneQuotes: {
+      cute: "\"Let's begin our cozy little journey together~\"",
+      standard: "\"Welcome to owoDE. Let's configure your desktop.\""
+    },
+    pluginKicker: "Roadmap",
+    pluginTitle: "Ready for Plugins",
+    pluginDesc: "We plan to make themes, language packs, and widgets independently installable modules as owoDE matures.",
+    mod1Title: "Theme Packs",
+    mod1Sub: "Wallpapers, palettes & day/night schemes",
+    mod2Title: "Language Packs",
+    mod2Sub: "Standard, cute tones & community locales",
+    mod3Title: "Widgets",
+    mod3Sub: "Time capsules, top-bar status & desktop extensions",
+    dlTitle: "Try YunShuang",
+    dlDesc: "owoDE 0.0.1 Alpha (Pre-release). Each ZIP includes the paired Shell and Session packages — install both, log out, and choose owoDE (Wayland) at your display manager.",
+    dlBadge: "35 Automated Tests Passed on Both Distros",
+    dlDebianMeta: "amd64 · commit 9c41fd7c5d2c · Download on GitHub Releases",
+    dlFedoraMeta: "x86_64 · commit d3af790c6b53 · Download on GitHub Releases",
+    copyCmd: "Copy Command",
+    copySha: "Copy SHA-256",
+    copied: "Copied ✓",
+    copyFallback: "Copy manually",
+    cliNotes: {
+      debian: "Switch back to your previous desktop at login anytime; remove session entry: <code>sudo apt remove owode-session</code>",
+      fedora: "Alpha RPMs are unsigned; this flag applies only to this install. Remove session: <code>sudo dnf remove owode-session</code>"
+    },
+    hintReleases: "GitHub Releases (Frozen Source & SHA256SUMS)",
+    hintInstall: "Install, Upgrade & Recovery Guide",
+    hintNotes: "Full Release Notes",
+    footerLeft: "owo Desktop Environment · YunShuang 0.0.1 Alpha",
+    footerRight: "All UI windows are real owoDE captures, composed over the YunShuang alpine wallpaper."
+  },
+  awww: {
+    htmlLang: "en",
+    pageTitle: "owoDE YunShuang · 0.0.1 Alpha (awww～)",
+    navDesktop: "Desk~",
+    navProject: "About owo",
+    navTry: "Adopt YunShuang~",
+    themeToNight: "☾ Starry~",
+    themeToDay: "☀ Sunny~",
+    toastToNight: "Starry snowy night mode is on~ ❄",
+    toastToDay: "Morning sunshine~ crisp frost is back! ☀",
+    mascotDay: [
+      "Hiii~ welcome to YunShuang's snowy peak! owo",
+      "Let's start our cozy little adventure together~",
+      "Boop 22:40 up there for starry night mode~ ❄"
+    ],
+    mascotNight: [
+      "Cozy night mode ready~ don't stay up too late! ❄",
+      "Quiet stars above the frosty mountains~ uwu",
+      "Boop 15:21 to wake up the morning sun~ ☀"
+    ],
+    heroEyebrow: "open Wayland Desktop · Cozy snowy peaks that shift with your day~",
+    heroSubtitle: "owo Desktop Environment · Codename YunShuang uwu",
+    heroHint: "Boop the time capsules above to swap Day & Night~",
+    specDebianSub: "amd64 cozy bundle · commit 9c41fd7c5d2c",
+    specFedoraSub: "x86_64 cozy bundle · commit d3af790c6b53",
+    specOtherTitle: "Other Distro Frens",
+    specOtherTag: "Build it yourself uwu ↗",
+    specOtherSub: "Qt 6 / CMake / Ninja · 100% open & fluffy",
+    specArchK: "Supported Arch",
+    specStackK: "Comfy Stack",
+    specExplore: "Explore YunShuang~",
+    scene1Title: "A super comfy desktop~",
+    scene2Pre: "Material 3 Expressive · Time Capsule · Depth Clock",
+    scene2Title: "A dreamy alpine desktop~",
+    scene3Pre: "Workspaces · Snug Tiling · Quick Keys",
+    scene3Title: "A snappy little desktop~",
+    chinDay: "☀ Sunny",
+    chinNight: "☾ Starry",
+    chinTiled: "Snug Tile",
+    chinFloating: "Floaty",
+    btnMin: "Tuck Terminal",
+    btnRestore: "Pop Terminal Back~",
+    chipTiled: "Mode: Snug Tiling~",
+    chipFloating: "Mode: Floaty Windows~",
+    chipTiledMin: "Snug Tiling · Terminal napping in Dock",
+    chipFloatingMin: "Floaty · Terminal napping in Dock",
+    archKicker: "Inside the Fluff",
+    archTitle: "Light, Fast & Cozy Core",
+    archDesc: "Built with love on Qt 6 and Qt Quick~ KWin keeps every window and screen neatly tucked in, Wayland keeps it buttery smooth, and XWayland welcomes old X11 friends too!",
+    archNotes: {
+      qt: "Qt 6 / Qt Quick: Paints the glossy top bar, Dock, Quick Settings, and bouncy motion~",
+      kwin: "KWin Compositor: Keeps tiling, multi-monitor setups, and every frame silky smooth.",
+      wayland: "Wayland Session: Snappy low-latency input, per-display scaling, clean & safe~",
+      xwayland: "XWayland Bridge: Lets classic X11 apps hang out cozily inside YunShuang too!"
+    },
+    localHead: "Safe on Your Own Device · ~/.config/owode",
+    localBadge: "Local Only~",
+    localRow1: "Desktop Looks",
+    localRow2: "Pinned Goodies",
+    localRow3: "Handy Shortcuts",
+    localTag: "Local",
+    privacyTitle: "Private, Open & Friendly",
+    privacyDesc: "All your looks and prefs stay right on your own computer~ Shell code and licenses are wide open, and removing the session never messes up your old desktop!",
+    privacyLink: "Visit GitHub Repo~",
+    kemonoTitle: "Kemono / Furry Friendly! owo",
+    kemonoDesc: "Love softer, cuter messages? Pick Cute / awww~ right inside Hello, owo — \"Let's begin our cozy little journey together~\" — and switch back to serious mode anytime!",
+    toneCuteBtn: "awww~ Mode owo",
+    toneStdBtn: "Serious Mode",
+    toneQuotes: {
+      cute: "\"Let's begin our cozy little journey together~ owo\"",
+      standard: "\"Welcome to owoDE. Let's configure your desktop.\""
+    },
+    pluginKicker: "Coming Up Next~",
+    pluginTitle: "Pockets Ready for Plugins",
+    pluginDesc: "We're planning pluggable theme packs, language packs, and adorable widgets you can mix and match! Still cooking in the oven~",
+    mod1Title: "Theme Packs",
+    mod1Sub: "Wallpapers, soft palettes & day/night vibes",
+    mod2Title: "Language Packs",
+    mod2Sub: "Standard, awww~ cute & community locales",
+    mod3Title: "Widgets",
+    mod3Sub: "Time capsules, bar pills & cozy desktop add-ons",
+    dlTitle: "Bring YunShuang Home~",
+    dlDesc: "owoDE 0.0.1 Alpha (Pre-release)! Each ZIP packs both the Shell and Session packages — install them together, log out, and pick owoDE (Wayland) on your login screen~",
+    dlBadge: "35 Auto-Tests Passed on Both Distros ✓",
+    dlDebianMeta: "amd64 · commit 9c41fd7c5d2c · Grab on GitHub Releases",
+    dlFedoraMeta: "x86_64 · commit d3af790c6b53 · Grab on GitHub Releases",
+    copyCmd: "Copy Command~",
+    copySha: "Copy SHA-256",
+    copied: "Copied~ ✓",
+    copyFallback: "Copy manually pls~",
+    cliNotes: {
+      debian: "You can always pick your old desktop at login~ To remove session: <code>sudo apt remove owode-session</code>",
+      fedora: "Alpha RPMs aren't signed yet, so this flag only applies once~ Remove session: <code>sudo dnf remove owode-session</code>"
+    },
+    hintReleases: "GitHub Releases (Frozen Source & SHA256SUMS)",
+    hintInstall: "Install, Upgrade & Safe Recovery Guide",
+    hintNotes: "Detailed Release Notes",
+    footerLeft: "owo Desktop Environment · YunShuang 0.0.1 Alpha uwu",
+    footerRight: "Real owoDE desktop captures arranged with love over YunShuang's snowy mountains~"
+  }
+};
+
+function t() {
+  return I18N[activeLang] || I18N.zh;
+}
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const smoothstep = (value) => value * value * (3 - 2 * value);
@@ -82,16 +486,6 @@ const heroMascotCycle = [
 ];
 let mascotToastTimer;
 let mascotLineIndex = 0;
-const mascotDayLines = [
-  "欢迎来到云霜～",
-  "让我们开始接下来的旅行吧～",
-  "点上方 22:40 看看全站雪夜模式 ❄"
-];
-const mascotNightLines = [
-  "全站雪夜模式已开启 ❄",
-  "晚安，星空下的雪山也很安静～",
-  "点 15:21 可以回到晴朗早晨 ☀"
-];
 
 function showMascotToast(text) {
   if (!mascotToast) return;
@@ -106,16 +500,26 @@ function boopMascot(customLine) {
   heroMascotBtn.classList.remove("is-boop");
   void heroMascotBtn.offsetWidth;
   heroMascotBtn.classList.add("is-boop");
+  const dict = t();
   const isNight = page.dataset.theme === "dark";
-  const pool = isNight ? mascotNightLines : mascotDayLines;
+  const pool = isNight ? dict.mascotNight : dict.mascotDay;
   const idx = mascotLineIndex++;
   if (heroMascotImg) heroMascotImg.src = heroMascotCycle[idx % heroMascotCycle.length];
   const line = customLine || pool[idx % pool.length];
   showMascotToast(line);
 }
 
+function syncThemeToggleLabel() {
+  if (!siteThemeBtn) return;
+  const isNight = page.dataset.theme === "dark";
+  const dict = t();
+  siteThemeBtn.setAttribute("aria-pressed", String(isNight));
+  siteThemeBtn.textContent = isNight ? dict.themeToDay : dict.themeToNight;
+}
+
 function setSiteTheme(mode, notify = true) {
   const isNight = mode === "night" || mode === "dark";
+  const dict = t();
   page.dataset.theme = isNight ? "dark" : "light";
   if (heroCover) heroCover.dataset.heroTheme = isNight ? "night" : "day";
   if (heroSettingsImg) {
@@ -126,12 +530,9 @@ function setSiteTheme(mode, notify = true) {
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
-  if (siteThemeBtn) {
-    siteThemeBtn.setAttribute("aria-pressed", String(isNight));
-    siteThemeBtn.textContent = isNight ? "☀ 晴昼" : "☾ 雪夜";
-  }
+  syncThemeToggleLabel();
   if (notify) {
-    showMascotToast(isNight ? "全站雪夜模式已开启 ❄" : "早安，晴昼云霜 ☀");
+    showMascotToast(isNight ? dict.toastToNight : dict.toastToDay);
   }
 }
 heroModeBtns.forEach((btn) => {
@@ -153,9 +554,6 @@ function setMonitorSlide(index) {
   monitorTabs.forEach((tab, i) => {
     tab.setAttribute("aria-selected", String(i === clamped));
   });
-  if (monitorCaption && monitorCaptions[clamped]) {
-    monitorCaption.textContent = monitorCaptions[clamped];
-  }
   monitorControlGroups.forEach((group) => {
     group.hidden = Number(group.dataset.sceneControls) !== clamped;
   });
@@ -214,16 +612,20 @@ let terminalMinimized = false;
 
 function syncWorkspaceUI() {
   if (!sceneWorkspace) return;
+  const dict = t();
   sceneWorkspace.classList.toggle("is-floating", workspaceLayout === "floating");
   sceneWorkspace.classList.toggle("is-minimized", terminalMinimized);
   layoutBtns.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.layout === workspaceLayout)));
   if (btnMinimize) {
     btnMinimize.setAttribute("aria-pressed", String(terminalMinimized));
-    btnMinimize.textContent = terminalMinimized ? "从 Dock 还原终端" : "最小化终端";
+    btnMinimize.textContent = terminalMinimized ? dict.btnRestore : dict.btnMin;
   }
   if (workspaceChip) {
-    const modeLabel = workspaceLayout === "tiled" ? "平铺布局" : "浮动布局";
-    workspaceChip.textContent = terminalMinimized ? `${modeLabel} · 终端已收至 Dock` : `当前：${modeLabel}`;
+    if (workspaceLayout === "tiled") {
+      workspaceChip.textContent = terminalMinimized ? dict.chipTiledMin : dict.chipTiled;
+    } else {
+      workspaceChip.textContent = terminalMinimized ? dict.chipFloatingMin : dict.chipFloating;
+    }
   }
 }
 layoutBtns.forEach((btn) => {
@@ -247,9 +649,16 @@ demoDock?.addEventListener("click", toggleMinimizeTerminal);
 /* 7. Interactive architecture layer pills */
 const archNote = document.getElementById("arch-note");
 const archPills = [...document.querySelectorAll(".arch-pill")];
+function syncArchNote() {
+  const dict = t();
+  if (archNote && dict.archNotes?.[activeArchKey]) {
+    archNote.textContent = dict.archNotes[activeArchKey];
+  }
+}
 function activateArchPill(pill) {
+  activeArchKey = pill.dataset.archKey || "qt";
   archPills.forEach((btn) => btn.classList.toggle("is-active", btn === pill));
-  if (archNote && pill.dataset.note) archNote.textContent = pill.dataset.note;
+  syncArchNote();
 }
 if (archPills.length) {
   activateArchPill(archPills[0]);
@@ -260,11 +669,7 @@ if (archPills.length) {
   });
 }
 
-/* 8. Interactive Kemono / Standard Chinese tone preview (synced with mascot sticker & bubble) */
-const toneQuotes = {
-  cute: "「让我们开始接下来的旅行吧～」",
-  standard: "「欢迎使用 owoDE，开始设置你的桌面。」"
-};
+/* 8. Interactive Kemono / Standard tone preview (synced with mascot sticker & bubble) */
 const toneStickers = {
   cute: "scene-assets/mascot-welcome.webp?v=14",
   standard: "scene-assets/mascot-pout.webp?v=14"
@@ -273,28 +678,41 @@ const toneQuoteEl = document.getElementById("tone-quote");
 const welcomeBubbleEl = document.getElementById("welcome-bubble");
 const welcomeMascotImg = document.getElementById("welcome-mascot-img");
 const toneBtns = [...document.querySelectorAll(".tone-btn")];
+
+function syncToneDemo(animate = false) {
+  const dict = t();
+  const quote = dict.toneQuotes?.[activeToneMode] || "";
+  toneBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tone === activeToneMode)));
+  if (!animate) {
+    if (toneQuoteEl) toneQuoteEl.textContent = quote;
+    if (welcomeBubbleEl) welcomeBubbleEl.textContent = quote;
+    if (welcomeMascotImg && toneStickers[activeToneMode]) welcomeMascotImg.src = toneStickers[activeToneMode];
+    return;
+  }
+  toneQuoteEl?.classList.add("is-switching");
+  welcomeBubbleEl?.classList.add("is-switching");
+  welcomeMascotImg?.classList.add("is-switching");
+  window.setTimeout(() => {
+    if (toneQuoteEl) {
+      toneQuoteEl.textContent = quote;
+      toneQuoteEl.classList.remove("is-switching");
+    }
+    if (welcomeBubbleEl) {
+      welcomeBubbleEl.textContent = quote;
+      welcomeBubbleEl.classList.remove("is-switching");
+    }
+    if (welcomeMascotImg && toneStickers[activeToneMode]) {
+      welcomeMascotImg.src = toneStickers[activeToneMode];
+      welcomeMascotImg.classList.remove("is-switching");
+    }
+  }, 130);
+}
 toneBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
     const mode = btn.dataset.tone;
-    if (!mode || !toneQuotes[mode]) return;
-    toneBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-    toneQuoteEl?.classList.add("is-switching");
-    welcomeBubbleEl?.classList.add("is-switching");
-    welcomeMascotImg?.classList.add("is-switching");
-    window.setTimeout(() => {
-      if (toneQuoteEl) {
-        toneQuoteEl.textContent = toneQuotes[mode];
-        toneQuoteEl.classList.remove("is-switching");
-      }
-      if (welcomeBubbleEl) {
-        welcomeBubbleEl.textContent = toneQuotes[mode];
-        welcomeBubbleEl.classList.remove("is-switching");
-      }
-      if (welcomeMascotImg && toneStickers[mode]) {
-        welcomeMascotImg.src = toneStickers[mode];
-        welcomeMascotImg.classList.remove("is-switching");
-      }
-    }, 130);
+    if (!mode || !toneStickers[mode]) return;
+    activeToneMode = mode;
+    syncToneDemo(true);
   });
 });
 
@@ -306,7 +724,6 @@ const installPresets = {
       "sha256sum -c SHA256SUMS",
       "sudo apt install ./klde-shell-preview_0.1.0-1_amd64.deb ./owode-session_0.1.0-1_all.deb"
     ].join("\n"),
-    noteHtml: "恢复原桌面可在登录界面直接切回；卸载登录项：<code>sudo apt remove owode-session</code>",
     shaShort: "ZIP SHA-256: 1eb098ff…a0df33d",
     shaFull: "1eb098ffbe7a5614a1616f08cc8bfb117ce47ac67f3e12f1d2c4a58b6a0df33d  owoDE-0.0.1-Alpha-YunShuang-Debian13-amd64.zip"
   },
@@ -316,7 +733,6 @@ const installPresets = {
       "sha256sum -c SHA256SUMS",
       "sudo dnf --setopt=localpkg_gpgcheck=False install ./klde-shell-preview-*.rpm ./owode-session-*.rpm"
     ].join("\n"),
-    noteHtml: "Alpha RPM 尚未签名，该选项仅影响本次安装；卸载登录项：<code>sudo dnf remove owode-session</code>",
     shaShort: "ZIP SHA-256: 514b6495…da048bd",
     shaFull: "514b6495d16483b32f8331e49c6103ad3c5c358d13c47e52f22e2c7d6da048bd  owoDE-0.0.1-Alpha-YunShuang-Fedora45-x86_64.zip"
   }
@@ -334,10 +750,11 @@ function selectDistro(distro) {
   if (!installPresets[distro]) return;
   activeDistro = distro;
   const preset = installPresets[distro];
+  const dict = t();
   if (cliCode) cliCode.textContent = preset.cmd;
-  if (cliNote) cliNote.innerHTML = preset.noteHtml;
+  if (cliNote) cliNote.innerHTML = dict.cliNotes[distro];
   if (cliShaShort) cliShaShort.textContent = preset.shaShort;
-  cliTabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.cli === distro)));
+  cliTabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.cli === distro)));
   distroCards.forEach((c) => c.classList.toggle("is-selected", c.dataset.distroCard === distro));
 }
 cliTabs.forEach((tab) => tab.addEventListener("click", () => selectDistro(tab.dataset.cli)));
@@ -346,8 +763,8 @@ document.querySelectorAll("[data-select-distro]").forEach((link) => {
   link.addEventListener("click", () => selectDistro(link.dataset.selectDistro));
 });
 
-async function copyTextWithFeedback(text, button, doneLabel) {
-  const original = button.textContent;
+async function copyTextWithFeedback(text, button, labelKey) {
+  const dict = t();
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
@@ -361,21 +778,70 @@ async function copyTextWithFeedback(text, button, doneLabel) {
       document.execCommand("copy");
       area.remove();
     }
-    button.textContent = doneLabel;
+    button.textContent = dict.copied;
     button.classList.add("is-copied");
     window.setTimeout(() => {
-      button.textContent = original;
+      button.textContent = t()[labelKey];
       button.classList.remove("is-copied");
     }, 1500);
   } catch {
-    button.textContent = "请手动复制";
+    button.textContent = dict.copyFallback;
     window.setTimeout(() => {
-      button.textContent = original;
+      button.textContent = t()[labelKey];
     }, 1500);
   }
 }
-copyCmdBtn?.addEventListener("click", () => copyTextWithFeedback(installPresets[activeDistro].cmd, copyCmdBtn, "已复制 ✓"));
-copyShaBtn?.addEventListener("click", () => copyTextWithFeedback(installPresets[activeDistro].shaFull, copyShaBtn, "已复制 ✓"));
+copyCmdBtn?.addEventListener("click", () => copyTextWithFeedback(installPresets[activeDistro].cmd, copyCmdBtn, "copyCmd"));
+copyShaBtn?.addEventListener("click", () => copyTextWithFeedback(installPresets[activeDistro].shaFull, copyShaBtn, "copySha"));
+
+/* 9b. 4-Language Switcher (中文 / 可爱版 / English / awww～) */
+const siteLangSelect = document.getElementById("site-lang-select");
+
+function applyLanguage(lang, persist = true) {
+  if (!I18N[lang]) lang = "zh";
+  activeLang = lang;
+  const dict = t();
+  page.lang = dict.htmlLang;
+  page.dataset.lang = lang;
+  document.title = dict.pageTitle;
+  if (siteLangSelect && siteLangSelect.value !== lang) {
+    siteLangSelect.value = lang;
+  }
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (key && dict[key] !== undefined) el.textContent = dict[key];
+  });
+  syncThemeToggleLabel();
+  syncWorkspaceUI();
+  syncArchNote();
+  syncToneDemo(false);
+  selectDistro(activeDistro);
+  if (persist) {
+    try {
+      window.localStorage.setItem("owode_lang", lang);
+    } catch {}
+  }
+  window.requestAnimationFrame(() => {
+    archSettledState = -1;
+    measureLayout();
+    scheduleFrame();
+  });
+}
+
+siteLangSelect?.addEventListener("change", () => {
+  applyLanguage(siteLangSelect.value, true);
+});
+
+(function initLanguage() {
+  const params = new URLSearchParams(window.location.search);
+  const urlLang = params.get("lang");
+  let saved = null;
+  try {
+    saved = window.localStorage.getItem("owode_lang");
+  } catch {}
+  const initial = I18N[urlLang] ? urlLang : I18N[saved] ? saved : "zh";
+  applyLanguage(initial, false);
+})();
 
 /* 10. Intro, Hero fly-in, Monitor scroll morph & sticky scenes, Architecture transition */
 function showCards() {

@@ -67,15 +67,19 @@ p{text-wrap:pretty}
 }
 html[data-theme="dark"] .top-bar{background:rgba(14,23,41,.82)}
 html[data-theme="dark"] .top-bar.is-scrolled{background:rgba(14,23,41,.93);box-shadow:0 6px 24px rgba(3,8,20,.42)}
-.theme-toggle{
+.theme-toggle,.lang-select{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;
   border:1px solid var(--line-soft);background:rgba(255,255,255,.55);color:var(--ink);
   font:inherit;font-size:.82rem;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer;
   transition:background-color 200ms ease,border-color 200ms ease,transform 200ms ease;
 }
-.theme-toggle:hover{background:rgba(255,255,255,.92);transform:translateY(-1px)}
-html[data-theme="dark"] .theme-toggle{background:rgba(255,255,255,.08);color:#dce9ff;border-color:rgba(155,192,255,.28)}
-html[data-theme="dark"] .theme-toggle:hover{background:rgba(255,255,255,.16)}
+.lang-select{padding:5px 10px;appearance:auto}
+.theme-toggle:hover,.lang-select:hover{background:rgba(255,255,255,.92);transform:translateY(-1px)}
+html[data-theme="dark"] .theme-toggle,
+html[data-theme="dark"] .lang-select{background:rgba(255,255,255,.08);color:#dce9ff;border-color:rgba(155,192,255,.28)}
+html[data-theme="dark"] .theme-toggle:hover,
+html[data-theme="dark"] .lang-select:hover{background:rgba(255,255,255,.16)}
+html[data-theme="dark"] .lang-select option{background:#142038;color:#e8f0ff}
 html[data-theme="dark"] nav a:not(.toplink):hover,
 html[data-theme="dark"] nav a:not(.toplink).is-active{background:rgba(140,181,255,.15);color:#fff}
 html[data-theme="dark"] .toplink,
@@ -874,9 +878,9 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
 }
 @media(max-width:360px){.top nav a:first-child{display:none}}
 </style>
-<link rel="stylesheet" href="cover.css?v=14">
-<link rel="stylesheet" href="motion.css?v=14">
-<script src="motion.js?v=14" defer></script>
+<link rel="stylesheet" href="cover.css?v=15">
+<link rel="stylesheet" href="motion.css?v=15">
+<script src="motion.js?v=15" defer></script>
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -893,10 +897,16 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
   <header class="top wrap" id="top">
     <a class="brand" href="#top"><img width="28" height="28" alt="" src="scene-assets/logo.png">owoDE</a>
     <nav aria-label="页内导航">
-      <a href="#features" data-nav="features">桌面</a>
-      <a href="#details" data-nav="details">项目</a>
+      <a href="#features" data-nav="features" data-i18n="navDesktop">桌面</a>
+      <a href="#details" data-nav="details" data-i18n="navProject">项目</a>
+      <select class="lang-select" id="site-lang-select" aria-label="切换语言">
+        <option value="zh">中文</option>
+        <option value="cute">可爱版</option>
+        <option value="en">English</option>
+        <option value="awww">awww～</option>
+      </select>
       <button type="button" class="theme-toggle" id="site-theme-btn" aria-pressed="false" title="切换全站晴昼 / 雪夜主题">☾ 雪夜</button>
-      <a class="toplink" href="#download">试用云霜</a>
+      <a class="toplink" href="#download" data-i18n="navTry">试用云霜</a>
     </nav>
   </header>
 </div>
@@ -930,7 +940,7 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
 
       <!-- Center airy editorial masthead (unboxed, breathing between windows) -->
       <div class="collage-masthead">
-        <p class="masthead-eyebrow">open Wayland Desktop · 随昼夜变色的雪山工作区</p>
+        <p class="masthead-eyebrow" data-i18n="heroEyebrow">open Wayland Desktop · 随昼夜变色的雪山工作区</p>
         <h1 id="release-title">owo Desktop Environment</h1>
         <div class="masthead-meta">
           <div class="meta-left">
@@ -939,8 +949,8 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
           </div>
           <div class="meta-right">
             <div class="meta-zh-copy">
-              <span class="meta-zh">owo 桌面环境 · 代号云霜</span>
-              <span class="meta-hint">点上方时序胶囊可切换昼夜</span>
+              <span class="meta-zh" data-i18n="heroSubtitle">owo 桌面环境 · 代号云霜</span>
+              <span class="meta-hint" data-i18n="heroHint">点上方时序胶囊可切换昼夜</span>
             </div>
             <div class="hero-mascot-wrap">
               <span class="hero-mascot-toast" id="mascot-toast" aria-live="polite">欢迎来到云霜～</span>
@@ -985,26 +995,26 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
     <div class="spec-grid" aria-label="发行版支持与底层规格">
       <a class="spec-cell spec-primary" href="#download" data-select-distro="debian">
         <span class="spec-head"><strong>Debian 13</strong><em>DEB · 24 MB</em></span>
-        <span class="spec-sub">amd64 配套安装包 · 源码 9c41fd7c5d2c</span>
+        <span class="spec-sub" data-i18n="specDebianSub">amd64 配套安装包 · 源码 9c41fd7c5d2c</span>
       </a>
       <a class="spec-cell spec-primary" href="#download" data-select-distro="fedora">
         <span class="spec-head"><strong>Fedora 45</strong><em>RPM · 21 MB</em></span>
-        <span class="spec-sub">x86_64 配套安装包 · 源码 d3af790c6b53</span>
+        <span class="spec-sub" data-i18n="specFedoraSub">x86_64 配套安装包 · 源码 d3af790c6b53</span>
       </a>
       <a class="spec-cell spec-primary" href="https://github.com/ColoMovo-Labs/klde">
-        <span class="spec-head"><strong>其他发行版</strong><em>自行构建 uwu ↗</em></span>
-        <span class="spec-sub">Qt 6 / CMake / Ninja · 完整源码开放</span>
+        <span class="spec-head"><strong data-i18n="specOtherTitle">其他发行版</strong><em data-i18n="specOtherTag">自行构建 uwu ↗</em></span>
+        <span class="spec-sub" data-i18n="specOtherSub">Qt 6 / CMake / Ninja · 完整源码开放</span>
       </a>
       <div class="spec-cell spec-meta">
-        <span class="spec-k">支持架构</span>
+        <span class="spec-k" data-i18n="specArchK">支持架构</span>
         <span class="spec-v">x86_64 / amd64 · Wayland · XWayland</span>
       </div>
       <div class="spec-cell spec-meta">
-        <span class="spec-k">桌面会话栈</span>
+        <span class="spec-k" data-i18n="specStackK">桌面会话栈</span>
         <span class="spec-v">Qt Quick · KWin · LayerShellQt · Fcitx5</span>
       </div>
       <a class="spec-cell spec-cta" href="#features">
-        <span>探索云霜桌面</span>
+        <span data-i18n="specExplore">探索云霜桌面</span>
         <i aria-hidden="true">↓</i>
       </a>
     </div>
@@ -1024,7 +1034,7 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
                 <div class="desktop-stage day" data-parallax-stage>
                   <img class="landscape sky" src="scene-assets/light-sky.svg" width="1440" height="900" alt="">
                   <div class="ambient-layer ambient-clouds" aria-hidden="true"><span class="cloud c1"></span><span class="cloud c2"></span></div>
-                  <div class="desktop-message"><p class="pretitle">Hello, owo</p><h2>一个简单的桌面</h2></div>
+                  <div class="desktop-message"><p class="pretitle">Hello, owo</p><h2 data-i18n="scene1Title">一个简单的桌面</h2></div>
                   <img class="landscape mountains" src="scene-assets/light-mountains.svg" width="1440" height="900" alt="">
                   <div class="ribbon-wrap"><img class="ribbon" src="scene-assets/light-ribbon.png" width="1600" height="69" alt="owoDE 顶栏"></div>
                   <img class="window hello" data-fly="left" src="scene-assets/hello.png" alt="Hello, owo 初次设置窗口" decoding="async">
@@ -1052,7 +1062,7 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
                   <div class="depth-clock" aria-hidden="true" id="depth-clock">
                     <span id="clock-h">22</span><span class="clock-colon">:</span><span id="clock-m">40</span>
                   </div>
-                  <div class="desktop-message"><p class="pretitle">Material 3 Expressive · 时序胶囊 · 景深时钟</p><h2>一个美观的桌面</h2></div>
+                  <div class="desktop-message"><p class="pretitle" data-i18n="scene2Pre">Material 3 Expressive · 时序胶囊 · 景深时钟</p><h2 data-i18n="scene2Title">一个美观的桌面</h2></div>
                   <img class="landscape mountains layer-day" src="scene-assets/light-mountains.svg" width="1440" height="900" alt="">
                   <img class="landscape mountains layer-night" src="scene-assets/dark-mountains.svg" width="1440" height="900" alt="">
                   <div class="ribbon-wrap layer-day"><img class="ribbon" src="scene-assets/light-ribbon.png" width="1600" height="69" alt="owoDE 浅色顶栏"></div>
@@ -1073,7 +1083,7 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
                 <div class="desktop-stage day" id="scene-workspace" data-parallax-stage>
                   <img class="landscape sky" src="scene-assets/light-sky.svg" width="1440" height="900" alt="">
                   <div class="ambient-layer ambient-clouds" aria-hidden="true"><span class="cloud c1"></span><span class="cloud c2"></span></div>
-                  <div class="desktop-message"><p class="pretitle">工作区 · 平铺窗口 · 快捷键</p><h2>一个高效的桌面</h2></div>
+                  <div class="desktop-message"><p class="pretitle" data-i18n="scene3Pre">工作区 · 平铺窗口 · 快捷键</p><h2 data-i18n="scene3Title">一个高效的桌面</h2></div>
                   <img class="landscape mountains" src="scene-assets/light-mountains.svg" width="1440" height="900" alt="">
                   <div class="ribbon-wrap"><img class="ribbon" src="scene-assets/light-ribbon.png" width="1600" height="69" alt="owoDE 顶栏"></div>
                   <img class="window tiled-files" data-fly="left" src="scene-assets/files.png" alt="左侧文件窗口" decoding="async">
@@ -1093,12 +1103,12 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
             <span class="monitor-chin-mark"><img src="scene-assets/logo.png" width="14" height="14" alt="">owoDE · YunShuang</span>
             <div class="monitor-chin-right">
               <div class="monitor-scene-actions" data-scene-controls="1" hidden>
-                <button type="button" class="chin-pill" data-cycle="day" aria-pressed="false">☀ 晴昼</button>
-                <button type="button" class="chin-pill" data-cycle="night" aria-pressed="true">☾ 雪夜</button>
+                <button type="button" class="chin-pill" data-cycle="day" aria-pressed="false" data-i18n="chinDay">☀ 晴昼</button>
+                <button type="button" class="chin-pill" data-cycle="night" aria-pressed="true" data-i18n="chinNight">☾ 雪夜</button>
               </div>
               <div class="monitor-scene-actions" data-scene-controls="2" hidden>
-                <button type="button" class="chin-pill" data-layout="tiled" aria-pressed="true">平铺</button>
-                <button type="button" class="chin-pill" data-layout="floating" aria-pressed="false">浮动</button>
+                <button type="button" class="chin-pill" data-layout="tiled" aria-pressed="true" data-i18n="chinTiled">平铺</button>
+                <button type="button" class="chin-pill" data-layout="floating" aria-pressed="false" data-i18n="chinFloating">浮动</button>
                 <button type="button" class="chin-pill" id="btn-minimize" aria-pressed="false">最小化终端</button>
               </div>
               <span class="monitor-led" aria-hidden="true"></span>
@@ -1117,10 +1127,10 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
     <div class="arch-runway">
       <article class="arch-story">
         <div class="arch-copy">
-          <div class="kicker">底层构成</div>
-          <h2 id="arch-title">性能与架构</h2>
-          <p>owoDE 的界面以 Qt 6 和 Qt Quick 编写。KWin 管理窗口和显示器，Wayland 负责会话，部分旧应用仍可通过 XWayland 运行。</p>
-          <p class="arch-note" id="arch-note" aria-live="polite">点击或悬停右侧技术层，查看各层职责。</p>
+          <div class="kicker" data-i18n="archKicker">底层构成</div>
+          <h2 id="arch-title" data-i18n="archTitle">性能与架构</h2>
+          <p data-i18n="archDesc">owoDE 的界面以 Qt 6 和 Qt Quick 编写。KWin 管理窗口和显示器，Wayland 负责会话，部分旧应用仍可通过 XWayland 运行。</p>
+          <p class="arch-note" id="arch-note" aria-live="polite">Qt 6 / Qt Quick：绘制顶栏、Dock、快捷设置与流畅界面动效。</p>
         </div>
         <div class="arch-view">
           <div class="arch-target">
@@ -1136,10 +1146,10 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
             </div>
           </div>
           <div class="arch-stack" role="group" aria-label="架构层级">
-            <button type="button" class="arch-pill is-active" data-note="Qt 6 / Qt Quick：绘制顶栏、Dock、快捷设置与流畅界面动效。">Qt Quick</button>
-            <button type="button" class="arch-pill" data-note="KWin：负责窗口合成、浮动/平铺布局与多显示器管理。">KWin</button>
-            <button type="button" class="arch-pill" data-note="Wayland：作为原生显示与会话协议，支持独立缩放与安全隔离。">Wayland</button>
-            <button type="button" class="arch-pill" data-note="XWayland：为尚未迁移的传统 X11 应用提供兼容运行层。">XWayland</button>
+            <button type="button" class="arch-pill is-active" data-arch-key="qt">Qt Quick</button>
+            <button type="button" class="arch-pill" data-arch-key="kwin">KWin</button>
+            <button type="button" class="arch-pill" data-arch-key="wayland">Wayland</button>
+            <button type="button" class="arch-pill" data-arch-key="xwayland">XWayland</button>
           </div>
         </div>
       </article>
@@ -1151,43 +1161,43 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
       <div class="story-illustration local">
         <div class="local-card">
           <div class="local-head">
-            <span>本地偏好设置 · ~/.config/owode</span>
-            <span class="local-dot">仅存本机</span>
+            <span data-i18n="localHead">本地偏好设置 · ~/.config/owode</span>
+            <span class="local-dot" data-i18n="localBadge">仅存本机</span>
           </div>
           <ul aria-label="保存在本机的设置">
             <li>
               <span class="row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg></span>
-              <span>桌面外观</span>
-              <span class="row-meta">本地</span>
+              <span data-i18n="localRow1">桌面外观</span>
+              <span class="row-meta" data-i18n="localTag">本地</span>
             </li>
             <li>
               <span class="row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
-              <span>固定的应用</span>
-              <span class="row-meta">本地</span>
+              <span data-i18n="localRow2">固定的应用</span>
+              <span class="row-meta" data-i18n="localTag">本地</span>
             </li>
             <li>
               <span class="row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></span>
-              <span>快捷键</span>
-              <span class="row-meta">本地</span>
+              <span data-i18n="localRow3">快捷键</span>
+              <span class="row-meta" data-i18n="localTag">本地</span>
             </li>
           </ul>
         </div>
       </div>
       <div>
-        <h2>隐私与开源</h2>
-        <p>桌面外观和常用偏好保存在本机。你可以查看 Shell 的源码和项目许可证，卸载会话也不会破坏你原有的桌面配置。</p>
-        <a class="inline-link" href="https://github.com/ColoMovo-Labs/klde">查看 GitHub 仓库 <span class="arrow" aria-hidden="true">↗</span></a>
+        <h2 data-i18n="privacyTitle">隐私与开源</h2>
+        <p data-i18n="privacyDesc">桌面外观和常用偏好保存在本机。你可以查看 Shell 的源码和项目许可证，卸载会话也不会破坏你原有的桌面配置。</p>
+        <a class="inline-link" href="https://github.com/ColoMovo-Labs/klde"><span data-i18n="privacyLink">查看 GitHub 仓库</span> <span class="arrow" aria-hidden="true">↗</span></a>
       </div>
     </article>
 
     <article class="story story-swap">
       <div>
-        <h2>Kemono / Furry 友好</h2>
-        <p>喜欢可爱一点的语言，可以在 Hello, owo 里选萌系中文。「让我们开始接下来的旅行吧～」也可以随时换回普通中文。</p>
+        <h2 data-i18n="kemonoTitle">Kemono / Furry 友好</h2>
+        <p data-i18n="kemonoDesc">喜欢可爱一点的语言，可以在 Hello, owo 里选萌系中文。「让我们开始接下来的旅行吧～」也可以随时换回普通中文。</p>
         <div class="tone-demo" aria-label="界面语言风格预览">
           <div class="tone-switch" role="group" aria-label="切换预览文案">
-            <button type="button" class="tone-btn" data-tone="cute" aria-pressed="true">萌系中文</button>
-            <button type="button" class="tone-btn" data-tone="standard" aria-pressed="false">普通中文</button>
+            <button type="button" class="tone-btn" data-tone="cute" aria-pressed="true" data-i18n="toneCuteBtn">萌系中文</button>
+            <button type="button" class="tone-btn" data-tone="standard" aria-pressed="false" data-i18n="toneStdBtn">普通中文</button>
           </div>
           <div class="tone-quote" id="tone-quote">「让我们开始接下来的旅行吧～」</div>
         </div>
@@ -1200,22 +1210,22 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
 
     <article class="plugin">
       <div>
-        <div class="kicker">后续方向</div>
-        <h2>为插件化做好准备</h2>
-        <p>想把主题包、语言包和小组件做成可以单独安装的模块。这些还在规划中。</p>
+        <div class="kicker" data-i18n="pluginKicker">后续方向</div>
+        <h2 data-i18n="pluginTitle">为插件化做好准备</h2>
+        <p data-i18n="pluginDesc">想把主题包、语言包和小组件做成可以单独安装的模块。这些还在规划中。</p>
       </div>
       <div class="modules" aria-label="规划中的扩展模块">
         <div class="module-card" data-sheen>
-          <strong><span class="mod-dot" aria-hidden="true"></span>主题包</strong>
-          <small>壁纸、配色与昼夜方案</small>
+          <strong><span class="mod-dot" aria-hidden="true"></span><span data-i18n="mod1Title">主题包</span></strong>
+          <small data-i18n="mod1Sub">壁纸、配色与昼夜方案</small>
         </div>
         <div class="module-card" data-sheen>
-          <strong><span class="mod-dot" aria-hidden="true"></span>语言包</strong>
-          <small>普通中文、萌系与多语扩展</small>
+          <strong><span class="mod-dot" aria-hidden="true"></span><span data-i18n="mod2Title">语言包</span></strong>
+          <small data-i18n="mod2Sub">普通中文、萌系与多语扩展</small>
         </div>
         <div class="module-card is-wide" data-sheen>
-          <strong><span class="mod-dot" aria-hidden="true"></span>小组件</strong>
-          <small>时序胶囊、顶栏状态与桌面扩展模块</small>
+          <strong><span class="mod-dot" aria-hidden="true"></span><span data-i18n="mod3Title">小组件</span></strong>
+          <small data-i18n="mod3Sub">时序胶囊、顶栏状态与桌面扩展模块</small>
         </div>
       </div>
     </article>
@@ -1225,22 +1235,22 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
     <div class="wrap">
       <div class="download-head">
         <div>
-          <h2>试用云霜</h2>
-          <p>owoDE 0.0.1 Alpha (Pre-release)。每个 ZIP 均含配套桌面 Shell 与会话两份包，一起安装后注销，在登录界面选择 <strong>owoDE (Wayland)</strong>。</p>
+          <h2 data-i18n="dlTitle">试用云霜</h2>
+          <p data-i18n="dlDesc">owoDE 0.0.1 Alpha (Pre-release)。每个 ZIP 均含配套桌面 Shell 与会话两份包，一起安装后注销，在登录界面选择 owoDE (Wayland)。</p>
         </div>
-        <span class="alpha-badge">双平台各通过 35 项自动测试</span>
+        <span class="alpha-badge" data-i18n="dlBadge">双平台各通过 35 项自动测试</span>
       </div>
       <div class="packages">
         <a class="release-package is-selected" data-distro-card="debian" href="https://github.com/ColoMovo-Labs/klde/releases">
           <div class="pkg-title"><strong>Debian 13</strong><span class="pkg-size">24 MB · DEB</span></div>
           <span class="pkg-file">owoDE-0.0.1-Alpha-YunShuang-Debian13-amd64.zip</span>
-          <small>amd64 · 源码 9c41fd7c5d2c · 前往 GitHub Releases 下载</small>
+          <small data-i18n="dlDebianMeta">amd64 · 源码 9c41fd7c5d2c · 前往 GitHub Releases 下载</small>
           <span class="pkg-arrow" aria-hidden="true">↗</span>
         </a>
         <a class="release-package" data-distro-card="fedora" href="https://github.com/ColoMovo-Labs/klde/releases">
           <div class="pkg-title"><strong>Fedora 45</strong><span class="pkg-size">21 MB · RPM</span></div>
           <span class="pkg-file">owoDE-0.0.1-Alpha-YunShuang-Fedora45-x86_64.zip</span>
-          <small>x86_64 · 源码 d3af790c6b53 · 前往 GitHub Releases 下载</small>
+          <small data-i18n="dlFedoraMeta">x86_64 · 源码 d3af790c6b53 · 前往 GitHub Releases 下载</small>
           <span class="pkg-arrow" aria-hidden="true">↗</span>
         </a>
       </div>
@@ -1252,7 +1262,7 @@ html[data-theme="dark"] .site-footer{background:#09101f;border-top-color:rgba(13
             <button type="button" class="cli-tab" role="tab" data-cli="fedora" aria-selected="false">Fedora 45 (dnf)</button>
           </div>
           <div class="cli-actions">
-            <button type="button" class="copy-btn" id="copy-cmd-btn">复制命令</button>
+            <button type="button" class="copy-btn" id="copy-cmd-btn" data-i18n="copyCmd">复制命令</button>
           </div>
         </div>
         <div class="cli-body">
@@ -1263,24 +1273,24 @@ sudo apt install ./klde-shell-preview_0.1.0-1_amd64.deb ./owode-session_0.1.0-1_
             <span id="cli-note">恢复原桌面可在登录界面直接切回；卸载登录项：<code>sudo apt remove owode-session</code></span>
             <span class="cli-sha">
               <span id="cli-sha-short">ZIP SHA-256: 1eb098ff…a0df33d</span>
-              <button type="button" id="copy-sha-btn">复制校验值</button>
+              <button type="button" id="copy-sha-btn" data-i18n="copySha">复制校验值</button>
             </span>
           </div>
         </div>
       </div>
 
       <p class="hint">
-        <a href="https://github.com/ColoMovo-Labs/klde/releases">GitHub Releases（含冻结源码与 SHA256SUMS）</a>
+        <a href="https://github.com/ColoMovo-Labs/klde/releases" data-i18n="hintReleases">GitHub Releases（含冻结源码与 SHA256SUMS）</a>
         <span aria-hidden="true">·</span>
-        <a href="https://github.com/ColoMovo-Labs/klde/blob/release/yunshuang-0.0.1-alpha/docs/release/0.0.1/INSTALLATION.md">安装、升级与恢复文档</a>
+        <a href="https://github.com/ColoMovo-Labs/klde/blob/release/yunshuang-0.0.1-alpha/docs/release/0.0.1/INSTALLATION.md" data-i18n="hintInstall">安装、升级与恢复文档</a>
         <span aria-hidden="true">·</span>
-        <a href="https://github.com/ColoMovo-Labs/klde/blob/release/yunshuang-0.0.1-alpha/docs/release/0.0.1/RELEASE_NOTES.md">详细发布说明</a>
+        <a href="https://github.com/ColoMovo-Labs/klde/blob/release/yunshuang-0.0.1-alpha/docs/release/0.0.1/RELEASE_NOTES.md" data-i18n="hintNotes">详细发布说明</a>
       </p>
     </div>
   </section>
 </main>
 <div class="site-footer">
-  <footer class="wrap"><span>owo Desktop Environment · 云霜 0.0.1 Alpha</span><span>界面取自 owoDE 运行截图，各幕将窗口与雪山壁纸重新排版。</span></footer>
+  <footer class="wrap"><span data-i18n="footerLeft">owo Desktop Environment · 云霜 0.0.1 Alpha</span><span data-i18n="footerRight">界面取自 owoDE 运行截图，各幕将窗口与雪山壁纸重新排版。</span></footer>
 </div>
 </body>
 </html>
