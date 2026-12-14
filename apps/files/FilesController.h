@@ -44,6 +44,8 @@ class FilesController final : public QObject {
     Q_INVOKABLE bool closeTab(int index);
     Q_INVOKABLE void cycleTab(bool backward);
     Q_INVOKABLE void copyLocation();
+    Q_INVOKABLE void copyText(const QString &text);
+    Q_INVOKABLE bool openTerminal();
     Q_INVOKABLE void cancelAll();
     Q_INVOKABLE void dismissMessage();
   signals:

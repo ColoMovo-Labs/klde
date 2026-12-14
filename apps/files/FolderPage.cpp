@@ -9,9 +9,12 @@
 #include <QClipboard>
 #include <QDesktopServices>
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QMimeData>
+#include <QMimeDatabase>
 #include <cmath>
 
 namespace owode {
@@ -281,6 +284,25 @@ bool FolderPage::newFolder(const QString &name) {
     const auto target = QUrl::fromLocalFile(QDir(m_url.toLocalFile()).filePath(name));
     return start(KIO::mkdir(target, -1), text("Creating folder", "正在新建文件夹"));
 }
+bool FolderPage::newTextFile(const QString &name) {
+    if (busy() || !m_listed || isTrash() || !validName(name))
+        return false;
+    const QString path = QDir(m_url.toLocalFile()).filePath(name);
+    if (QFileInfo::exists(path)) {
+        fail(text("A file or folder with that name already exists.", "同名文件或文件夹已存在。"));
+        return false;
+    }
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
+        fail(text("Could not create the file.", "无法创建该文件。"));
+        return false;
+    }
+    file.close();
+    m_error.clear();
+    emit stateChanged();
+    refresh();
+    return true;
+}
 bool FolderPage::rename(const QString &name) {
     const auto urls = m_entries.selectedUrls();
     if (busy() || !m_listed || isTrash() || urls.size() != 1 || !validName(name))
@@ -290,6 +312,58 @@ bool FolderPage::rename(const QString &name) {
         return true;
     return start(KIO::rename(urls.first(), target, KIO::HideProgressInfo),
                  text("Renaming", "正在重命名"));
+}
+QVariantMap FolderPage::selectionProperties() const {
+    const auto urls = m_entries.selectedUrls();
+    const QUrl targetUrl = urls.size() == 1 ? urls.first() : m_url;
+    if (!targetUrl.isLocalFile())
+        return QVariantMap{{"valid", false}};
+    const QFileInfo info(targetUrl.toLocalFile());
+    if (!info.exists() && !info.isSymLink())
+        return QVariantMap{{"valid", false}};
+    const bool zh = qApp->property("owodeEffectiveChinese").toBool();
+    const bool isDir = info.isDir();
+    QMimeDatabase mimeDb;
+    const auto mime = mimeDb.mimeTypeForFile(info);
+    QString typeDesc = isDir ? (zh ? QStringLiteral("文件夹") : QStringLiteral("Folder"))
+                             : mime.comment();
+    if (typeDesc.isEmpty())
+        typeDesc = mime.name();
+    QString sizeText;
+    int itemCount = -1;
+    if (isDir) {
+        const auto children = QDir(info.absoluteFilePath())
+                                  .entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden);
+        itemCount = static_cast<int>(children.size());
+        sizeText = zh ? QStringLiteral("%1 个项目").arg(itemCount)
+                      : QStringLiteral("%1 items").arg(itemCount);
+    } else {
+        sizeText = QLocale().formattedDataSize(info.size()) +
+                   QStringLiteral(" (%1 B)").arg(info.size());
+    }
+    const auto perms = info.permissions();
+    QString permStr;
+    permStr.reserve(9);
+    permStr += (perms & QFileDevice::ReadOwner) ? u'r' : u'-';
+    permStr += (perms & QFileDevice::WriteOwner) ? u'w' : u'-';
+    permStr += (perms & QFileDevice::ExeOwner) ? u'x' : u'-';
+    permStr += (perms & QFileDevice::ReadGroup) ? u'r' : u'-';
+    permStr += (perms & QFileDevice::WriteGroup) ? u'w' : u'-';
+    permStr += (perms & QFileDevice::ExeGroup) ? u'x' : u'-';
+    permStr += (perms & QFileDevice::ReadOther) ? u'r' : u'-';
+    permStr += (perms & QFileDevice::WriteOther) ? u'w' : u'-';
+    permStr += (perms & QFileDevice::ExeOther) ? u'x' : u'-';
+    return QVariantMap{
+        {"valid", true},
+        {"name", info.fileName().isEmpty() ? QStringLiteral("/") : info.fileName()},
+        {"path", info.absoluteFilePath()},
+        {"type", typeDesc},
+        {"sizeText", sizeText},
+        {"exactBytes", static_cast<qlonglong>(info.size())},
+        {"modified", QLocale().toString(info.lastModified(), QLocale::ShortFormat)},
+        {"permissions", permStr},
+        {"isDir", isDir},
+        {"itemCount", itemCount}};
 }
 bool FolderPage::trashSelection() {
     const auto urls = m_entries.selectedUrls();

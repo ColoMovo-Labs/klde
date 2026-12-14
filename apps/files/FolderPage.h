@@ -69,7 +69,9 @@ class FolderPage final : public QObject {
     Q_INVOKABLE void copy(bool cut = false);
     Q_INVOKABLE bool paste();
     Q_INVOKABLE bool newFolder(const QString &name);
+    Q_INVOKABLE bool newTextFile(const QString &name);
     Q_INVOKABLE bool rename(const QString &name);
+    Q_INVOKABLE QVariantMap selectionProperties() const;
     Q_INVOKABLE bool trashSelection();
     Q_INVOKABLE bool restoreSelection();
     Q_INVOKABLE void openSelectionInTab();
