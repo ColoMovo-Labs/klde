@@ -26,6 +26,20 @@ AppWindow {
     palette.highlightedText: Theme.colors.onPrimary
     font.pixelSize: Theme.textSize
     property string previous: ""
+    property bool copiedFlash: false
+    readonly property string livePreview: Calculator.error.length === 0 && expression.text.length > 0 && expression.text !== Calculator.result ? Calculator.preview(expression.text) : ""
+    function copyWithFeedback(): void {
+        if (!Calculator.result.length)
+            return;
+        Calculator.copyResult();
+        copiedFlash = true;
+        copyFlashTimer.restart();
+    }
+    Timer {
+        id: copyFlashTimer
+        interval: 1400
+        onTriggered: root.copiedFlash = false
+    }
     function switchMode(programmer: bool): void {
         Calculator.programmer = programmer;
         expression.clear();
@@ -75,7 +89,11 @@ AppWindow {
     Shortcut {
         sequence: "Ctrl+Shift+C"
         enabled: Calculator.result.length > 0
-        onActivated: Calculator.copyResult()
+        onActivated: root.copyWithFeedback()
+    }
+    Shortcut {
+        sequence: "Ctrl+H"
+        onActivated: historyPopup.opened ? historyPopup.close() : historyPopup.open()
     }
     Flickable {
         id: scroller
@@ -109,6 +127,13 @@ AppWindow {
                     onActivated: root.switchMode(currentIndex === 1)
                 }
                 ToolButton {
+                    objectName: "calculatorHistoryButton"
+                    text: Calculator.chinese ? "历史" : "History"
+                    enabled: Calculator.history.length > 0
+                    Accessible.name: Calculator.chinese ? "计算历史" : "Calculation history"
+                    onClicked: historyPopup.open()
+                }
+                ToolButton {
                     text: "ⓘ"
                     Accessible.name: Calculator.chinese ? "关于与开源许可" : "About and open-source licenses"
                     onClicked: about.open()
@@ -122,19 +147,21 @@ AppWindow {
                 Layout.fillWidth: true
                 spacing: Theme.space
                 Label {
+                    objectName: "calculatorPreview"
                     Layout.fillWidth: true
-                    text: root.previous
+                    text: root.livePreview.length ? ("= " + root.livePreview) : root.previous
                     textFormat: Text.PlainText
-                    color: Theme.colors.textSecondary
+                    color: root.livePreview.length ? Theme.colors.primary : Theme.colors.textSecondary
                     horizontalAlignment: Text.AlignRight
                     elide: Text.ElideMiddle
                 }
                 Button {
                     objectName: "calculatorCopyResult"
                     visible: Calculator.result.length > 0
-                    text: Calculator.chinese ? "复制结果" : "Copy result"
+                    text: root.copiedFlash ? (Calculator.chinese ? "已复制 ✓" : "Copied ✓")
+                                           : (Calculator.chinese ? "复制结果" : "Copy result")
                     onClicked: {
-                        Calculator.copyResult();
+                        root.copyWithFeedback();
                         expression.forceActiveFocus();
                     }
                 }
@@ -235,6 +262,78 @@ AppWindow {
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+    Popup {
+        id: historyPopup
+        anchors.centerIn: parent
+        width: root.width - Theme.margin * 2
+        height: Math.min(380, root.height - Theme.margin * 4)
+        padding: Theme.margin
+        modal: true
+        focus: true
+        contentItem: ColumnLayout {
+            spacing: Theme.space
+            RowLayout {
+                Layout.fillWidth: true
+                Label {
+                    Layout.fillWidth: true
+                    text: Calculator.chinese ? "本次计算历史（仅存内存）" : "Session history (in memory only)"
+                    font.weight: Font.DemiBold
+                    color: Theme.colors.textPrimary
+                }
+                Button {
+                    text: Calculator.chinese ? "清空" : "Clear"
+                    enabled: Calculator.history.length > 0
+                    onClicked: {
+                        Calculator.clearHistory();
+                        historyPopup.close();
+                    }
+                }
+            }
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 6
+                model: Calculator.history
+                ScrollBar.vertical: ScrollBar {}
+                delegate: ItemDelegate {
+                    id: historyItem
+                    required property var modelData
+                    width: ListView.view ? ListView.view.width : 280
+                    contentItem: ColumnLayout {
+                        spacing: 2
+                        Label {
+                            Layout.fillWidth: true
+                            text: String(historyItem.modelData.expression) + " ="
+                            color: Theme.colors.textSecondary
+                            elide: Text.ElideMiddle
+                            font.pixelSize: Theme.textSize * 0.9
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: String(historyItem.modelData.result)
+                            color: Theme.colors.textPrimary
+                            font.weight: Font.DemiBold
+                            font.pixelSize: Theme.textSize * 1.15
+                            elide: Text.ElideRight
+                        }
+                    }
+                    onClicked: {
+                        const targetProg = Boolean(modelData.programmer);
+                        if (Calculator.programmer !== targetProg)
+                            root.switchMode(targetProg);
+                        if (targetProg)
+                            Calculator.base = Number(modelData.base);
+                        expression.text = String(modelData.result);
+                        expression.cursorPosition = expression.length;
+                        root.previous = String(modelData.expression) + " =";
+                        historyPopup.close();
+                        expression.forceActiveFocus();
                     }
                 }
             }
