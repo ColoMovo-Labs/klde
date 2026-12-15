@@ -3,7 +3,10 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCommandLineParser>
+#include <QCoreApplication>
+#include <QDebug>
 #include <QDir>
+#include <memory>
 #include <QFileInfo>
 #include <QFrame>
 #include <QGroupBox>

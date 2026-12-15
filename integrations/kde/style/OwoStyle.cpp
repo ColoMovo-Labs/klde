@@ -782,8 +782,8 @@ void OwoStyle::drawControl(ControlElement element, const QStyleOption *option, Q
 
             const QString full = mi->text;
             const int tabIdx = full.indexOf(QLatin1Char('\t'));
-            const QString label = (tabIdx >= 0 ? full.left(tabIdx) : full)
-                                      .remove(QLatin1Char('&'));
+            QString label = tabIdx >= 0 ? full.left(tabIdx) : full;
+            label.remove(QLatin1Char('&'));
             const QString shortcut = tabIdx >= 0 ? full.mid(tabIdx + 1) : QString();
 
             painter->setFont(mi->font);
