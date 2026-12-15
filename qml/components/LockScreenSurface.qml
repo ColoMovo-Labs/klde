@@ -29,10 +29,9 @@ Item {
         id: lockLandscape
         anchors.fill: parent
         readonly property string choice: root.snapshot.appearance.wallpaper
-        readonly property string stem: choice === "snow" ? Tokens.darkMode ? "first-night" : "first-light" : choice + (Tokens.darkMode ? "-night" : "")
         readonly property var vals: Shell.settings.values
-        wallpaperSource: choice === "custom" ? vals["appearance.wallpaperFile"] : "qrc:/assets/wallpapers/" + stem + ".svg"
-        foregroundSource: Shell.settings.persistent && String(Shell.matting.foregroundAsset).length > 0 ? Shell.matting.foregroundAsset : (choice === "snow" ? "qrc:/assets/wallpapers/snow-mountains" + (Tokens.darkMode ? "-night" : "") + ".svg" : "")
+        wallpaperSource: WallpaperSource.original
+        foregroundSource: String(WallpaperSource.packForeground).length > 0 ? WallpaperSource.packForeground : (Shell.settings.persistent && String(Shell.matting.foregroundAsset).length > 0 ? Shell.matting.foregroundAsset : (choice === "snow" ? "qrc:/assets/wallpapers/snow-mountains" + (Tokens.darkMode ? "-night" : "") + ".svg" : ""))
         clockFontsRoot: "qrc:/assets/fonts/"
         clockVisible: vals["lockscreen.clockEnabled"] !== false
         clockStyle: vals["lockscreen.clockStyle"]
@@ -52,7 +51,7 @@ Item {
         clockColorMode: vals["lockscreen.clockColorMode"] || "auto"
         clockCustomColor: vals["lockscreen.clockCustomColor"] || ""
         accentColor: Tokens.primary
-        depthEnabled: (Shell.settings.persistent ? vals["wallpaper.depthEnabled"] === true : choice === "snow") && !root.fallbackState
+        depthEnabled: (String(WallpaperSource.packForeground).length > 0 ? (vals["wallpaper.depthEnabled"] !== false) : (Shell.settings.persistent ? vals["wallpaper.depthEnabled"] === true : choice === "snow")) && !root.fallbackState
         depthStrength: vals["wallpaper.depthStrength"] !== undefined ? vals["wallpaper.depthStrength"] : 2
         timeText: Shell.time.reading.timeText
         dateText: I18n.date(Shell.time.reading.dateTime, false)

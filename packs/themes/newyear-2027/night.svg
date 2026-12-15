@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <defs>
+    <linearGradient id="nightSky" x1="0.1" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#110c21"/>
+      <stop offset="0.48" stop-color="#27142d"/>
+      <stop offset="0.84" stop-color="#4d1d2f"/>
+      <stop offset="1" stop-color="#6e2833"/>
+    </linearGradient>
+    <radialGradient id="fwGlowLeft" cx="0.21" cy="0.21" r="0.24">
+      <stop offset="0" stop-color="#ffd98a" stop-opacity="0.42"/>
+      <stop offset="0.5" stop-color="#e34a3b" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#e34a3b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fwGlowRight" cx="0.79" cy="0.24" r="0.26">
+      <stop offset="0" stop-color="#ffe29e" stop-opacity="0.38"/>
+      <stop offset="0.5" stop-color="#d83c38" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#d83c38" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="nightFar" x1="0.2" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#4e293d"/>
+      <stop offset="1" stop-color="#2f1a2f"/>
+    </linearGradient>
+    <linearGradient id="nightMid" x1="0.2" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#3f2136"/>
+      <stop offset="1" stop-color="#241527"/>
+    </linearGradient>
+    <linearGradient id="nightValley" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#53212c"/>
+      <stop offset="1" stop-color="#291322"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Festive 2027 New Year's Eve Sky -->
+  <rect width="1440" height="900" fill="url(#nightSky)"/>
+  <rect width="1440" height="900" fill="url(#fwGlowLeft)"/>
+  <rect width="1440" height="900" fill="url(#fwGlowRight)"/>
+
+  <!-- Winter Stars -->
+  <g fill="#ffe9c8" opacity="0.78">
+    <circle cx="112" cy="96" r="1.6"/>
+    <circle cx="486" cy="88" r="1.8"/>
+    <circle cx="642" cy="116" r="1.4"/>
+    <circle cx="792" cy="78" r="2.0"/>
+    <circle cx="934" cy="108" r="1.5"/>
+    <circle cx="1318" cy="92" r="1.8"/>
+    <circle cx="1376" cy="176" r="1.4"/>
+  </g>
+
+  <!-- Subtle Starry 2027 Constellation Emblem -->
+  <g fill="none" stroke="#ffd88e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.22">
+    <path d="M126 112c0-13 10-22 23-22s22 8 22 20c0 10-7 17-20 27l-25 19h47"/>
+    <rect x="190" y="90" width="38" height="66" rx="19"/>
+    <path d="M246 112c0-13 10-22 23-22s22 8 22 20c0 10-7 17-20 27l-25 19h47"/>
+    <path d="M308 92h44l-24 64"/>
+  </g>
+
+  <!-- Golden Crescent Moon -->
+  <path d="M1210 112a64 64 0 1 0 46 102 64 64 0 0 1-46-102Z" fill="#ffe4a8"/>
+
+  <!-- Left Golden-Crimson Firework Burst -->
+  <g stroke-linecap="round">
+    <g stroke="#ffd98a" stroke-width="2.2" opacity="0.88">
+      <line x1="296" y1="176" x2="296" y2="142"/>
+      <line x1="296" y1="210" x2="296" y2="244"/>
+      <line x1="279" y1="193" x2="245" y2="193"/>
+      <line x1="313" y1="193" x2="347" y2="193"/>
+      <line x1="284" y1="181" x2="260" y2="157"/>
+      <line x1="308" y1="205" x2="332" y2="229"/>
+      <line x1="308" y1="181" x2="332" y2="157"/>
+      <line x1="284" y1="205" x2="260" y2="229"/>
+    </g>
+    <g stroke="#ff6f59" stroke-width="1.8" opacity="0.76">
+      <line x1="296" y1="164" x2="312" y2="136"/>
+      <line x1="325" y1="193" x2="353" y2="177"/>
+      <line x1="296" y1="222" x2="280" y2="250"/>
+      <line x1="267" y1="193" x2="239" y2="209"/>
+      <line x1="278" y1="168" x2="264" y2="142"/>
+      <line x1="314" y1="218" x2="328" y2="244"/>
+    </g>
+    <circle cx="296" cy="193" r="4" fill="#fff6d6"/>
+  </g>
+
+  <!-- Right High Golden Firework Burst -->
+  <g stroke-linecap="round">
+    <g stroke="#ffe09c" stroke-width="2" opacity="0.82">
+      <line x1="1096" y1="198" x2="1096" y2="168"/>
+      <line x1="1096" y1="226" x2="1096" y2="256"/>
+      <line x1="1082" y1="212" x2="1052" y2="212"/>
+      <line x1="1110" y1="212" x2="1140" y2="212"/>
+      <line x1="1086" y1="202" x2="1065" y2="181"/>
+      <line x1="1106" y1="222" x2="1127" y2="243"/>
+      <line x1="1106" y1="202" x2="1127" y2="181"/>
+      <line x1="1086" y1="222" x2="1065" y2="243"/>
+    </g>
+    <circle cx="1096" cy="212" r="3.5" fill="#fff7de"/>
+  </g>
+
+  <!-- Glowing Floating Sky Lanterns -->
+  <g>
+    <circle cx="204" cy="306" r="24" fill="#ffae52" opacity="0.28"/>
+    <rect x="196" y="295" width="16" height="21" rx="5" fill="#e84930"/>
+    <circle cx="204" cy="311" r="5" fill="#fff2b8"/>
+
+    <circle cx="546" cy="284" r="18" fill="#ffae52" opacity="0.25"/>
+    <rect x="540" y="276" width="12" height="16" rx="4" fill="#e84930"/>
+    <circle cx="546" cy="288" r="4" fill="#fff2b8"/>
+
+    <circle cx="1274" cy="298" r="22" fill="#ffae52" opacity="0.28"/>
+    <rect x="1267" y="288" width="14" height="19" rx="4.5" fill="#e84930"/>
+    <circle cx="1274" cy="302" r="4.5" fill="#fff2b8"/>
+  </g>
+
+  <!-- Night Snow Ridges Illuminating Firework Gold (Matched with foreground-night.svg) -->
+  <path d="M430 658L923 266Q944 246 966 272L1440 694V900H400Z" fill="url(#nightFar)"/>
+  <path d="M816 364L923 266Q944 246 966 272L1070 390L975 360L949 388L915 352L879 390Z" fill="#e6b798"/>
+  <path d="M944 252L966 272L1440 694V748L1060 492L968 374Z" fill="#231223" opacity="0.58"/>
+
+  <path d="M0 716L341 342Q372 307 406 347L834 769L1000 900H0Z" fill="url(#nightMid)"/>
+  <path d="M262 430L341 342Q372 307 406 347L515 472L406 430L374 458L339 410L299 455Z" fill="#d8a28a"/>
+  <path d="M374 343L406 347L834 769L570 691L421 482Z" fill="#1b0f1e" opacity="0.65"/>
+
+  <path d="M0 702Q290 592 573 722Q795 831 1052 691Q1270 575 1440 674V900H0Z" fill="url(#nightValley)"/>
+  <path d="M0 838Q249 715 516 831Q837 951 1111 817Q1318 736 1440 787V900H0Z" fill="#211120"/>
+</svg>

@@ -495,5 +495,13 @@
   "clock.canvas.auto-reset": "自动",
   "settings.page.updates": "小窝更新 ✨",
   "settings.dock.title": "底部 Dock 栏",
-  "shell.overview.move-to-workspace": "把窗口搬去这个小房间"
+  "shell.overview.move-to-workspace": "把窗口搬去这个小房间",
+  "language.packs.title": "装进兜兜里的语言小卡带 ✨",
+  "language.packs.reload": "再翻翻看",
+  "language.packs.apply": "换上它",
+  "language.packs.active": "正穿着呢",
+  "wallpaper.packs.title": "已安装的主题礼包 ✨",
+  "wallpaper.packs.reload": "再翻翻看",
+  "wallpaper.packs.apply": "换上新装",
+  "wallpaper.packs.active": "正穿着呢"
 }

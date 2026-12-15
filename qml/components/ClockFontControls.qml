@@ -91,7 +91,7 @@ ColumnLayout {
             accentColor: Tokens.primary
             depthEnabled: Shell.settings.persistent ? (vals["wallpaper.depthEnabled"] === true) : true
             wallpaperSource: WallpaperSource.original
-            foregroundSource: Shell.settings.persistent && String(Shell.matting.foregroundAsset).length > 0 ? Shell.matting.foregroundAsset : Assets.root + "wallpapers/snow-mountains" + (Tokens.darkMode ? "-night" : "") + ".svg"
+            foregroundSource: String(WallpaperSource.packForeground).length > 0 ? WallpaperSource.packForeground : (Shell.settings.persistent && String(Shell.matting.foregroundAsset).length > 0 ? Shell.matting.foregroundAsset : Assets.root + "wallpapers/snow-mountains" + (Tokens.darkMode ? "-night" : "") + ".svg")
             timeText: Shell.time.reading.timeText
             dateText: I18n.date(Shell.time.reading.dateTime, false)
             clockColor: Tokens.darkMode ? Tokens.primary : "#173b61"

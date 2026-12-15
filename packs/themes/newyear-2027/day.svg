@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0" stop-color="#fff4ea"/>
+      <stop offset="0.48" stop-color="#fde0cf"/>
+      <stop offset="0.82" stop-color="#f7bfa5"/>
+      <stop offset="1" stop-color="#efa18a"/>
+    </linearGradient>
+    <radialGradient id="sunHalo" cx="0.77" cy="0.22" r="0.34">
+      <stop offset="0" stop-color="#fff6d1" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#ffd08a" stop-opacity="0.55"/>
+      <stop offset="0.7" stop-color="#f58b6c" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#f58b6c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ribbonGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff8ec" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#ffe7ba" stop-opacity="0.55"/>
+      <stop offset="0.7" stop-color="#f6b089" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#fff8ec" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="farPeak" x1="0.2" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#e59a8c"/>
+      <stop offset="1" stop-color="#c9736d"/>
+    </linearGradient>
+    <linearGradient id="midPeak" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#d87d71"/>
+      <stop offset="1" stop-color="#b45a5d"/>
+    </linearGradient>
+    <linearGradient id="nearValley" x1="0.2" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#c8534b"/>
+      <stop offset="1" stop-color="#98363a"/>
+    </linearGradient>
+    <linearGradient id="foreSnow" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#f8dcd4"/>
+      <stop offset="1" stop-color="#eabbb3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Auspicious 2027 Dawn Sky -->
+  <rect width="1440" height="900" fill="url(#sky)"/>
+  <rect width="1440" height="900" fill="url(#sunHalo)"/>
+
+  <!-- Morning Sun Disc & Golden Ring -->
+  <circle cx="1112" cy="198" r="118" fill="#ffe2ac" opacity="0.46"/>
+  <circle cx="1112" cy="198" r="76" fill="#fff3cf"/>
+  <circle cx="1112" cy="198" r="96" fill="none" stroke="#fff7e2" stroke-width="1.5" opacity="0.55"/>
+
+  <!-- Subtle Geometric 2027 Horizon Emblem in High Morning Clouds -->
+  <g fill="none" stroke="#d95b48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.16">
+    <path d="M126 112c0-13 10-22 23-22s22 8 22 20c0 10-7 17-20 27l-25 19h47"/>
+    <rect x="190" y="90" width="38" height="66" rx="19"/>
+    <path d="M246 112c0-13 10-22 23-22s22 8 22 20c0 10-7 17-20 27l-25 19h47"/>
+    <path d="M308 92h44l-24 64"/>
+  </g>
+
+  <!-- Auspicious Silk Cloud Ribbons -->
+  <path d="M-40 286Q260 222 560 274T1180 258Q1340 248 1480 276" fill="none" stroke="url(#ribbonGold)" stroke-width="26"/>
+  <path d="M80 356Q410 304 750 346T1420 330" fill="none" stroke="url(#ribbonGold)" stroke-width="16"/>
+
+  <!-- Distant Rising Festive Sky Lanterns -->
+  <g>
+    <circle cx="256" cy="248" r="18" fill="#ffd996" opacity="0.38"/>
+    <rect x="249" y="239" width="14" height="18" rx="5" fill="#d93b2b"/>
+    <circle cx="256" cy="252" r="4.5" fill="#fff3c4"/>
+
+    <circle cx="334" cy="194" r="13" fill="#ffd996" opacity="0.32"/>
+    <rect x="329" y="188" width="10" height="13" rx="3.5" fill="#e24a36"/>
+    <circle cx="334" cy="198" r="3" fill="#fff3c4"/>
+
+    <circle cx="1256" cy="296" r="16" fill="#ffd996" opacity="0.36"/>
+    <rect x="1250" y="288" width="12" height="16" rx="4" fill="#d93b2b"/>
+    <circle cx="1256" cy="300" r="4" fill="#fff3c4"/>
+
+    <circle cx="998" cy="136" r="11" fill="#ffd996" opacity="0.28"/>
+    <rect x="994" y="131" width="8" height="11" rx="3" fill="#e04f3a"/>
+    <circle cx="998" cy="139" r="2.5" fill="#fff3c4"/>
+  </g>
+
+  <!-- Golden Snow Sparkle Motes -->
+  <g fill="#fff8e8" opacity="0.72">
+    <circle cx="468" cy="162" r="2.2"/>
+    <circle cx="618" cy="118" r="1.8"/>
+    <circle cx="834" cy="144" r="2.4"/>
+    <circle cx="1198" cy="114" r="2"/>
+    <circle cx="1328" cy="218" r="2.2"/>
+  </g>
+
+  <!-- Alpine Crimson-Snow Ridges (Matched with foreground-day.svg for Depth Clock) -->
+  <path d="M430 658L923 266Q944 246 966 272L1440 694V900H400Z" fill="url(#farPeak)"/>
+  <path d="M816 364L923 266Q944 246 966 272L1070 390L975 360L949 388L915 352L879 390Z" fill="#fff9f1"/>
+  <path d="M944 252L966 272L1440 694V748L1060 492L968 374Z" fill="#be6260" opacity="0.52"/>
+
+  <path d="M0 716L341 342Q372 307 406 347L834 769L1000 900H0Z" fill="url(#midPeak)"/>
+  <path d="M262 430L341 342Q372 307 406 347L515 472L406 430L374 458L339 410L299 455Z" fill="#fff7ee"/>
+  <path d="M374 343L406 347L834 769L570 691L421 482Z" fill="#9f484e" opacity="0.58"/>
+
+  <path d="M0 702Q290 592 573 722Q795 831 1052 691Q1270 575 1440 674V900H0Z" fill="url(#nearValley)"/>
+  <path d="M0 838Q249 715 516 831Q837 951 1111 817Q1318 736 1440 787V900H0Z" fill="url(#foreSnow)"/>
+</svg>

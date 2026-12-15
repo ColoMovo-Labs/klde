@@ -44,13 +44,91 @@ ColumnLayout {
         OwoSelect {
             id: voiceSelector
             objectName: "voiceSelector"
+            readonly property var voices: Shell.language.availableVoices
             Layout.fillWidth: true
-            model: [I18n.t("language.standard"), I18n.t("language.cute")]
-            currentIndex: Shell.language.voice === "cute" ? 1 : 0
+            model: voices.map(v => v.name)
+            currentIndex: Math.max(0, voices.findIndex(v => v.id === Shell.language.voice))
             Accessible.name: I18n.t("language.voice")
             onActivated: index => {
-                Shell.language.setVoice(index === 1 ? "cute" : "standard");
-                voiceSelector.currentIndex = Qt.binding(() => Shell.language.voice === "cute" ? 1 : 0);
+                const chosen = voiceSelector.voices[index];
+                if (chosen) {
+                    if (chosen.preferredLocale && chosen.preferredLocale.length > 0 && Shell.language.locale !== chosen.preferredLocale)
+                        Shell.language.setLocale(chosen.preferredLocale);
+                    Shell.language.setVoice(chosen.id);
+                }
+                voiceSelector.currentIndex = Qt.binding(() => Math.max(0, voiceSelector.voices.findIndex(v => v.id === Shell.language.voice)));
+            }
+        }
+        ColumnLayout {
+            visible: Shell.language.externalPackCount > 0
+            Layout.fillWidth: true
+            spacing: Tokens.space8
+            RowLayout {
+                Layout.fillWidth: true
+                Label {
+                    text: I18n.t("language.packs.title")
+                    font: Tokens.label
+                    color: Tokens.textSecondary
+                    Layout.fillWidth: true
+                }
+                OwoButton {
+                    text: I18n.t("language.packs.reload")
+                    onClicked: Shell.language.reloadPacks()
+                }
+            }
+            Repeater {
+                model: Shell.language.availableVoices.filter(v => !v.builtin)
+                delegate: Rectangle {
+                    id: langPackCard
+                    required property var modelData
+                    readonly property bool active: Shell.language.voice === modelData.id
+                    Layout.fillWidth: true
+                    implicitHeight: langPackRow.implicitHeight + Tokens.space24
+                    radius: Tokens.radiusL
+                    color: active ? Tokens.primaryContainer : Tokens.surfaceContainerHigh
+                    RowLayout {
+                        id: langPackRow
+                        anchors.fill: parent
+                        anchors.margins: Tokens.space12
+                        spacing: Tokens.space12
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            RowLayout {
+                                spacing: Tokens.space8
+                                Label {
+                                    text: langPackCard.modelData.name
+                                    font: Tokens.label
+                                    color: Tokens.textPrimary
+                                }
+                                Label {
+                                    visible: langPackCard.modelData.version.length > 0
+                                    text: "v" + langPackCard.modelData.version
+                                    font: Tokens.caption
+                                    color: Tokens.textSecondary
+                                }
+                            }
+                            Label {
+                                visible: langPackCard.modelData.description.length > 0
+                                text: langPackCard.modelData.description
+                                font: Tokens.caption
+                                color: Tokens.textSecondary
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                            }
+                        }
+                        OwoButton {
+                            text: I18n.t(langPackCard.active ? "language.packs.active" : "language.packs.apply")
+                            emphasized: !langPackCard.active
+                            enabled: !langPackCard.active
+                            onClicked: {
+                                if (langPackCard.modelData.preferredLocale && langPackCard.modelData.preferredLocale.length > 0)
+                                    Shell.language.setLocale(langPackCard.modelData.preferredLocale);
+                                Shell.language.setVoice(langPackCard.modelData.id);
+                            }
+                        }
+                    }
+                }
             }
         }
         Rectangle {

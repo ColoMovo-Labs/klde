@@ -5,9 +5,17 @@ set -euo pipefail
     echo 'This helper must be launched by the owoDE KWin session.' >&2; exit 2;
 }
 [[ -n "${XDG_RUNTIME_DIR:-}" && -d "$XDG_RUNTIME_DIR" && -O "$XDG_RUNTIME_DIR" ]] || exit 2
-kwin_owner=$(dbus-send --session --print-reply --dest=org.freedesktop.DBus \
-    /org/freedesktop/DBus org.freedesktop.DBus.NameHasOwner string:org.kde.KWin)
-[[ "$kwin_owner" == *'boolean true'* ]] || {
+kwin_has_owner=0
+for _ in $(seq 1 30); do
+    kwin_owner=$(dbus-send --session --print-reply --dest=org.freedesktop.DBus \
+        /org/freedesktop/DBus org.freedesktop.DBus.NameHasOwner string:org.kde.KWin 2>/dev/null || true)
+    if [[ "$kwin_owner" == *'boolean true'* ]]; then
+        kwin_has_owner=1
+        break
+    fi
+    sleep 0.1
+done
+(( kwin_has_owner == 1 )) || {
     echo 'The managed-session bus has no KWin owner; refusing environment import.' >&2; exit 2;
 }
 # Import only this compositor's display/identity fields, after KWin has supplied
@@ -35,16 +43,29 @@ dbus-update-activation-environment "${activation_options[@]}" "${session_schemas
 # kept an earlier desktop session's xdg-desktop-portal alive across logout.
 if [[ "$systemd_owner" == *'boolean true'* ]] && command -v systemctl >/dev/null 2>&1; then
     systemctl --user unset-environment GSETTINGS_BACKEND 2>/dev/null || true
-    systemctl --user stop xdg-desktop-portal-lingmo.service 2>/dev/null || true
-    systemctl --user restart xdg-desktop-portal.service 2>/dev/null || true
-    systemctl --user try-restart xdg-desktop-portal-gtk.service 2>/dev/null || true
+    # Use --no-block so a slow cold-boot D-Bus/keyring portal activation never
+    # leaves the user on a black KWin screen with only a cursor before Shell maps.
+    systemctl --user --no-block stop xdg-desktop-portal-lingmo.service 2>/dev/null || true
+    systemctl --user --no-block restart xdg-desktop-portal.service 2>/dev/null || true
+    systemctl --user --no-block try-restart xdg-desktop-portal-gtk.service 2>/dev/null || true
 fi
 # KWin supplies QT_QPA_PLATFORM=wayland to its session child. Drop that
 # override before starting Shell so it cannot pass it on to KIO launches.
 # QT_NO_XDG_DESKTOP_PORTAL is also compositor-only; our apps need portals.
 unset QT_QPA_PLATFORM QT_NO_XDG_DESKTOP_PORTAL
 export QT_QPA_PLATFORMTHEME=kde
-if ! kbuildsycoca6 --noincremental; then
+sycoca_cached=0
+for sycoca_file in "${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}"/ksycoca6_*; do
+    if [[ -s "$sycoca_file" ]]; then
+        sycoca_cached=1
+        break
+    fi
+done
+if (( sycoca_cached == 1 )); then
+    # Refresh incrementally in the background when a valid cache already exists
+    # so cold disk I/O does not delay the initial desktop wallpaper and panels.
+    (kbuildsycoca6 >/dev/null 2>&1 || true) </dev/null &
+elif ! kbuildsycoca6 --noincremental; then
     echo 'owoDE: desktop application metadata could not be refreshed.' >&2
 fi
 # KWin owns this supervisor for the lifetime of the login. The Shell can
@@ -89,10 +110,11 @@ while true; do
     if [[ "$(kwin_name_owner)" != "$owned_kwin" ]]; then exit "$status"; fi
     # A killed process cannot unload its own KWin reporter. Retire the old
     # layout and shortcut callbacks before a new process registers them.
+    # If the Shell exited early during cold-boot DRM wakeup before loading the
+    # script, unloadScript may fail harmlessly; continue recovery if KWin lives.
     if ! dbus-send --session --print-reply --reply-timeout=1500 --dest="$owned_kwin" \
-        /Scripting org.kde.kwin.Scripting.unloadScript string:owode-managed-state >/dev/null; then
-        echo 'owoDE: could not retire the previous Shell KWin reporter.' >&2
-        exit "$status"
+        /Scripting org.kde.kwin.Scripting.unloadScript string:owode-managed-state >/dev/null 2>&1; then
+        echo 'owoDE: previous Shell KWin reporter was not loaded or already retired.' >&2
     fi
     restarts=$((restarts + 1))
     echo "owoDE: Shell exited with status $status; restarting ($restarts/2)." >&2

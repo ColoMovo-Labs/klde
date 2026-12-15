@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ShellSettings.h"
+#include "../i18n/LocaleVoiceModel.h"
+#include "../theme/WallpaperTheme.h"
 
 #include <QColor>
 #include <QCryptographicHash>
@@ -64,9 +66,7 @@ ShellSettings::ShellSettings(QObject *parent) : QObject(parent) {
     define(QStringLiteral("appearance.paletteScheme"), string, QStringLiteral("auto"),
            {"auto", "tonal-spot", "expressive", "neutral", "vibrant", "monochrome", "fidelity",
             "content", "fruit-salad", "rainbow"});
-    define(QStringLiteral("appearance.wallpaper"), string, QStringLiteral("snow"),
-           {QStringLiteral("snow"), QStringLiteral("abstract"), QStringLiteral("quiet"),
-            QStringLiteral("kemono"), QStringLiteral("custom")});
+    define(QStringLiteral("appearance.wallpaper"), string, QStringLiteral("snow"));
     define(QStringLiteral("appearance.wallpaperFile"), string, QString());
     define(QStringLiteral("onboarding.pending"), boolean, false);
     define(QStringLiteral("depth.background"), string, QString());
@@ -78,8 +78,7 @@ ShellSettings::ShellSettings(QObject *parent) : QObject(parent) {
     // Empty locale means "keep the session's language".
     define(QStringLiteral("language.locale"), string, QString(),
            {QString(), QStringLiteral("en"), QStringLiteral("zh_CN")});
-    define(QStringLiteral("language.voice"), string, QStringLiteral("standard"),
-           {QStringLiteral("standard"), QStringLiteral("cute")});
+    define(QStringLiteral("language.voice"), string, QStringLiteral("standard"));
     define(QStringLiteral("weather.city"), string, QString());
     define(QStringLiteral("weather.language"), string, QStringLiteral("en"),
            {QStringLiteral("en"), QStringLiteral("zh")});
@@ -164,6 +163,20 @@ QVariant ShellSettings::normalized(const QString &key, const QVariant &value,
     const auto text = value.toString();
     if (!entry->choices.isEmpty() && !entry->choices.contains(text))
         return {};
+    if (key == QStringLiteral("appearance.wallpaper")) {
+        static const QStringList builtins{QStringLiteral("snow"), QStringLiteral("abstract"),
+                                          QStringLiteral("quiet"), QStringLiteral("kemono"),
+                                          QStringLiteral("custom")};
+        return (builtins.contains(text) || WallpaperTheme::installedThemeIds().contains(text))
+                   ? QVariant(text)
+                   : QVariant();
+    }
+    if (key == QStringLiteral("language.voice")) {
+        return (text == QStringLiteral("standard") || text == QStringLiteral("cute") ||
+                LocaleVoiceModel::installedVoiceIds().contains(text))
+                   ? QVariant(text)
+                   : QVariant();
+    }
     if (key == QStringLiteral("appearance.wallpaperFile"))
         return text.size() <= 4096 ? QVariant(text) : QVariant();
     if (key == QStringLiteral("lockscreen.clockFontSource") ||

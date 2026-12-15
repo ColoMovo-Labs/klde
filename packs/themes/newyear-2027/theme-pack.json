@@ -1,0 +1,21 @@
+{
+  "id": "newyear-2027",
+  "version": "1.0.0",
+  "author": "ColoMovo Labs",
+  "name": {
+    "zh_CN": "2027 新春瑞雪",
+    "en": "New Year 2027 · Crimson Snow"
+  },
+  "description": {
+    "zh_CN": "2027 新年限定主题包：瑞雪初霁朱金晨曦与除夕烟火孔明灯夜景，原生支持雪岭景深时钟遮挡与朱砂金配色",
+    "en": "2027 New Year special edition: auspicious vermilion-gold alpine dawn & firework lantern night with depth-clock ridge occlusion"
+  },
+  "wallpaperDay": "day.svg",
+  "wallpaperNight": "night.svg",
+  "foregroundDay": "foreground-day.svg",
+  "foregroundNight": "foreground-night.svg",
+  "seed": "#c6362c",
+  "paletteScheme": "vibrant",
+  "clockColorLight": "#8c1d18",
+  "clockColorDark": "#ffd98a"
+}

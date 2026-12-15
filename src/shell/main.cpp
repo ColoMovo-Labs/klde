@@ -21,6 +21,7 @@
 #include <QtMath>
 #include <QtQml/QQmlExtensionPlugin>
 #include <cstdlib>
+#include <memory>
 
 Q_IMPORT_QML_PLUGIN(KldeShellPlugin)
 Q_IMPORT_QML_PLUGIN(KldeBackendsPlugin)
@@ -203,7 +204,8 @@ int main(int argc, char *argv[]) {
     if ((!parser.value(localeOption).isEmpty() && parser.value(localeOption) != "en" &&
          parser.value(localeOption) != "zh_CN") ||
         (!parser.value(voiceOption).isEmpty() && parser.value(voiceOption) != "standard" &&
-         parser.value(voiceOption) != "cute")) {
+         parser.value(voiceOption) != "cute" &&
+         !klde::LocaleVoiceModel::installedVoiceIds().contains(parser.value(voiceOption)))) {
         qCritical() << "Unsupported locale or voice";
         return EXIT_FAILURE;
     }
@@ -220,7 +222,8 @@ int main(int argc, char *argv[]) {
               logicalHeight = sizeMatch.captured(2).toInt();
     if (!sizeMatch.hasMatch() || logicalWidth < 640 || logicalHeight < 640 || logicalWidth > 7680 ||
         logicalHeight > 4320 || !densities.contains(parser.value(densityOption)) ||
-        !wallpapers.contains(parser.value(wallpaperOption))) {
+        (!wallpapers.contains(parser.value(wallpaperOption)) &&
+         !klde::WallpaperTheme::installedThemeIds().contains(parser.value(wallpaperOption)))) {
         qCritical() << "Invalid preview size, density or wallpaper";
         return EXIT_FAILURE;
     }
@@ -291,15 +294,95 @@ int main(int argc, char *argv[]) {
         QObject::connect(services->session(), &klde::SessionRuntimeBackend::logoutRequested, &app,
                          &QCoreApplication::quit, Qt::QueuedConnection);
     }
+    auto boundGraphicsWindow = std::make_shared<QPointer<QQuickWindow>>();
+    const auto bindGraphicsWindow = [services, boundGraphicsWindow](QQuickWindow *target) {
+        if (target == nullptr || *boundGraphicsWindow == target)
+            return;
+        *boundGraphicsWindow = target;
+        const QPointer<QQuickWindow> guardedWindow(target);
+        QObject::connect(
+            target, &QQuickWindow::sceneGraphInitialized, services,
+            [guardedWindow, services] {
+                if (!guardedWindow) {
+                    return;
+                }
+                const auto api = guardedWindow->rendererInterface()->graphicsApi();
+                services->setGraphicsAvailable(
+                    api == QSGRendererInterface::OpenGL || api == QSGRendererInterface::Vulkan ||
+                    api == QSGRendererInterface::Metal || api == QSGRendererInterface::Direct3D11);
+            },
+            Qt::QueuedConnection);
+        QObject::connect(
+            target, &QQuickWindow::sceneGraphInvalidated, services,
+            [services] { services->setGraphicsAvailable(false); }, Qt::QueuedConnection);
+    };
     if (parser.isSet(nativeSurfaceOption)) {
-        if (!services->surface()->available() || !services->surface()->hasRole("wallpaper") ||
-            !services->surface()->hasRole("ribbon") || !services->surface()->hasRole("dock") ||
-            !services->surface()->hasRole("popup")) {
+        if (!services->surface()->available() || !services->surface()->hasRole("popup")) {
             qCritical() << "Native shell surfaces requested but the LayerShellQt surfaces"
                         << "could not be attached:" << services->surface()->diagnostic();
             return EXIT_FAILURE;
         }
-        qInfo() << "owoDE native roles attached: wallpaper, ribbon, dock, dormant popup host";
+        const auto verifyOutputRoles = [services, bindGraphicsWindow]() -> bool {
+            if (!services->surface()->hasRole("wallpaper") ||
+                !services->surface()->hasRole("ribbon") || !services->surface()->hasRole("dock")) {
+                return false;
+            }
+            for (auto *candidate : QGuiApplication::allWindows()) {
+                if (candidate->objectName() == "nativeWallpaperSurface") {
+                    bindGraphicsWindow(qobject_cast<QQuickWindow *>(candidate));
+                    break;
+                }
+            }
+            qInfo() << "owoDE native roles attached: wallpaper, ribbon, dock, dormant popup host";
+            return true;
+        };
+        if (services->screens()->count() > 0) {
+            if (!verifyOutputRoles()) {
+                qCritical() << "Native shell surfaces requested but the LayerShellQt surfaces"
+                            << "could not be attached:" << services->surface()->diagnostic();
+                return EXIT_FAILURE;
+            }
+        } else {
+            // Cold-boot DRM/KMS connector modesetting (e.g. eDP link training)
+            // may finish after klde-shell connects to Wayland. Wait for the
+            // first usable output instead of exiting into a black cursor screen.
+            qInfo() << "owoDE waiting for Wayland outputs to complete cold-boot initialization...";
+            auto rolesVerified = std::make_shared<bool>(false);
+            auto *outputWatchdog = new QTimer(&app);
+            outputWatchdog->setSingleShot(true);
+            outputWatchdog->setInterval(20000);
+            QObject::connect(outputWatchdog, &QTimer::timeout, &app, [services, rolesVerified] {
+                if (*rolesVerified)
+                    return;
+                qCritical() << "Timed out waiting for usable Wayland outputs:"
+                            << services->surface()->diagnostic();
+                QCoreApplication::exit(EXIT_FAILURE);
+            });
+            outputWatchdog->start();
+            QObject::connect(
+                services->screens(), &klde::ScreenModel::countChanged, &app,
+                [services, verifyOutputRoles, outputWatchdog, rolesVerified] {
+                    if (*rolesVerified || services->screens()->count() <= 0)
+                        return;
+                    QTimer::singleShot(
+                        0, services, [services, verifyOutputRoles, outputWatchdog, rolesVerified] {
+                            if (*rolesVerified || services->screens()->count() <= 0)
+                                return;
+                            if (verifyOutputRoles()) {
+                                *rolesVerified = true;
+                                outputWatchdog->stop();
+                            } else {
+                                qCritical()
+                                    << "Native shell surfaces requested but the LayerShellQt "
+                                       "surfaces could not be attached:"
+                                    << services->surface()->diagnostic();
+                                QCoreApplication::exit(EXIT_FAILURE);
+                            }
+                        });
+                });
+        }
+    } else {
+        bindGraphicsWindow(window);
     }
     if (services->mockScenarios()->activeId() != parser.value(scenarioOption)) {
         qCritical() << "Unknown or invalid mock scenario";
@@ -307,29 +390,6 @@ int main(int argc, char *argv[]) {
     }
     if (services->session()->managed() && services->settings()->value("onboarding.pending").toBool())
         QTimer::singleShot(0, services->session(), &klde::SessionRuntimeBackend::openHello);
-    QQuickWindow *graphicsWindow = window;
-    if (parser.isSet(nativeSurfaceOption)) {
-        for (auto *candidate : QGuiApplication::allWindows()) {
-            if (candidate->objectName() == "nativeWallpaperSurface")
-                graphicsWindow = qobject_cast<QQuickWindow *>(candidate);
-        }
-    }
-    const QPointer<QQuickWindow> guardedWindow(graphicsWindow);
-    QObject::connect(
-        graphicsWindow, &QQuickWindow::sceneGraphInitialized, services,
-        [guardedWindow, services] {
-            if (!guardedWindow) {
-                return;
-            }
-            const auto api = guardedWindow->rendererInterface()->graphicsApi();
-            services->setGraphicsAvailable(
-                api == QSGRendererInterface::OpenGL || api == QSGRendererInterface::Vulkan ||
-                api == QSGRendererInterface::Metal || api == QSGRendererInterface::Direct3D11);
-        },
-        Qt::QueuedConnection);
-    QObject::connect(
-        graphicsWindow, &QQuickWindow::sceneGraphInvalidated, services,
-        [services] { services->setGraphicsAvailable(false); }, Qt::QueuedConnection);
 
     if (parser.isSet(smokeOption)) {
         const auto capturePath = parser.value(captureOption);

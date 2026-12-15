@@ -318,6 +318,10 @@ ShellServices::ShellServices(QObject *parent)
         if (!m_wallpaperTheme.error().isEmpty())
             m_lastWallpaperSelectionKey.clear();
     });
+    connect(&m_wallpaperTheme, &WallpaperTheme::packsChanged, this, [this] {
+        m_lastWallpaperSelectionKey.clear();
+        updateWallpaper();
+    });
     connect(&m_wallpaperTheme, &WallpaperTheme::imported, this, [this](const QUrl &source) {
         {
             QScopedValueRollback applying(m_applyingWallpaper, true);
@@ -719,6 +723,7 @@ void ShellServices::updateWallpaper() {
         QStringLiteral("%1|%2|%3|%4").arg(configDir, choice, customUrl.toString(), scheme);
     if (!m_wallpaperTheme.enabled()) {
         m_lastWallpaperSelectionKey.clear();
+        m_wallpaperTheme.selectPreviewPack(choice, scheme);
     } else if (selectionKey != m_lastWallpaperSelectionKey) {
         m_lastWallpaperSelectionKey = selectionKey;
         m_wallpaperTheme.select(choice, customUrl, scheme);
@@ -730,17 +735,31 @@ void ShellServices::updateWallpaper() {
             QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/owode/models";
         m_matting.configure(cacheDir, modelDir);
         m_matting.setActiveModel(m_settings.value("wallpaper.depthModel").toString());
-        const auto stem =
-            choice == "snow"
-                ? (m_darkMode ? QStringLiteral("first-night") : QStringLiteral("first-light"))
-            : QStringList{"abstract", "quiet", "kemono"}.contains(choice)
-                ? choice + (m_darkMode ? QStringLiteral("-night") : QString())
-                : (m_darkMode ? QStringLiteral("first-night") : QStringLiteral("first-light"));
-        const auto sourcePath = choice == "custom"
-                                    ? customUrl.toLocalFile()
-                                    : QStringLiteral(":/assets/wallpapers/%1.svg").arg(stem);
-        m_matting.selectSource(choice, sourcePath,
-                               m_settings.value("wallpaper.depthEnabled").toBool());
+        if (m_wallpaperTheme.hasThemePack(choice)) {
+            const auto pack = m_wallpaperTheme.packInfo(choice);
+            const bool hasAuthoredFg = !pack.value("foregroundDayUrl").toString().isEmpty();
+            const auto packSource =
+                hasAuthoredFg
+                    ? QString{}
+                    : QUrl(m_darkMode ? pack.value("nightUrl").toString()
+                                      : pack.value("dayUrl").toString())
+                          .toLocalFile();
+            m_matting.selectSource(
+                choice, packSource,
+                !hasAuthoredFg && m_settings.value("wallpaper.depthEnabled").toBool());
+        } else {
+            const auto stem =
+                choice == "snow"
+                    ? (m_darkMode ? QStringLiteral("first-night") : QStringLiteral("first-light"))
+                : QStringList{"abstract", "quiet", "kemono"}.contains(choice)
+                    ? choice + (m_darkMode ? QStringLiteral("-night") : QString())
+                    : (m_darkMode ? QStringLiteral("first-night") : QStringLiteral("first-light"));
+            const auto sourcePath = choice == "custom"
+                                        ? customUrl.toLocalFile()
+                                        : QStringLiteral(":/assets/wallpapers/%1.svg").arg(stem);
+            m_matting.selectSource(choice, sourcePath,
+                                   m_settings.value("wallpaper.depthEnabled").toBool());
+        }
     } else {
         m_matting.configure({}, {});
     }

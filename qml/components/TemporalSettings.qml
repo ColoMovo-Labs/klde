@@ -7,22 +7,39 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import KLDE.Backends
 
-LabPanel {
+ShellPopup {
     id: root
     objectName: "temporalDetail"
-    heading: I18n.t("temporal.title")
-    subtitle: Shell.time.reading.mock ? I18n.t("temporal.mock") : ""
     signal studyRequested
     signal weatherRequested
     signal screenshotRequested
+
+    property real heightLimit: parent ? Math.max(320, parent.height - y - Tokens.space24) : Tokens.settingsHeight
     property int monthOffset: 0
     property bool agentExpanded: false
     property date liveClock: new Date()
+
     readonly property var media: Shell.state.snapshot.media
     readonly property date currentDate: new Date(Shell.time.reading.dateTime)
     readonly property date visibleMonth: new Date(currentDate.getFullYear(), currentDate.getMonth() + monthOffset, 1)
     readonly property var activeAgents: Shell.agentSessions || []
     readonly property var primaryAgent: activeAgents.length > 0 ? activeAgents[0] : null
+    readonly property int completedTodos: {
+        const list = Shell.todos.entries || [];
+        let doneCount = 0;
+        for (let i = 0; i < list.length; ++i) {
+            if (list[i].done)
+                ++doneCount;
+        }
+        return doneCount;
+    }
+
+    // Soft translucent glass layers with zero opaque borders
+    readonly property color glassTile: Qt.alpha(Tokens.surfaceElevated, Tokens.darkMode ? 0.22 : 0.40)
+    readonly property color glassPill: Qt.alpha(Tokens.surfaceElevated, Tokens.darkMode ? 0.30 : 0.54)
+    readonly property color glassHover: Qt.alpha(Tokens.surfaceElevated, Tokens.darkMode ? 0.38 : 0.68)
+    readonly property color hairline: Qt.alpha(Tokens.textPrimary, Tokens.darkMode ? 0.08 : 0.06)
+
     readonly property string liveSecondsText: {
         if (!Shell.time.reading.mock)
             return Qt.formatTime(liveClock, "HH:mm:ss");
@@ -32,12 +49,31 @@ LabPanel {
             return raw.slice(tIdx + 1, tIdx + 9);
         return (Shell.time.reading.timeText || "08:30") + ":00";
     }
+
+    readonly property string dateMetaText: {
+        const parts = [I18n.date(Shell.time.reading.dateTime, false)];
+        const season = Shell.time.reading.season || "unavailable";
+        if (season !== "unavailable")
+            parts.push(I18n.t("temporal.season." + season));
+        const astro = Shell.time.reading.astronomy;
+        if (astro && astro.available && astro.moonPhase && astro.moonPhase !== "unknown")
+            parts.push(I18n.t("temporal.moon-phase." + astro.moonPhase));
+        if (Shell.time.reading.mock && astro && astro.sunrise && astro.sunset && astro.sunrise !== "—")
+            parts.push(astro.sunrise + " / " + astro.sunset);
+        return parts.join(" · ");
+    }
+
+    padding: Tokens.space16
+    width: Math.min(688, parent ? parent.width - Tokens.space32 : 688)
+    height: Math.min(mainColumn.implicitHeight + topPadding + bottomPadding, heightLimit)
+
     onAboutToShow: monthOffset = 0
     onOpened: {
         liveClock = new Date();
         Shell.watchMediaProgress(true);
     }
     onClosed: Shell.watchMediaProgress(false)
+
     Timer {
         interval: 1000
         repeat: true
@@ -45,520 +81,790 @@ LabPanel {
         onTriggered: root.liveClock = new Date()
     }
 
-    // 1. Live Clock + Weather & YunShuang Screenshot Strip
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: clockRow.implicitHeight + Tokens.space24
-        radius: Tokens.radiusXL
-        color: Tokens.surfaceContainer
-        RowLayout {
-            id: clockRow
-            anchors.fill: parent
-            anchors.margins: Tokens.space12
+    contentItem: ScrollView {
+        id: outerScroll
+        contentWidth: availableWidth
+        clip: true
+
+        ColumnLayout {
+            id: mainColumn
+            width: outerScroll.availableWidth
             spacing: Tokens.space12
-            ColumnLayout {
+
+            // Top Header Strip: Hero Live Clock + Date/Lunar Meta + Quick Action Pills
+            RowLayout {
                 Layout.fillWidth: true
-                spacing: Tokens.space2
-                Label {
-                    objectName: "temporalLiveClock"
-                    text: root.liveSecondsText
-                    font.family: Tokens.display.family
-                    font.pixelSize: 28
-                    font.weight: Font.DemiBold
-                    color: Tokens.textPrimary
-                }
-                Label {
-                    text: I18n.date(Shell.time.reading.dateTime, false) + " · " + I18n.t("temporal.season." + Shell.time.reading.season)
-                    font: Tokens.caption
-                    color: Tokens.textSecondary
-                    elide: Text.ElideRight
+                spacing: Tokens.space12
+
+                ColumnLayout {
                     Layout.fillWidth: true
+                    spacing: 1
+                    RowLayout {
+                        spacing: Tokens.space12
+                        Label {
+                            objectName: "temporalLiveClock"
+                            text: root.liveSecondsText
+                            font.family: Tokens.displayClockFont
+                            font.pixelSize: 30
+                            font.weight: Font.Bold
+                            font.features: ({ "tnum": 1 })
+                            color: Tokens.textPrimary
+                        }
+                        Rectangle {
+                            visible: Shell.time.reading.mock
+                            radius: Tokens.radiusPill
+                            color: Qt.alpha(Tokens.primary, 0.16)
+                            implicitWidth: mockBadgeText.implicitWidth + Tokens.space12
+                            implicitHeight: 22
+                            Label {
+                                id: mockBadgeText
+                                anchors.centerIn: parent
+                                text: I18n.t("settings.mock.badge")
+                                font: Tokens.caption
+                                color: Tokens.primary
+                            }
+                        }
+                    }
+                    Label {
+                        text: root.dateMetaText
+                        font: Tokens.caption
+                        color: Tokens.textSecondary
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
                 }
-            }
-            ColumnLayout {
-                spacing: Tokens.space6
-                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                OwoButton {
+
+                // Weather Pill (Borderless Translucent)
+                AbstractButton {
+                    id: weatherPill
                     objectName: "temporalWeather"
-                    Layout.fillWidth: true
-                    text: Shell.weather.available ? I18n.t(Shell.weather.conditionId) + " · " + I18n.number(Shell.weather.temperature, 0) + "°" : I18n.t("lab.module.weather")
+                    implicitHeight: 34
+                    implicitWidth: weatherRow.implicitWidth + Tokens.space24
+                    hoverEnabled: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: weatherLabel.text
                     Accessible.description: Shell.weather.available ? I18n.t("lab.weather.settings") : I18n.t("friendly.weather.unavailable")
                     onClicked: root.weatherRequested()
+                    background: Rectangle {
+                        radius: Tokens.radiusPill
+                        color: weatherPill.down ? Qt.alpha(Tokens.primary, 0.22) : weatherPill.hovered ? root.glassHover : root.glassPill
+                        border.width: weatherPill.visualFocus ? 2 : 0
+                        border.color: Tokens.primary
+                    }
+                    contentItem: RowLayout {
+                        id: weatherRow
+                        spacing: Tokens.space6
+                        Glyph {
+                            name: Shell.weather.available && Shell.weather.category ? "weather-" + Shell.weather.category : "weather"
+                            lightInk: Tokens.darkMode
+                            width: 16
+                            height: 16
+                            Layout.alignment: Qt.AlignVCenter
+                            Accessible.ignored: true
+                        }
+                        Label {
+                            id: weatherLabel
+                            text: Shell.weather.available ? I18n.t(Shell.weather.conditionId) + " · " + I18n.number(Shell.weather.temperature, 0) + "°" : I18n.t("lab.module.weather")
+                            font: Tokens.label
+                            color: Tokens.textPrimary
+                            Layout.alignment: Qt.AlignVCenter
+                            Accessible.ignored: true
+                        }
+                    }
                 }
-                OwoButton {
+
+                // Screenshot Pill (Borderless Soft Accent)
+                AbstractButton {
+                    id: capturePill
                     objectName: "temporalCaptureRegion"
-                    Layout.fillWidth: true
-                    implicitWidth: Math.max(108, captureRow.implicitWidth + horizontalPadding * 2)
-                    useCustomContent: true
-                    emphasized: true
+                    implicitHeight: 34
+                    implicitWidth: captureRow.implicitWidth + Tokens.space24
+                    hoverEnabled: true
+                    Accessible.role: Accessible.Button
                     Accessible.name: I18n.t("yunshuang.screenshot.title")
                     onClicked: root.screenshotRequested()
+                    background: Rectangle {
+                        radius: Tokens.radiusPill
+                        color: capturePill.down ? Qt.darker(Tokens.primary, 1.12) : capturePill.hovered ? Qt.lighter(Tokens.primary, 1.06) : Qt.alpha(Tokens.primary, Tokens.darkMode ? 0.86 : 0.90)
+                        border.width: capturePill.visualFocus ? 2 : 0
+                        border.color: Tokens.textPrimary
+                    }
                     contentItem: RowLayout {
                         id: captureRow
                         spacing: Tokens.space6
                         Glyph {
                             name: "screenshot"
                             lightInk: !Tokens.darkMode
-                            width: Tokens.iconS
-                            height: Tokens.iconS
-                            Layout.preferredWidth: Tokens.iconS
-                            Layout.preferredHeight: Tokens.iconS
+                            width: 16
+                            height: 16
+                            Layout.alignment: Qt.AlignVCenter
                             Accessible.ignored: true
                         }
                         Label {
                             text: I18n.t("yunshuang.screenshot.title")
                             textFormat: Text.PlainText
                             font: Tokens.label
-                            color: ControlTheme.roles.onPrimary
+                            color: Tokens.textOnPrimary
+                            Layout.alignment: Qt.AlignVCenter
                             Accessible.ignored: true
                         }
                     }
                 }
-            }
-        }
-    }
 
-    // 2. Calendar Card
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: calendarCard.implicitHeight + Tokens.space24
-        radius: Tokens.radiusXL
-        color: Tokens.surfaceContainer
-        ColumnLayout {
-            id: calendarCard
-            anchors.fill: parent
-            anchors.margins: Tokens.space12
-            spacing: Tokens.space6
-            RowLayout {
-                Layout.fillWidth: true
                 ShellIconButton {
-                    objectName: "temporalPreviousMonth"
-                    iconName: Qt.application.layoutDirection === Qt.RightToLeft ? "next" : "previous"
-                    text: I18n.t("temporal.calendar.previous")
-                    onClicked: root.monthOffset -= 1
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: monthGrid.locale.toString(root.visibleMonth, I18n.t("temporal.calendar.month-format")) + (root.monthOffset !== 0 ? " · " + I18n.t("temporal.calendar.today") : "")
-                    horizontalAlignment: Text.AlignHCenter
-                    font: Tokens.title
-                    color: root.monthOffset !== 0 ? Tokens.primary : Tokens.textPrimary
-                    Accessible.name: root.monthOffset !== 0 ? I18n.t("temporal.calendar.today") : text
-                    MouseArea {
-                        anchors.fill: parent
-                        enabled: root.monthOffset !== 0
-                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: root.monthOffset = 0
-                    }
-                }
-                ShellIconButton {
-                    objectName: "temporalNextMonth"
-                    iconName: Qt.application.layoutDirection === Qt.RightToLeft ? "previous" : "next"
-                    text: I18n.t("temporal.calendar.next")
-                    onClicked: root.monthOffset += 1
+                    iconName: "close"
+                    text: I18n.t("lab.close")
+                    onClicked: root.close()
                 }
             }
-            DayOfWeekRow {
-                Layout.fillWidth: true
-                locale: monthGrid.locale
-                font: Tokens.caption
-                delegate: Label {
-                    required property var model
-                    text: model.shortName
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    font: Tokens.caption
-                    color: Tokens.textSecondary
-                    Accessible.name: model.longName
-                }
-            }
-            MonthGrid {
-                id: monthGrid
-                objectName: "temporalMonthGrid"
-                Layout.fillWidth: true
-                Layout.preferredHeight: 6 * Tokens.space32
-                locale: Qt.locale(Shell.language.locale)
-                month: root.visibleMonth.getMonth()
-                year: root.visibleMonth.getFullYear()
-                delegate: Item {
-                    id: cell
-                    required property var model
-                    readonly property bool isToday: model.date.getFullYear() === root.currentDate.getFullYear() && model.month === root.currentDate.getMonth() && model.day === root.currentDate.getDate()
-                    Accessible.role: Accessible.StaticText
-                    Accessible.name: monthGrid.locale.toString(model.date, Locale.LongFormat)
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: Math.min(parent.width, parent.height) - Tokens.space4
-                        height: width
-                        radius: width / 2
-                        visible: cell.isToday
-                        color: Tokens.primary
-                    }
-                    Label {
-                        anchors.centerIn: parent
-                        font: Tokens.label
-                        text: I18n.number(cell.model.day, 0)
-                        color: cell.isToday ? Tokens.textOnPrimary : cell.model.month === monthGrid.month ? Tokens.textPrimary : Tokens.textSecondary
-                        Accessible.ignored: true
-                    }
-                    Rectangle {
-                        visible: !cell.isToday && cell.model.date.getDate() === root.currentDate.getDate() && cell.model.month === root.visibleMonth.getMonth() && Shell.todos.entries.length > 0
-                        width: Tokens.space4
-                        height: Tokens.space4
-                        radius: width / 2
-                        color: Tokens.accentApricot
-                        anchors.bottom: parent.bottom
-                        anchors.horizontalCenter: parent.horizontalCenter
-                    }
-                }
-            }
-        }
-    }
 
-    // 3. Expandable Agent Working Status Bar
-    Rectangle {
-        visible: root.primaryAgent !== null
-        Layout.fillWidth: true
-        implicitHeight: agentColumn.implicitHeight + Tokens.space16
-        radius: Tokens.radiusL
-        color: Tokens.surfaceContainerHigh
-        border.width: Tokens.space1
-        border.color: Qt.rgba(Tokens.accentLilac.r, Tokens.accentLilac.g, Tokens.accentLilac.b, 0.45)
-        ColumnLayout {
-            id: agentColumn
-            anchors.fill: parent
-            anchors.margins: Tokens.space8
-            spacing: Tokens.space6
-            RowLayout {
+            // 2-Column High-Density Frosted Bento Body
+            GridLayout {
+                id: bentoGrid
                 Layout.fillWidth: true
-                spacing: Tokens.space8
+                columns: outerScroll.availableWidth >= 520 ? 2 : 1
+                columnSpacing: Tokens.space12
+                rowSpacing: Tokens.space12
+
+                // LEFT COLUMN: Compact Month Calendar + Desktop Clock Mode
                 Rectangle {
-                    width: Tokens.space8
-                    height: Tokens.space8
-                    radius: width / 2
-                    color: Tokens.accentApricot
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: root.primaryAgent ? I18n.t("yunshuang.agent.working").arg(root.primaryAgent.name).arg(root.primaryAgent.workspaceName) : I18n.t("yunshuang.agent.none")
-                    font: Tokens.label
-                    color: Tokens.textPrimary
-                    elide: Text.ElideRight
-                    MouseArea {
+                    Layout.fillWidth: bentoGrid.columns === 1
+                    Layout.preferredWidth: bentoGrid.columns === 2 ? 276 : -1
+                    Layout.fillHeight: true
+                    implicitHeight: leftCol.implicitHeight + Tokens.space24
+                    radius: Tokens.radiusL
+                    color: root.glassTile
+                    border.width: 0
+
+                    ColumnLayout {
+                        id: leftCol
                         anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (root.primaryAgent) {
-                                Shell.windowManager.activateWorkspace(root.primaryAgent.workspaceId);
-                                root.close();
+                        anchors.margins: Tokens.space12
+                        spacing: Tokens.space8
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Tokens.space4
+                            ShellIconButton {
+                                objectName: "temporalPreviousMonth"
+                                iconName: Qt.application.layoutDirection === Qt.RightToLeft ? "next" : "previous"
+                                text: I18n.t("temporal.calendar.previous")
+                                onClicked: root.monthOffset -= 1
+                            }
+                            Item {
+                                Layout.fillWidth: true
+                                implicitHeight: monthTitleRow.implicitHeight
+                                RowLayout {
+                                    id: monthTitleRow
+                                    anchors.centerIn: parent
+                                    spacing: Tokens.space6
+                                    Label {
+                                        text: monthGrid.locale.toString(root.visibleMonth, I18n.t("temporal.calendar.month-format"))
+                                        font: Tokens.label
+                                        color: Tokens.textPrimary
+                                    }
+                                    Rectangle {
+                                        visible: root.monthOffset !== 0
+                                        radius: Tokens.radiusPill
+                                        color: Qt.alpha(Tokens.primary, 0.16)
+                                        implicitWidth: todayResetLabel.implicitWidth + Tokens.space12
+                                        implicitHeight: 20
+                                        Label {
+                                            id: todayResetLabel
+                                            anchors.centerIn: parent
+                                            text: I18n.t("temporal.calendar.today")
+                                            font: Tokens.caption
+                                            color: Tokens.primary
+                                        }
+                                    }
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    enabled: root.monthOffset !== 0
+                                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                    onClicked: root.monthOffset = 0
+                                }
+                            }
+                            ShellIconButton {
+                                objectName: "temporalNextMonth"
+                                iconName: Qt.application.layoutDirection === Qt.RightToLeft ? "previous" : "next"
+                                text: I18n.t("temporal.calendar.next")
+                                onClicked: root.monthOffset += 1
+                            }
+                        }
+
+                        DayOfWeekRow {
+                            Layout.fillWidth: true
+                            locale: monthGrid.locale
+                            font: Tokens.caption
+                            delegate: Label {
+                                required property var model
+                                text: model.shortName
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                font: Tokens.caption
+                                color: Tokens.textSecondary
+                                Accessible.name: model.longName
+                            }
+                        }
+
+                        MonthGrid {
+                            id: monthGrid
+                            objectName: "temporalMonthGrid"
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 6 * 27
+                            locale: Qt.locale(Shell.language.locale)
+                            month: root.visibleMonth.getMonth()
+                            year: root.visibleMonth.getFullYear()
+                            delegate: Item {
+                                id: cell
+                                required property var model
+                                readonly property bool isToday: model.date.getFullYear() === root.currentDate.getFullYear() && model.month === root.currentDate.getMonth() && model.day === root.currentDate.getDate()
+                                readonly property bool inCurrentMonth: model.month === monthGrid.month
+                                Accessible.role: Accessible.StaticText
+                                Accessible.name: monthGrid.locale.toString(model.date, Locale.LongFormat)
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: Math.min(parent.width, parent.height) - 3
+                                    height: width
+                                    radius: width / 2
+                                    visible: cell.isToday
+                                    color: Tokens.primary
+                                }
+                                Label {
+                                    anchors.centerIn: parent
+                                    font: cell.isToday ? Tokens.label : Tokens.caption
+                                    text: I18n.number(cell.model.day, 0)
+                                    color: cell.isToday ? Tokens.textOnPrimary : cell.inCurrentMonth ? Tokens.textPrimary : Qt.alpha(Tokens.textSecondary, 0.48)
+                                    Accessible.ignored: true
+                                }
+                                Rectangle {
+                                    visible: !cell.isToday && cell.inCurrentMonth && cell.model.date.getDate() === root.currentDate.getDate() && Shell.todos.entries.length > 0
+                                    width: 4
+                                    height: 4
+                                    radius: 2
+                                    color: Tokens.accentApricot
+                                    anchors.bottom: parent.bottom
+                                    anchors.bottomMargin: 1
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 1
+                            color: root.hairline
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Tokens.space8
+                            Label {
+                                text: I18n.t("temporal.desktop-mode")
+                                font: Tokens.caption
+                                color: Tokens.textSecondary
+                            }
+                            DesktopModeChoice {
+                                id: modeSelect
+                                Layout.fillWidth: true
+                                implicitHeight: 34
+                                font: Tokens.caption
+                                background: Rectangle {
+                                    implicitWidth: 120
+                                    radius: Tokens.radiusPill
+                                    color: modeSelect.hovered ? root.glassHover : root.glassPill
+                                    border.width: modeSelect.activeFocus ? 2 : 0
+                                    border.color: Tokens.primary
+                                }
                             }
                         }
                     }
                 }
-                OwoButton {
-                    objectName: "agentExpandButton"
-                    text: I18n.t(root.agentExpanded ? "yunshuang.agent.collapse" : "yunshuang.agent.expand")
-                    onClicked: root.agentExpanded = !root.agentExpanded
-                }
-            }
-            Repeater {
-                model: root.agentExpanded ? root.activeAgents : []
-                delegate: RowLayout {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    spacing: Tokens.space8
-                    Label {
-                        Layout.fillWidth: true
-                        text: modelData.name + " · " + (modelData.task || modelData.workspaceId)
-                        font: Tokens.caption
-                        color: Tokens.textSecondary
-                        elide: Text.ElideRight
-                    }
-                    OwoButton {
-                        text: I18n.t("yunshuang.agent.jump").arg(modelData.workspaceName)
-                        onClicked: {
-                            Shell.windowManager.activateWorkspace(modelData.workspaceId);
-                            root.close();
-                        }
-                    }
-                }
-            }
-        }
-    }
 
-    // 4. Live MPRIS Media Player with Full-Card Drag-to-Seek
-    Rectangle {
-        id: mediaCard
-        objectName: "temporalMedia"
-        visible: !Shell.applications.preview && root.media.available
-        Layout.fillWidth: true
-        implicitHeight: mediaColumn.implicitHeight + Tokens.space24
-        radius: Tokens.radiusXL
-        activeFocusOnTab: visible && root.media.canSeek
-        property int dragProgress: -1
-        property string dragTrack: ""
-        readonly property real fillProgress: root.media.progressKnown ? (dragProgress >= 0 ? dragProgress : root.media.progress) / 100 : 0
-        readonly property color accent: root.media.artworkSeed || Tokens.primary
-        readonly property color playedFill: Qt.tint(Tokens.surfaceContainer, Qt.alpha(accent, 0.28))
-        readonly property color trackFill: Qt.tint(Tokens.surfaceContainer, Qt.alpha(accent, 0.08))
-        border.width: activeFocus ? Tokens.space2 : 0
-        border.color: Tokens.primary
-        Accessible.role: root.media.canSeek ? Accessible.Slider : Accessible.Pane
-        Accessible.name: I18n.t("temporal.media.position")
-        Accessible.description: root.media.progressKnown ? I18n.number(root.media.progress, 0) + "%" : ""
-        Keys.onLeftPressed: event => {
-            if (root.media.canSeek)
-                event.accepted = Shell.seekMedia(root.media.trackToken, Math.max(0, root.media.progress - 5));
-        }
-        Keys.onRightPressed: event => {
-            if (root.media.canSeek)
-                event.accepted = Shell.seekMedia(root.media.trackToken, Math.min(100, root.media.progress + 5));
-        }
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop {
-                position: 0
-                color: mediaCard.fillProgress > 0 ? mediaCard.playedFill : mediaCard.trackFill
-            }
-            GradientStop {
-                position: Math.max(0, mediaCard.fillProgress - 0.04)
-                color: mediaCard.fillProgress > 0 ? mediaCard.playedFill : mediaCard.trackFill
-            }
-            GradientStop {
-                position: Math.min(1, mediaCard.fillProgress + 0.04)
-                color: mediaCard.trackFill
-            }
-            GradientStop {
-                position: 1
-                color: mediaCard.trackFill
-            }
-        }
-        MouseArea {
-            anchors.fill: parent
-            enabled: root.media.canSeek
-            property real startX: 0
-            property int startProgress: 0
-            cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-            onPressed: mouse => {
-                startX = mouse.x;
-                startProgress = root.media.progress;
-                mediaCard.dragTrack = root.media.trackToken;
-                mediaCard.forceActiveFocus(Qt.MouseFocusReason);
-            }
-            onPositionChanged: mouse => {
-                if (pressed && (mediaCard.dragProgress >= 0 || Math.abs(mouse.x - startX) >= 6)) {
-                    const delta = 100 * (mouse.x - startX) / width;
-                    mediaCard.dragProgress = Math.max(0, Math.min(100, Math.round(startProgress + delta)));
-                }
-            }
-            onReleased: {
-                if (mediaCard.dragProgress >= 0)
-                    Shell.seekMedia(mediaCard.dragTrack, mediaCard.dragProgress);
-                mediaCard.dragProgress = -1;
-            }
-            onCanceled: mediaCard.dragProgress = -1
-        }
-        ColumnLayout {
-            id: mediaColumn
-            anchors.fill: parent
-            anchors.margins: Tokens.space12
-            spacing: Tokens.space8
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Tokens.space12
-                Image {
-                    Layout.preferredWidth: Tokens.iconL * 2
-                    Layout.preferredHeight: width
-                    visible: status === Image.Ready
-                    source: mediaCard.visible ? root.media.artwork : ""
-                    fillMode: Image.PreserveAspectFit
-                    sourceSize.width: 96
-                    sourceSize.height: 96
-                    asynchronous: true
-                }
+                // RIGHT COLUMN: Active Agent + Single-Band MPRIS Scrubber + Borderless To-Do Notes
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Label {
-                        Layout.fillWidth: true
-                        text: root.media.title || I18n.t("temporal.media.now-playing")
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
-                        color: Tokens.textPrimary
-                        font: Tokens.title
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        visible: text.length > 0
-                        text: root.media.artist
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
-                        color: Tokens.textSecondary
-                    }
-                }
-                Label {
-                    visible: root.media.progressKnown
-                    text: Math.round(mediaCard.fillProgress * 100) + "%"
-                    font: Tokens.caption
-                    color: Tokens.primary
-                }
-            }
-            RowLayout {
-                Layout.alignment: Qt.AlignHCenter
-                spacing: Tokens.space8
-                ShellIconButton {
-                    objectName: "temporalMediaPrevious"
-                    iconName: "skip-previous"
-                    text: I18n.t("temporal.media.previous")
-                    enabled: root.media.canGoPrevious
-                    onClicked: Shell.previewAction("shell.media.previous")
-                }
-                OwoButton {
-                    objectName: "temporalMediaPlayPause"
-                    text: I18n.t(root.media.playing ? "lab.media.pause" : "lab.media.play")
-                    emphasized: root.media.playing
-                    enabled: root.media.playing ? root.media.canPause : root.media.canPlay
-                    onClicked: Shell.previewAction("shell.media")
-                }
-                ShellIconButton {
-                    objectName: "temporalMediaNext"
-                    iconName: "skip-next"
-                    text: I18n.t("temporal.media.next")
-                    enabled: root.media.canGoNext
-                    onClicked: Shell.previewAction("shell.media.next")
-                }
-            }
-        }
-    }
+                    Layout.fillHeight: true
+                    spacing: Tokens.space12
 
-    // 5. Persisted Schedule & To-Do List Card
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: todoColumn.implicitHeight + Tokens.space24
-        radius: Tokens.radiusXL
-        color: Tokens.surfaceContainer
-        ColumnLayout {
-            id: todoColumn
-            anchors.fill: parent
-            anchors.margins: Tokens.space12
-            spacing: Tokens.space8
-            Label {
-                text: I18n.t("temporal.todo.title")
-                font: Tokens.title
-                color: Tokens.textPrimary
-            }
-            Label {
-                visible: !Shell.todos.writable || Shell.todos.entries.length === 0
-                text: I18n.t(Shell.todos.writable ? "temporal.todo.empty" : "temporal.todo.save-failed")
-                color: Tokens.textSecondary
-                wrapMode: Text.WordWrap
-                Layout.fillWidth: true
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Tokens.space8
-                enabled: Shell.todos.writable
-                OwoTextField {
-                    id: todoTitle
-                    objectName: "temporalTodoTitle"
-                    Layout.fillWidth: true
-                    maximumLength: 160
-                    placeholderText: I18n.t("temporal.todo.placeholder")
-                    Accessible.name: placeholderText
-                    onAccepted: addTodo.clicked()
-                }
-                OwoButton {
-                    id: addTodo
-                    objectName: "temporalAddTodo"
-                    text: I18n.t("temporal.todo.add")
-                    emphasized: true
-                    enabled: todoTitle.text.trim().length > 0
-                    onClicked: {
-                        if (Shell.todos.add(todoTitle.text, ""))
-                            todoTitle.clear();
-                    }
-                }
-            }
-            Repeater {
-                model: Shell.todos.entries
-                delegate: RowLayout {
-                    id: todo
-                    required property var modelData
-                    Layout.fillWidth: true
-                    spacing: Tokens.space8
-                    OwoCheckBox {
-                        objectName: "temporalTodoComplete-" + todo.modelData.id
-                        checked: todo.modelData.done
-                        enabled: Shell.todos.writable
-                        Accessible.name: todo.modelData.title
-                        onToggled: {
-                            Shell.todos.setDone(todo.modelData.id, checked);
-                            checked = Qt.binding(() => todo.modelData.done);
+                    // 1. Expandable Agent Working Status Pill (Borderless Soft Lilac Tint)
+                    Rectangle {
+                        visible: root.primaryAgent !== null
+                        Layout.fillWidth: true
+                        implicitHeight: agentColumn.implicitHeight + Tokens.space16
+                        radius: Tokens.radiusL
+                        color: Qt.alpha(Tokens.accentLilac, Tokens.darkMode ? 0.20 : 0.18)
+                        border.width: 0
+
+                        ColumnLayout {
+                            id: agentColumn
+                            anchors.fill: parent
+                            anchors.margins: Tokens.space8
+                            anchors.leftMargin: Tokens.space12
+                            anchors.rightMargin: Tokens.space12
+                            spacing: Tokens.space6
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: Tokens.space8
+                                Rectangle {
+                                    width: 7
+                                    height: 7
+                                    radius: 3.5
+                                    color: Tokens.accentApricot
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: root.primaryAgent ? I18n.t("yunshuang.agent.working").arg(root.primaryAgent.name).arg(root.primaryAgent.workspaceName) : I18n.t("yunshuang.agent.none")
+                                    font: Tokens.label
+                                    color: Tokens.textPrimary
+                                    elide: Text.ElideRight
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            if (root.primaryAgent) {
+                                                Shell.windowManager.activateWorkspace(root.primaryAgent.workspaceId);
+                                                root.close();
+                                            }
+                                        }
+                                    }
+                                }
+                                AbstractButton {
+                                    id: agentBtn
+                                    objectName: "agentExpandButton"
+                                    implicitHeight: 26
+                                    implicitWidth: agentBtnLabel.implicitWidth + Tokens.space16
+                                    hoverEnabled: true
+                                    onClicked: root.agentExpanded = !root.agentExpanded
+                                    background: Rectangle {
+                                        radius: Tokens.radiusPill
+                                        color: agentBtn.hovered ? root.glassHover : root.glassPill
+                                    }
+                                    contentItem: Label {
+                                        id: agentBtnLabel
+                                        text: I18n.t(root.agentExpanded ? "yunshuang.agent.collapse" : "yunshuang.agent.expand")
+                                        font: Tokens.caption
+                                        color: Tokens.textPrimary
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+                            }
+
+                            Repeater {
+                                model: root.agentExpanded ? root.activeAgents : []
+                                delegate: RowLayout {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    spacing: Tokens.space8
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: modelData.name + " · " + (modelData.task || modelData.workspaceId)
+                                        font: Tokens.caption
+                                        color: Tokens.textSecondary
+                                        elide: Text.ElideRight
+                                    }
+                                    AbstractButton {
+                                        id: jumpBtn
+                                        implicitHeight: 24
+                                        implicitWidth: jumpLbl.implicitWidth + Tokens.space12
+                                        hoverEnabled: true
+                                        onClicked: {
+                                            Shell.windowManager.activateWorkspace(modelData.workspaceId);
+                                            root.close();
+                                        }
+                                        background: Rectangle {
+                                            radius: Tokens.radiusPill
+                                            color: jumpBtn.hovered ? root.glassHover : root.glassPill
+                                        }
+                                        contentItem: Label {
+                                            id: jumpLbl
+                                            text: I18n.t("yunshuang.agent.jump").arg(modelData.workspaceName)
+                                            font: Tokens.caption
+                                            color: Tokens.primary
+                                            horizontalAlignment: Text.AlignHCenter
+                                            verticalAlignment: Text.AlignVCenter
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
-                    Label {
+
+                    // 2. Sleek Single-Band MPRIS Scrubber (Borderless Translucent Fill)
+                    Rectangle {
+                        id: mediaCard
+                        objectName: "temporalMedia"
+                        visible: !Shell.applications.preview && root.media.available
                         Layout.fillWidth: true
-                        text: todo.modelData.source ? todo.modelData.source + " · " + todo.modelData.title : todo.modelData.title
-                        textFormat: Text.PlainText
-                        wrapMode: Text.Wrap
-                        font.strikeout: todo.modelData.done
-                        color: todo.modelData.done ? Tokens.textSecondary : Tokens.textPrimary
+                        implicitHeight: mediaRow.implicitHeight + Tokens.space24
+                        radius: Tokens.radiusL
+                        color: root.glassTile
+                        clip: true
+                        activeFocusOnTab: visible && root.media.canSeek
+                        property int dragProgress: -1
+                        property string dragTrack: ""
+                        readonly property real fillProgress: root.media.progressKnown ? (dragProgress >= 0 ? dragProgress : root.media.progress) / 100 : 0
+                        readonly property color accent: root.media.artworkSeed || Tokens.primary
+                        border.width: activeFocus ? 2 : 0
+                        border.color: Tokens.primary
+                        Accessible.role: root.media.canSeek ? Accessible.Slider : Accessible.Pane
+                        Accessible.name: I18n.t("temporal.media.position")
+                        Accessible.description: root.media.progressKnown ? I18n.number(root.media.progress, 0) + "%" : ""
+                        Keys.onLeftPressed: event => {
+                            if (root.media.canSeek)
+                                event.accepted = Shell.seekMedia(root.media.trackToken, Math.max(0, root.media.progress - 5));
+                        }
+                        Keys.onRightPressed: event => {
+                            if (root.media.canSeek)
+                                event.accepted = Shell.seekMedia(root.media.trackToken, Math.min(100, root.media.progress + 5));
+                        }
+
+                        // Soft translucent progress wash
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: Math.max(0, Math.min(parent.width, parent.width * mediaCard.fillProgress))
+                            radius: Tokens.radiusL
+                            color: Qt.alpha(mediaCard.accent, Tokens.darkMode ? 0.28 : 0.20)
+                            visible: mediaCard.fillProgress > 0
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: root.media.canSeek
+                            property real startX: 0
+                            property int startProgress: 0
+                            cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                            onPressed: mouse => {
+                                startX = mouse.x;
+                                startProgress = root.media.progress;
+                                mediaCard.dragTrack = root.media.trackToken;
+                                mediaCard.forceActiveFocus(Qt.MouseFocusReason);
+                            }
+                            onPositionChanged: mouse => {
+                                if (pressed && (mediaCard.dragProgress >= 0 || Math.abs(mouse.x - startX) >= 6)) {
+                                    const delta = 100 * (mouse.x - startX) / width;
+                                    mediaCard.dragProgress = Math.max(0, Math.min(100, Math.round(startProgress + delta)));
+                                }
+                            }
+                            onReleased: {
+                                if (mediaCard.dragProgress >= 0)
+                                    Shell.seekMedia(mediaCard.dragTrack, mediaCard.dragProgress);
+                                mediaCard.dragProgress = -1;
+                            }
+                            onCanceled: mediaCard.dragProgress = -1
+                        }
+
+                        RowLayout {
+                            id: mediaRow
+                            anchors.fill: parent
+                            anchors.margins: Tokens.space12
+                            spacing: Tokens.space12
+
+                            Rectangle {
+                                Layout.preferredWidth: 38
+                                Layout.preferredHeight: 38
+                                radius: Tokens.radiusM
+                                color: Qt.alpha(mediaCard.accent, 0.20)
+                                clip: true
+                                Image {
+                                    id: coverImg
+                                    anchors.fill: parent
+                                    visible: status === Image.Ready
+                                    source: mediaCard.visible ? root.media.artwork : ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    sourceSize.width: 80
+                                    sourceSize.height: 80
+                                    asynchronous: true
+                                }
+                                Glyph {
+                                    anchors.centerIn: parent
+                                    visible: coverImg.status !== Image.Ready
+                                    name: "music"
+                                    lightInk: Tokens.darkMode
+                                    width: 18
+                                    height: 18
+                                    Accessible.ignored: true
+                                }
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 1
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: root.media.title || I18n.t("temporal.media.now-playing")
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideRight
+                                    color: Tokens.textPrimary
+                                    font: Tokens.label
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    readonly property string pct: root.media.progressKnown ? Math.round(mediaCard.fillProgress * 100) + "%" : ""
+                                    visible: text.length > 0
+                                    text: root.media.artist && pct ? root.media.artist + " · " + pct : (root.media.artist || pct)
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideRight
+                                    font: Tokens.caption
+                                    color: Tokens.textSecondary
+                                }
+                            }
+
+                            RowLayout {
+                                spacing: Tokens.space4
+                                ShellIconButton {
+                                    objectName: "temporalMediaPrevious"
+                                    iconName: "skip-previous"
+                                    text: I18n.t("temporal.media.previous")
+                                    enabled: root.media.canGoPrevious
+                                    onClicked: Shell.previewAction("shell.media.previous")
+                                }
+                                AbstractButton {
+                                    id: playBtn
+                                    objectName: "temporalMediaPlayPause"
+                                    implicitHeight: 32
+                                    implicitWidth: Math.max(58, playLbl.implicitWidth + Tokens.space16)
+                                    hoverEnabled: true
+                                    enabled: root.media.playing ? root.media.canPause : root.media.canPlay
+                                    Accessible.name: playLbl.text
+                                    onClicked: Shell.previewAction("shell.media")
+                                    background: Rectangle {
+                                        radius: Tokens.radiusPill
+                                        color: root.media.playing ? Qt.alpha(Tokens.primary, 0.88) : (playBtn.hovered ? root.glassHover : root.glassPill)
+                                    }
+                                    contentItem: Label {
+                                        id: playLbl
+                                        text: I18n.t(root.media.playing ? "lab.media.pause" : "lab.media.play")
+                                        font: Tokens.label
+                                        color: root.media.playing ? Tokens.textOnPrimary : Tokens.textPrimary
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+                                ShellIconButton {
+                                    objectName: "temporalMediaNext"
+                                    iconName: "skip-next"
+                                    text: I18n.t("temporal.media.next")
+                                    enabled: root.media.canGoNext
+                                    onClicked: Shell.previewAction("shell.media.next")
+                                }
+                            }
+                        }
                     }
-                    ShellIconButton {
-                        objectName: "temporalTodoRemove-" + todo.modelData.id
-                        iconName: "close"
-                        enabled: Shell.todos.writable
-                        text: I18n.t("temporal.todo.remove").arg(todo.modelData.title)
-                        onClicked: Shell.todos.remove(todo.modelData.id)
+
+                    // 3. Borderless High-Density To-Do Notes Tile
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        implicitHeight: todoInner.implicitHeight + Tokens.space24
+                        radius: Tokens.radiusL
+                        color: root.glassTile
+                        border.width: 0
+
+                        ColumnLayout {
+                            id: todoInner
+                            anchors.fill: parent
+                            anchors.margins: Tokens.space12
+                            spacing: Tokens.space8
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: Tokens.space8
+                                Label {
+                                    text: I18n.t("temporal.todo.title")
+                                    font: Tokens.label
+                                    color: Tokens.textPrimary
+                                }
+                                Item {
+                                    Layout.fillWidth: true
+                                }
+                                Rectangle {
+                                    visible: Shell.todos.entries.length > 0
+                                    radius: Tokens.radiusPill
+                                    color: root.glassPill
+                                    implicitWidth: countBadge.implicitWidth + Tokens.space12
+                                    implicitHeight: 20
+                                    Label {
+                                        id: countBadge
+                                        anchors.centerIn: parent
+                                        text: I18n.number(root.completedTodos, 0) + " / " + I18n.number(Shell.todos.entries.length, 0)
+                                        font: Tokens.caption
+                                        color: Tokens.textSecondary
+                                    }
+                                }
+                            }
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: Tokens.space8
+                                enabled: Shell.todos.writable
+
+                                TextField {
+                                    id: todoTitle
+                                    objectName: "temporalTodoTitle"
+                                    Layout.fillWidth: true
+                                    implicitHeight: 36
+                                    leftPadding: Tokens.space12
+                                    rightPadding: Tokens.space12
+                                    maximumLength: 160
+                                    font: Tokens.body
+                                    color: Tokens.textPrimary
+                                    placeholderTextColor: Tokens.textSecondary
+                                    placeholderText: I18n.t("temporal.todo.placeholder")
+                                    Accessible.name: placeholderText
+                                    selectByMouse: true
+                                    onAccepted: addTodo.clicked()
+                                    background: Rectangle {
+                                        radius: Tokens.radiusPill
+                                        color: todoTitle.activeFocus ? root.glassHover : root.glassPill
+                                        border.width: todoTitle.activeFocus ? 1.5 : 0
+                                        border.color: Tokens.primary
+                                    }
+                                }
+
+                                AbstractButton {
+                                    id: addTodo
+                                    objectName: "temporalAddTodo"
+                                    implicitHeight: 36
+                                    implicitWidth: Math.max(64, addLbl.implicitWidth + Tokens.space24)
+                                    hoverEnabled: true
+                                    enabled: todoTitle.text.trim().length > 0
+                                    Accessible.name: addLbl.text
+                                    onClicked: {
+                                        if (Shell.todos.add(todoTitle.text, ""))
+                                            todoTitle.clear();
+                                    }
+                                    background: Rectangle {
+                                        radius: Tokens.radiusPill
+                                        color: !addTodo.enabled ? root.glassPill : addTodo.down ? Qt.darker(Tokens.primary, 1.1) : Qt.alpha(Tokens.primary, 0.90)
+                                        border.width: addTodo.visualFocus ? 2 : 0
+                                        border.color: Tokens.textPrimary
+                                    }
+                                    contentItem: Label {
+                                        id: addLbl
+                                        text: I18n.t("temporal.todo.add")
+                                        font: Tokens.label
+                                        color: addTodo.enabled ? Tokens.textOnPrimary : Tokens.textDisabled
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+                            }
+
+                            Label {
+                                visible: !Shell.todos.writable || Shell.todos.entries.length === 0
+                                text: I18n.t(Shell.todos.writable ? "temporal.todo.empty" : "temporal.todo.save-failed")
+                                font: Tokens.caption
+                                color: Tokens.textSecondary
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                topPadding: Tokens.space4
+                                bottomPadding: Tokens.space4
+                            }
+
+                            ScrollView {
+                                id: todoScroll
+                                visible: Shell.todos.entries.length > 0
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                Layout.preferredHeight: Math.min(todoListCol.implicitHeight, 152)
+                                contentWidth: availableWidth
+                                clip: true
+
+                                ColumnLayout {
+                                    id: todoListCol
+                                    width: todoScroll.availableWidth
+                                    spacing: Tokens.space4
+
+                                    Repeater {
+                                        model: Shell.todos.entries
+                                        delegate: Rectangle {
+                                            id: todoRowCard
+                                            required property var modelData
+                                            Layout.fillWidth: true
+                                            implicitHeight: Math.max(32, todoRowLayout.implicitHeight + Tokens.space8)
+                                            radius: Tokens.radiusM
+                                            color: Qt.alpha(Tokens.surfaceElevated, Tokens.darkMode ? 0.14 : 0.26)
+                                            border.width: 0
+
+                                            RowLayout {
+                                                id: todoRowLayout
+                                                anchors.fill: parent
+                                                anchors.leftMargin: Tokens.space8
+                                                anchors.rightMargin: Tokens.space4
+                                                spacing: Tokens.space6
+
+                                                OwoCheckBox {
+                                                    objectName: "temporalTodoComplete-" + todoRowCard.modelData.id
+                                                    checked: todoRowCard.modelData.done
+                                                    enabled: Shell.todos.writable
+                                                    Accessible.name: todoRowCard.modelData.title
+                                                    onToggled: {
+                                                        Shell.todos.setDone(todoRowCard.modelData.id, checked);
+                                                        checked = Qt.binding(() => todoRowCard.modelData.done);
+                                                    }
+                                                }
+                                                Label {
+                                                    Layout.fillWidth: true
+                                                    text: todoRowCard.modelData.source ? todoRowCard.modelData.source + " · " + todoRowCard.modelData.title : todoRowCard.modelData.title
+                                                    textFormat: Text.PlainText
+                                                    font.family: Tokens.body.family
+                                                    font.pixelSize: Tokens.body.pixelSize
+                                                    elide: Text.ElideRight
+                                                    font.strikeout: todoRowCard.modelData.done
+                                                    color: todoRowCard.modelData.done ? Tokens.textSecondary : Tokens.textPrimary
+                                                }
+                                                ShellIconButton {
+                                                    objectName: "temporalTodoRemove-" + todoRowCard.modelData.id
+                                                    iconName: "close"
+                                                    enabled: Shell.todos.writable
+                                                    text: I18n.t("temporal.todo.remove").arg(todoRowCard.modelData.title)
+                                                    onClicked: Shell.todos.remove(todoRowCard.modelData.id)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
-        }
-    }
 
-    // 6. Temporal Atmosphere & Desktop Mode Card
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: atmosphereColumn.implicitHeight + Tokens.space24
-        radius: Tokens.radiusXL
-        color: Tokens.surfaceContainer
-        ColumnLayout {
-            id: atmosphereColumn
-            anchors.fill: parent
-            anchors.margins: Tokens.space12
-            spacing: Tokens.space8
-            TemporalCapsule {
-                sizeMode: "compact"
-                Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: Math.min(implicitWidth, atmosphereColumn.width)
-                Layout.preferredHeight: implicitHeight
-            }
-            Label {
-                text: (Shell.time.reading.mock ? I18n.t("temporal.astronomy") : I18n.t("temporal.astronomy.local")) + " · " + I18n.t("temporal.moon-phase." + Shell.time.reading.astronomy.moonPhase) + (Shell.time.reading.mock ? " · " + Shell.time.reading.astronomy.sunrise + "/" + Shell.time.reading.astronomy.sunset : "")
-                font: Tokens.caption
-                color: Tokens.textSecondary
-                wrapMode: Text.WordWrap
-                Layout.fillWidth: true
-            }
-            StateChoice {
+            // Mock-Only Preview Bar (hidden in real sessions, zero extra height on live desktop)
+            Rectangle {
                 visible: Shell.time.reading.mock
-                label: I18n.t("temporal.phase")
-                path: "temporal.phase"
-                values: ["auto", "clear-morning", "cloudy-day", "sunset", "rainy-evening", "starry-night", "moonlit-night"]
-                labels: values.map(v => I18n.t("temporal.phase." + v))
-            }
-            Label {
-                text: I18n.t("temporal.desktop-mode")
-                font: Tokens.label
-                color: Tokens.textSecondary
-            }
-            DesktopModeChoice {
                 Layout.fillWidth: true
-            }
-            OwoButton {
-                visible: Shell.time.reading.mock
-                text: I18n.t("temporal.advance")
-                Layout.fillWidth: true
-                onClicked: Shell.state.advanceMinutes(1)
+                implicitHeight: mockBar.implicitHeight + Tokens.space16
+                radius: Tokens.radiusL
+                color: root.glassTile
+                border.width: 0
+
+                RowLayout {
+                    id: mockBar
+                    anchors.fill: parent
+                    anchors.margins: Tokens.space8
+                    anchors.leftMargin: Tokens.space12
+                    anchors.rightMargin: Tokens.space12
+                    spacing: Tokens.space12
+
+                    StateChoice {
+                        Layout.fillWidth: true
+                        label: I18n.t("temporal.phase")
+                        path: "temporal.phase"
+                        values: ["auto", "clear-morning", "cloudy-day", "sunset", "rainy-evening", "starry-night", "moonlit-night"]
+                        labels: values.map(v => I18n.t("temporal.phase." + v))
+                    }
+                    OwoButton {
+                        text: I18n.t("temporal.advance")
+                        onClicked: Shell.state.advanceMinutes(1)
+                    }
+                }
             }
         }
     }

@@ -1067,5 +1067,13 @@
   "settings.workspaces.new-name": "New workspace name (optional)…",
   "settings.workspaces.current": "Current",
   "settings.workspaces.switch": "Switch",
-  "shell.overview.move-to-workspace": "Move window to workspace"
+  "shell.overview.move-to-workspace": "Move window to workspace",
+  "language.packs.title": "Installed language & voice packs",
+  "language.packs.reload": "Rescan",
+  "language.packs.apply": "Enable",
+  "language.packs.active": "Active",
+  "wallpaper.packs.title": "Installed theme packs",
+  "wallpaper.packs.reload": "Rescan",
+  "wallpaper.packs.apply": "Apply theme",
+  "wallpaper.packs.active": "In use"
 }

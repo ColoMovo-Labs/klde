@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "SystemStateModel.h"
+#include "../i18n/LocaleVoiceModel.h"
+#include "../theme/WallpaperTheme.h"
 #include <QDateTime>
 #include <QFile>
 #include <QJSValue>
@@ -75,14 +77,12 @@ bool SystemStateModel::valid(const QString &path, const QVariant &value) const {
         {"wallpaperEffects.quality", {"power-saver", "standard", "refined"}},
         {"wallpaperEffects.cachedWallpaper", {"snow", "abstract", "quiet", "kemono"}},
         {"locale", {"zh_CN", "en"}},
-        {"voice", {"standard", "cute"}},
         {"powerScene", {"performance", "balanced", "power-saver"}},
         {"powerProfile", {"performance", "balanced", "power-saver"}},
         {"input.currentId", {"pinyin", "keyboard-us"}},
         {"weather.condition",
          {"clear", "partly-cloudy", "cloudy", "rain", "thunderstorm", "snow", "fog", "extreme-heat",
           "extreme-cold"}},
-        {"appearance.wallpaper", {"snow", "abstract", "quiet", "kemono", "custom"}},
         {"activeApp",
          {"desktop", "files", "web", "terminal", "notes", "music", "settings", "android-sketch"}},
         {"policy.cpu", {"performance", "balanced", "efficient"}},
@@ -92,6 +92,19 @@ bool SystemStateModel::valid(const QString &path, const QVariant &value) const {
     if (choices.contains(path))
         return value.metaType().id() == QMetaType::QString &&
                choices.value(path).contains(value.toString());
+    if (path == "voice") {
+        if (value.metaType().id() != QMetaType::QString)
+            return false;
+        const auto v = value.toString();
+        return v == "standard" || v == "cute" || LocaleVoiceModel::installedVoiceIds().contains(v);
+    }
+    if (path == "appearance.wallpaper") {
+        if (value.metaType().id() != QMetaType::QString)
+            return false;
+        const auto w = value.toString();
+        return QStringList{"snow", "abstract", "quiet", "kemono", "custom"}.contains(w) ||
+               WallpaperTheme::installedThemeIds().contains(w);
+    }
     if (path == "time")
         return value.metaType().id() == QMetaType::QString &&
                QDateTime::fromString(value.toString(), Qt::ISODate).isValid();

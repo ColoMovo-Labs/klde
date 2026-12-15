@@ -1,0 +1,18 @@
+{
+  "id": "msft",
+  "version": "1.0.0",
+  "author": "ColoMovo Labs",
+  "preferredLocale": "zh_CN",
+  "name": {
+    "zh_CN": "微软中文（坐和放宽）",
+    "en": "Microsoft Chinese (Sit Back & Relax)"
+  },
+  "description": {
+    "zh_CN": "致敬 Windows 经典翻译腔：「你好」「坐和放宽」「一切都在为你准备就绪」「正在处理一些事情」趣味中文语言包",
+    "en": "Iconic Windows 'Sit back and relax' & 'Getting things ready for you' Chinese localization flavor pack"
+  },
+  "catalogs": {
+    "zh_CN": "zh_CN.json",
+    "en": "en.json"
+  }
+}

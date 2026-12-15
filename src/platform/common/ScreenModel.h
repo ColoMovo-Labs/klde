@@ -48,11 +48,15 @@ class ScreenModel : public QAbstractListModel {
     void configurationChanged();
 
   private:
+    void track(QScreen *screen);
+    void untrack(QScreen *screen);
     void add(QScreen *screen);
     void remove(QScreen *screen);
     void refresh(QScreen *screen);
+    bool isPrimaryScreen(int row) const;
 
     QList<QPointer<QScreen>> m_screens;
+    QList<QPointer<QScreen>> m_tracked;
 };
 
 } // namespace klde

@@ -495,5 +495,13 @@
   "clock.canvas.auto-reset": "Auto",
   "settings.page.updates": "Updates ✨",
   "settings.dock.title": "Cozy Dock",
-  "shell.overview.move-to-workspace": "Tuck window into room"
+  "shell.overview.move-to-workspace": "Tuck window into room",
+  "language.packs.title": "Cozy voice cartridges ✨",
+  "language.packs.reload": "Peek again",
+  "language.packs.apply": "Try it on",
+  "language.packs.active": "Wearing this",
+  "wallpaper.packs.title": "Cozy theme bundles ✨",
+  "wallpaper.packs.reload": "Peek again",
+  "wallpaper.packs.apply": "Dress up",
+  "wallpaper.packs.active": "Wearing this"
 }

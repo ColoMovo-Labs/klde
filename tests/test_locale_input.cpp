@@ -2,6 +2,8 @@
 #include "i18n/LocaleVoiceModel.h"
 #include "input/Fcitx5Backend.h"
 #include "weather/WeatherProvider.h"
+#include <QDir>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -92,6 +94,30 @@ class LocaleInputTest final : public QObject {
             klde::normalizeWeatherCondition(QStringLiteral("new provider-specific phrase"));
         QCOMPARE(reading.category, klde::WeatherCondition::Unknown);
         QCOMPARE(reading.conditionId(), QStringLiteral("weather.condition.unknown"));
+    }
+    void discoversExternalLanguagePacksAndPreservesCriticalToneBoundaries() {
+        const auto packsRoot = QDir(QStringLiteral(KLDE_SOURCE_DIR)).filePath(QStringLiteral("packs"));
+        const auto previousDirs = qgetenv("OWODE_DATA_DIRS");
+        qputenv("OWODE_DATA_DIRS", packsRoot.toUtf8());
+        const auto restore = qScopeGuard([previousDirs] {
+            if (previousDirs.isNull())
+                qunsetenv("OWODE_DATA_DIRS");
+            else
+                qputenv("OWODE_DATA_DIRS", previousDirs);
+        });
+
+        QVERIFY(klde::LocaleVoiceModel::installedVoiceIds().contains(QStringLiteral("msft")));
+        klde::LocaleVoiceModel language;
+        QVERIFY(language.externalPackCount() >= 1);
+        QVERIFY(language.hasVoice(QStringLiteral("msft")));
+        QVERIFY(language.setLocale(QStringLiteral("zh_CN")));
+        const auto privacyBase = language.text(QStringLiteral("privacy.weather.disclosure"));
+        const auto securityBase = language.text(QStringLiteral("security.authentication.failed"));
+        QVERIFY(language.setVoice(QStringLiteral("msft")));
+        QVERIFY(language.text(QStringLiteral("shell.welcome")).contains(QStringLiteral("准备就绪")));
+        QVERIFY(language.text(QStringLiteral("shell.quick.title")).contains(QStringLiteral("坐和放宽")));
+        QCOMPARE(language.text(QStringLiteral("privacy.weather.disclosure")), privacyBase);
+        QCOMPARE(language.text(QStringLiteral("security.authentication.failed")), securityBase);
     }
 };
 QTEST_GUILESS_MAIN(LocaleInputTest)

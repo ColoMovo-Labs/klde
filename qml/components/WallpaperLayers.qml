@@ -15,13 +15,18 @@ Item {
     readonly property bool useLiveMatting: Shell.settings.persistent && Shell.matting.enabled
     property rect clockBounds: Qt.rect(0, 0, 0, 0)
     readonly property string customForegroundAsset: WallpaperSource.customForeground
+    readonly property var themePack: WallpaperSource.themePack
+    readonly property string packForegroundAsset: themePack ? (Tokens.darkMode ? (themePack.foregroundNightUrl || themePack.foregroundDayUrl || "") : (themePack.foregroundDayUrl || "")) : ""
+    readonly property bool hasPackForeground: packForegroundAsset.length > 0
     readonly property bool customComposition: effects.customBackground.length > 0 || effects.hasStoredForeground
     readonly property bool obscuresClock: foregroundOnly && customComposition && customForegroundAsset.length > 0
                                          && Shell.wallpaperEffects.foregroundObscuresClock(Qt.size(width, height), clockBounds)
-    readonly property bool liveDepthEnabled: customComposition ? effects.mode === "depth" && effects.depthAllowed && Shell.settings.values["wallpaper.depthEnabled"] !== false : useLiveMatting ? (Shell.settings.values["wallpaper.depthEnabled"] === true) : (effects.effectiveMode === "depth")
+    readonly property bool liveDepthEnabled: customComposition ? (effects.mode === "depth" && effects.depthAllowed && Shell.settings.values["wallpaper.depthEnabled"] !== false) : hasPackForeground ? (Shell.settings.values["wallpaper.depthEnabled"] !== false) : useLiveMatting ? (Shell.settings.values["wallpaper.depthEnabled"] === true) : (effects.effectiveMode === "depth")
     readonly property url effectiveForeground: {
         if (customComposition)
             return customForegroundAsset;
+        if (hasPackForeground)
+            return packForegroundAsset;
         if (useLiveMatting && String(Shell.matting.foregroundAsset).length > 0)
             return Shell.matting.foregroundAsset;
         if (choice === "snow")
@@ -87,7 +92,7 @@ Item {
         depthShiftY: root.unlockShift
         timeText: Shell.time.reading.timeText
         dateText: I18n.date(Shell.time.reading.dateTime, false)
-        clockColor: Tokens.darkMode ? Tokens.primary : "#173b61"
+        clockColor: Tokens.darkMode ? ((root.themePack && root.themePack.clockColorDark) ? root.themePack.clockColorDark : Tokens.primary) : ((root.themePack && root.themePack.clockColorLight) ? root.themePack.clockColorLight : "#173b61")
         dateColor: Tokens.textPrimary
         dimColor: Tokens.background
         dimOpacity: root.lockPreview && !Tokens.darkMode ? Tokens.wallpaperDim : 0
@@ -105,7 +110,7 @@ Item {
     }
     Image {
         anchors.fill: parent
-        visible: root.foregroundOnly && root.liveDepthEnabled
+        visible: root.foregroundOnly && (root.hasPackForeground ? (root.effects.effectiveMode === "depth") : root.liveDepthEnabled)
         source: visible ? root.effectiveForeground : ""
         sourceSize: Qt.size(width, height)
         fillMode: Image.PreserveAspectCrop

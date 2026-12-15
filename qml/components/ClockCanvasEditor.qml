@@ -33,6 +33,8 @@ ShellPopup {
             return WallpaperSource.customForeground;
         if (WallpaperSource.effects.customBackground.length > 0)
             return "";
+        if (String(WallpaperSource.packForeground).length > 0)
+            return WallpaperSource.packForeground;
         if (Shell.settings.persistent && Shell.matting.enabled && String(Shell.matting.foregroundAsset).length > 0)
             return Shell.matting.foregroundAsset;
         if (wallpaperChoice === "snow")
@@ -40,7 +42,19 @@ ShellPopup {
         return "";
     }
     readonly property var fontStyles: ["android", "condensed", "slender", "geometric", "rounded", "mono"].concat(vals["lockscreen.clockFontSource"] ? ["custom"] : [])
-    readonly property var wallpaperChoices: ["snow", "abstract", "quiet", "kemono", "custom"]
+    readonly property var installedThemes: Shell.wallpaperTheme.availableThemePacks(Shell.language.locale, Shell.wallpaperTheme.packRevision + Shell.language.revision)
+    readonly property var wallpaperItems: {
+        const list = [
+            { id: "snow", label: I18n.t("wallpaper.builtin.snow") },
+            { id: "abstract", label: I18n.t("wallpaper.builtin.abstract") },
+            { id: "quiet", label: I18n.t("wallpaper.builtin.quiet") },
+            { id: "kemono", label: I18n.t("wallpaper.builtin.kemono") }
+        ];
+        for (let i = 0; i < installedThemes.length; ++i)
+            list.push({ id: installedThemes[i].id, label: installedThemes[i].name });
+        list.push({ id: "custom", label: I18n.t("wallpaper.custom") });
+        return list;
+    }
     readonly property var layoutModes: ["horizontal", "stacked", "editorial", "free"]
     readonly property var alignModes: ["left", "center", "right"]
     readonly property var colorModes: ["auto", "accent", "light", "dark", "custom"]
@@ -739,14 +753,15 @@ ShellPopup {
                         OwoSelect {
                             id: canvasWallpaperChoice
                             Layout.fillWidth: true
-                            model: [I18n.t("wallpaper.builtin.snow"), I18n.t("wallpaper.builtin.abstract"), I18n.t("wallpaper.builtin.quiet"), I18n.t("wallpaper.builtin.kemono"), I18n.t("wallpaper.custom")]
-                            currentIndex: root.wallpaperChoices.indexOf(Tokens.wallpaperChoice)
+                            model: root.wallpaperItems.map(item => item.label)
+                            currentIndex: Math.max(0, root.wallpaperItems.findIndex(item => item.id === Tokens.wallpaperChoice))
                             onActivated: index => {
-                                if (index === 4 && !root.vals["appearance.wallpaperFile"])
+                                const selected = root.wallpaperItems[index];
+                                if (selected && selected.id === "custom" && !root.vals["appearance.wallpaperFile"])
                                     canvasWallpaperDialog.open();
-                                else
-                                    Shell.state.requestValue("appearance.wallpaper", root.wallpaperChoices[index]);
-                                canvasWallpaperChoice.currentIndex = Qt.binding(() => root.wallpaperChoices.indexOf(Tokens.wallpaperChoice));
+                                else if (selected)
+                                    Shell.state.requestValue("appearance.wallpaper", selected.id);
+                                canvasWallpaperChoice.currentIndex = Qt.binding(() => Math.max(0, root.wallpaperItems.findIndex(item => item.id === Tokens.wallpaperChoice)));
                             }
                         }
 

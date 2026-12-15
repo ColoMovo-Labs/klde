@@ -114,8 +114,11 @@ ApplicationWindow {
         Tokens.reducedMotion = visual.motion === 0;
         Tokens.densityMode = visual.density;
         Shell.syncWallpaperAppearance(Tokens.darkMode);
-        const depthBackground = WallpaperSource.effects.customBackground;
-        const depthForeground = WallpaperSource.customForeground || (depthBackground ? "" : Shell.matting.foregroundAsset.toString());
+        const activePack = WallpaperSource.themePack;
+        const packBg = activePack && activePack.dayUrl ? (Tokens.darkMode && activePack.nightUrl ? activePack.nightUrl : activePack.dayUrl) : "";
+        const packFg = activePack ? (Tokens.darkMode ? (activePack.foregroundNightUrl || activePack.foregroundDayUrl || "") : (activePack.foregroundDayUrl || "")) : "";
+        const depthBackground = WallpaperSource.effects.customBackground || packBg;
+        const depthForeground = WallpaperSource.customForeground || packFg || (WallpaperSource.effects.customBackground ? "" : Shell.matting.foregroundAsset.toString());
         Shell.settings.publishLockAppearance(visual.transparency, visual.blurEnabled, visual.blurQuality, Tokens.darkMode,
                                              Tokens.monetPalette, depthForeground, depthBackground);
         Shell.appearance.publish(Tokens.darkMode, {
@@ -648,8 +651,9 @@ ApplicationWindow {
         id: temporalSettings
         parent: window.panelParent
         backdropSource: window.nativeSurfaceMode ? null : wallpaper
-        x: parent ? (parent.width - width) / 2 : 0
-        y: parent ? (parent.height - height) / 2 : 0
+        x: parent ? Math.round((parent.width - width) / 2) : 0
+        y: window.popupTop
+        heightLimit: parent ? Math.max(320, parent.height - y - (dock.visible ? Tokens.dockHeight + Tokens.space24 : Tokens.space16)) : Tokens.settingsHeight
         onWeatherRequested: window.showView("weather")
         onScreenshotRequested: window.captureAfterClosing(temporalSettings)
     }
@@ -895,11 +899,24 @@ ApplicationWindow {
             // These are independent shell surfaces, not transient children of
             // the deliberately hidden preview window.
             transientParent: null
-            visible: false
+            property bool attached: false
+            visible: attached && geometry.width > 0 && geometry.height > 0
             flags: Qt.FramelessWindowHint | Qt.Tool
             color: "transparent"
             width: geometry.width
             height: geometry.height
+            onVisibleChanged: {
+                if (visible)
+                    nativeWallpaperSurface.requestUpdate();
+            }
+            onWidthChanged: {
+                if (visible)
+                    nativeWallpaperSurface.requestUpdate();
+            }
+            onHeightChanged: {
+                if (visible)
+                    nativeWallpaperSurface.requestUpdate();
+            }
             WallpaperLayers {
                 anchors.fill: parent
                 allowDesktopClock: !window.welcomeMode && (!window.snapshot.appearance.ambient || window.useCanvasClock)
@@ -924,8 +941,7 @@ ApplicationWindow {
                 visible: window.snapshot.appearance.ambient && !window.useCanvasClock
             }
             Component.onCompleted: {
-                if (Shell.surface.attach(nativeWallpaperSurface, "wallpaper", name))
-                    visible = true;
+                attached = Shell.surface.attach(nativeWallpaperSurface, "wallpaper", name);
             }
         }
     }
@@ -946,7 +962,7 @@ ApplicationWindow {
             transientParent: null
             property bool attached: false
             readonly property bool placed: primary || Shell.settings.values["ribbon.allScreens"] === true
-            visible: attached && placed && Shell.ribbon.enabled
+            visible: attached && placed && Shell.ribbon.enabled && geometry.width > 0
             flags: Qt.FramelessWindowHint | Qt.Tool
             color: "transparent"
             width: geometry.width
@@ -960,6 +976,8 @@ ApplicationWindow {
                 window.ribbonRevision++;
                 if (attached)
                     Shell.surface.setExclusiveZone(nativeRibbonSurface, exclusiveZone);
+                if (visible)
+                    nativeRibbonSurface.requestUpdate();
             }
             onHeightChanged: {
                 window.ribbonRevision++;
@@ -1021,7 +1039,7 @@ ApplicationWindow {
             function peek(): void {
                 nativeDock.peek();
             }
-            visible: attached && placed && !window.snapshot.appearance.focus && !launcher.visible
+            visible: attached && placed && !window.snapshot.appearance.focus && !launcher.visible && geometry.width > 0
             flags: Qt.FramelessWindowHint | Qt.Tool
             color: "transparent"
             width: geometry.width
@@ -1033,6 +1051,8 @@ ApplicationWindow {
             onVisibleChanged: {
                 if (attached)
                     Shell.surface.setExclusiveZone(nativeDockSurface, exclusiveZone);
+                if (visible)
+                    nativeDockSurface.requestUpdate();
             }
             onHeightChanged: {
                 if (attached)

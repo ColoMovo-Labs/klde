@@ -68,6 +68,7 @@ qt_add_executable(klde-startup-test test_startup.cpp)
 
 qt_add_executable(klde-locale-input-test test_locale_input.cpp)
 target_link_libraries(klde-locale-input-test PRIVATE klde_backends Qt6::Test)
+target_compile_definitions(klde-locale-input-test PRIVATE KLDE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 add_test(NAME locale-input-contracts COMMAND klde-locale-input-test)
 set_tests_properties(locale-input-contracts PROPERTIES LABELS unit TIMEOUT 30)
 
@@ -157,6 +158,7 @@ set_tests_properties(design-workspace PROPERTIES LABELS "qml;design" TIMEOUT 60
 
 qt_add_executable(owode-wallpaper-theme-test test_wallpaper_theme.cpp ../apps/common/AppAppearance.cpp ../apps/common/AppAppearance.h)
 target_link_libraries(owode-wallpaper-theme-test PRIVATE klde_backends Qt6::Test)
+target_compile_definitions(owode-wallpaper-theme-test PRIVATE KLDE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 add_test(NAME wallpaper-material-theme COMMAND owode-wallpaper-theme-test)
 set_tests_properties(wallpaper-material-theme PROPERTIES LABELS unit TIMEOUT 60)
 

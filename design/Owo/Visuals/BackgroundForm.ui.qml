@@ -8,7 +8,7 @@ Item {
     id: root
     width: Tokens.previewWidth
     height: Tokens.previewHeight
-    property url wallpaper: Assets.root + "wallpapers/" + (Tokens.wallpaperChoice === "snow" || Tokens.wallpaperChoice === "custom" ? Tokens.darkMode ? "first-night" : "first-light" : Tokens.wallpaperChoice + (Tokens.darkMode ? "-night" : "")) + ".svg"
+    property url wallpaper: Assets.root + "wallpapers/" + (["abstract", "quiet", "kemono"].indexOf(Tokens.wallpaperChoice) >= 0 ? Tokens.wallpaperChoice + (Tokens.darkMode ? "-night" : "") : (Tokens.darkMode ? "first-night" : "first-light")) + ".svg"
     property alias dim: dimLayer.opacity
     Image {
         id: wallpaperImage

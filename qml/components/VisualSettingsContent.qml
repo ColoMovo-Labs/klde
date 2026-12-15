@@ -30,7 +30,26 @@ ColumnLayout {
             wallpaperDialog.reject();
     }
     readonly property var paletteStyles: ["auto", "tonal-spot", "expressive", "neutral", "vibrant", "monochrome", "fidelity", "content", "fruit-salad", "rainbow"]
-    readonly property string wallpaperImage: Tokens.wallpaperChoice === "custom" && Shell.settings.values["appearance.wallpaperFile"] ? Shell.settings.values["appearance.wallpaperFile"] : Assets.root + "wallpapers/" + (Tokens.wallpaperChoice === "snow" || Tokens.wallpaperChoice === "custom" ? Tokens.darkMode ? "first-night" : "first-light" : Tokens.wallpaperChoice + (Tokens.darkMode ? "-night" : "")) + ".svg"
+    readonly property var installedThemes: Shell.wallpaperTheme.availableThemePacks(Shell.language.locale, Shell.wallpaperTheme.packRevision + Shell.language.revision)
+    readonly property var wallpaperChoices: {
+        const list = [
+            { id: "snow", label: I18n.t("wallpaper.builtin.snow") },
+            { id: "abstract", label: I18n.t("wallpaper.builtin.abstract") },
+            { id: "quiet", label: I18n.t("wallpaper.builtin.quiet") },
+            { id: "kemono", label: I18n.t("wallpaper.builtin.kemono") }
+        ];
+        for (let i = 0; i < installedThemes.length; ++i) {
+            list.push({ id: installedThemes[i].id, label: installedThemes[i].name });
+        }
+        list.push({ id: "custom", label: I18n.t("wallpaper.custom") });
+        return list;
+    }
+    readonly property string wallpaperImage: {
+        const pack = Shell.wallpaperTheme.packInfo(Tokens.wallpaperChoice, Shell.wallpaperTheme.packRevision);
+        if (pack && pack.dayUrl)
+            return Tokens.darkMode && pack.nightUrl ? pack.nightUrl : pack.dayUrl;
+        return Tokens.wallpaperChoice === "custom" && Shell.settings.values["appearance.wallpaperFile"] ? Shell.settings.values["appearance.wallpaperFile"] : Assets.root + "wallpapers/" + (Tokens.wallpaperChoice === "snow" || Tokens.wallpaperChoice === "custom" ? (Tokens.darkMode ? "first-night" : "first-light") : Tokens.wallpaperChoice + (Tokens.darkMode ? "-night" : "")) + ".svg";
+    }
     spacing: 20
     component Section: Pane {
         id: section
@@ -83,7 +102,7 @@ ColumnLayout {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.clockCanvasRequested()
+                    onClicked: root.viewRequested("clock-canvas")
                 }
                 DropArea {
                     anchors.fill: parent
@@ -134,15 +153,99 @@ ColumnLayout {
         OwoSelect {
             id: wallpaperPreset
             Layout.fillWidth: true
-            model: [I18n.t("wallpaper.builtin.snow"), I18n.t("wallpaper.builtin.abstract"), I18n.t("wallpaper.builtin.quiet"), I18n.t("wallpaper.builtin.kemono"), I18n.t("wallpaper.custom")]
-            currentIndex: ["snow", "abstract", "quiet", "kemono", "custom"].indexOf(Tokens.wallpaperChoice)
+            model: root.wallpaperChoices.map(item => item.label)
+            currentIndex: Math.max(0, root.wallpaperChoices.findIndex(item => item.id === Tokens.wallpaperChoice))
             Accessible.name: I18n.t("wallpaper.title")
             onActivated: index => {
-                if (index === 4 && !Shell.settings.values["appearance.wallpaperFile"])
+                const selected = root.wallpaperChoices[index];
+                if (selected && selected.id === "custom" && !Shell.settings.values["appearance.wallpaperFile"])
                     Qt.callLater(root.openWallpaperPicker, wallpaperPreset);
-                else
-                    Shell.state.requestValue("appearance.wallpaper", ["snow", "abstract", "quiet", "kemono", "custom"][index]);
-                wallpaperPreset.currentIndex = Qt.binding(() => ["snow", "abstract", "quiet", "kemono", "custom"].indexOf(Tokens.wallpaperChoice));
+                else if (selected)
+                    Shell.state.requestValue("appearance.wallpaper", selected.id);
+                wallpaperPreset.currentIndex = Qt.binding(() => Math.max(0, root.wallpaperChoices.findIndex(item => item.id === Tokens.wallpaperChoice)));
+            }
+        }
+        ColumnLayout {
+            visible: root.installedThemes.length > 0
+            Layout.fillWidth: true
+            spacing: 10
+            RowLayout {
+                Layout.fillWidth: true
+                Label {
+                    text: I18n.t("wallpaper.packs.title")
+                    font: Tokens.label
+                    color: Tokens.textSecondary
+                    Layout.fillWidth: true
+                }
+                OwoButton {
+                    text: I18n.t("wallpaper.packs.reload")
+                    onClicked: Shell.wallpaperTheme.reloadPacks()
+                }
+            }
+            Repeater {
+                model: root.installedThemes
+                delegate: Rectangle {
+                    id: packCard
+                    required property var modelData
+                    readonly property bool active: Tokens.wallpaperChoice === modelData.id
+                    Layout.fillWidth: true
+                    implicitHeight: packRow.implicitHeight + 20
+                    radius: Tokens.radiusL
+                    color: active ? Tokens.primaryContainer : Tokens.surfaceContainerHigh
+                    RowLayout {
+                        id: packRow
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        spacing: 12
+                        Rectangle {
+                            Layout.preferredWidth: 88
+                            Layout.preferredHeight: 56
+                            radius: Tokens.radiusM
+                            color: Tokens.surfaceElevated
+                            clip: true
+                            Image {
+                                anchors.fill: parent
+                                source: Tokens.darkMode && packCard.modelData.nightUrl ? packCard.modelData.nightUrl : packCard.modelData.dayUrl
+                                sourceSize.width: 176
+                                sourceSize.height: 112
+                                fillMode: Image.PreserveAspectCrop
+                                Accessible.ignored: true
+                            }
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            RowLayout {
+                                spacing: 8
+                                Label {
+                                    text: packCard.modelData.name
+                                    font: Tokens.label
+                                    color: Tokens.textPrimary
+                                }
+                                Label {
+                                    visible: packCard.modelData.version.length > 0
+                                    text: "v" + packCard.modelData.version
+                                    font: Tokens.caption
+                                    color: Tokens.textSecondary
+                                }
+                            }
+                            Label {
+                                visible: packCard.modelData.description.length > 0
+                                text: packCard.modelData.description
+                                font: Tokens.caption
+                                color: Tokens.textSecondary
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                            }
+                        }
+                        OwoButton {
+                            text: I18n.t(packCard.active ? "wallpaper.packs.active" : "wallpaper.packs.apply")
+                            emphasized: !packCard.active
+                            enabled: !packCard.active
+                            onClicked: Shell.state.requestValue("appearance.wallpaper", packCard.modelData.id)
+                        }
+                    }
+                }
             }
         }
         RowLayout {

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "../apps/common/AppAppearance.h"
+#include "settings/ShellSettings.h"
 #include "theme/MaterialPalette.h"
 #include "theme/WallpaperTheme.h"
 #include <QBuffer>
@@ -196,6 +197,37 @@ class WallpaperThemeTest : public QObject {
         QCOMPARE(theme.effectiveScheme(), QString("neutral"));
         QVERIFY(!theme.importImage(QUrl("ftp://example.invalid/image.png"), "auto"));
         QCOMPARE(theme.error(), QString("unsupported-address"));
+    }
+    void discoversExternalThemePacksAndGeneratesPreviewPalettes() {
+        const auto packsRoot = QDir(QStringLiteral(KLDE_SOURCE_DIR)).filePath(QStringLiteral("packs"));
+        const auto previousDirs = qgetenv("OWODE_DATA_DIRS");
+        qputenv("OWODE_DATA_DIRS", packsRoot.toUtf8());
+        const auto restore = qScopeGuard([previousDirs] {
+            if (previousDirs.isNull())
+                qunsetenv("OWODE_DATA_DIRS");
+            else
+                qputenv("OWODE_DATA_DIRS", previousDirs);
+        });
+
+        QVERIFY(klde::WallpaperTheme::installedThemeIds().contains(QStringLiteral("newyear-2027")));
+        klde::WallpaperTheme theme;
+        QVERIFY(theme.hasThemePack(QStringLiteral("newyear-2027")));
+        const auto info = theme.packInfo(QStringLiteral("newyear-2027"));
+        QVERIFY(info.value("dayUrl").toString().startsWith(QStringLiteral("file:///")));
+        QVERIFY(info.value("nightUrl").toString().startsWith(QStringLiteral("file:///")));
+        QVERIFY(info.value("foregroundDayUrl").toString().startsWith(QStringLiteral("file:///")));
+        QVERIFY(info.value("foregroundNightUrl").toString().startsWith(QStringLiteral("file:///")));
+        theme.selectPreviewPack(QStringLiteral("newyear-2027"), QStringLiteral("auto"));
+        QVERIFY(!theme.light().isEmpty());
+        QVERIFY(!theme.dark().isEmpty());
+        QVERIFY(contrast(theme.light().value("surface").toString(),
+                         theme.light().value("textPrimary").toString()) >= 4.5);
+        QVERIFY(contrast(theme.dark().value("surface").toString(),
+                         theme.dark().value("textPrimary").toString()) >= 4.5);
+
+        klde::ShellSettings settings;
+        QVERIFY(settings.setValue("appearance.wallpaper", QStringLiteral("newyear-2027")));
+        QVERIFY(!settings.setValue("appearance.wallpaper", QStringLiteral("nonexistent-pack")));
     }
 };
 QTEST_GUILESS_MAIN(WallpaperThemeTest)

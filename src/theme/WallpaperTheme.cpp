@@ -5,19 +5,58 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QFutureWatcher>
 #include <QImageReader>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QRegularExpression>
 #include <QSaveFile>
+#include <QStandardPaths>
 #include <QTimer>
 #include <QtConcurrent/QtConcurrentRun>
 
 namespace klde {
 namespace {
 constexpr qint64 MaxBytes = 32 * 1024 * 1024;
+
+bool validThemePackId(const QString &id) {
+    static const QStringList reserved{QStringLiteral("snow"), QStringLiteral("abstract"),
+                                      QStringLiteral("quiet"), QStringLiteral("kemono"),
+                                      QStringLiteral("custom")};
+    static const QRegularExpression pattern(QStringLiteral("^[a-z0-9][a-z0-9_-]{0,47}$"));
+    return !reserved.contains(id) && pattern.match(id).hasMatch();
+}
+
+QString safeAssetPath(const QDir &packDir, const QString &relativeName) {
+    if (relativeName.isEmpty() || relativeName.contains(QLatin1Char('\\')) ||
+        relativeName.contains(QStringLiteral("..")))
+        return {};
+    const QFileInfo info(packDir.filePath(relativeName));
+    if (!info.isFile() || !info.isReadable() || info.size() <= 0 || info.size() > MaxBytes)
+        return {};
+    const auto canonicalDir = QFileInfo(packDir.absolutePath()).canonicalFilePath();
+    const auto canonicalFile = info.canonicalFilePath();
+    if (canonicalDir.isEmpty() || canonicalFile.isEmpty() ||
+        !canonicalFile.startsWith(canonicalDir + QLatin1Char('/')))
+        return {};
+    return canonicalFile;
+}
+
+QString localizedField(const QVariantMap &map, const QString &locale, const QString &fallback) {
+    if (map.contains(locale) && !map.value(locale).toString().trimmed().isEmpty())
+        return map.value(locale).toString().trimmed();
+    if (map.contains(QStringLiteral("zh_CN")) &&
+        !map.value(QStringLiteral("zh_CN")).toString().trimmed().isEmpty())
+        return map.value(QStringLiteral("zh_CN")).toString().trimmed();
+    if (map.contains(QStringLiteral("en")) &&
+        !map.value(QStringLiteral("en")).toString().trimmed().isEmpty())
+        return map.value(QStringLiteral("en")).toString().trimmed();
+    return fallback;
+}
+
 struct Result {
     QString error;
     QUrl owned;
@@ -120,8 +159,201 @@ Result analyze(QString path, QByteArray bytes, const QString &variant, bool impo
     return result;
 }
 } // namespace
-WallpaperTheme::WallpaperTheme(QObject *parent) : QObject(parent) {}
+
+WallpaperTheme::WallpaperTheme(QObject *parent) : QObject(parent) { reloadPacks(); }
 WallpaperTheme::~WallpaperTheme() { cancel(); }
+
+QStringList WallpaperTheme::packSearchDirectories() {
+    QStringList dirs;
+    const auto appendIfUnique = [&dirs](const QString &candidate) {
+        const auto cleaned = QDir::cleanPath(candidate);
+        if (!cleaned.isEmpty() && !dirs.contains(cleaned))
+            dirs.append(cleaned);
+    };
+    const auto envDirs = qEnvironmentVariable("OWODE_DATA_DIRS");
+    if (!envDirs.isEmpty()) {
+        for (const auto &raw : envDirs.split(QLatin1Char(':'), Qt::SkipEmptyParts)) {
+            appendIfUnique(raw + QStringLiteral("/owode/themes"));
+            appendIfUnique(raw + QStringLiteral("/themes"));
+        }
+    }
+    for (const auto &base :
+         QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation)) {
+        appendIfUnique(base + QStringLiteral("/owode/themes"));
+    }
+    return dirs;
+}
+
+QStringList WallpaperTheme::installedThemeIds() {
+    QStringList ids;
+    for (const auto &rootPath : packSearchDirectories()) {
+        const QDir root(rootPath);
+        if (!root.exists())
+            continue;
+        const auto entries =
+            root.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name | QDir::LocaleAware);
+        for (const auto &entry : entries) {
+            const QDir packDir(entry.absoluteFilePath());
+            QFile manifestFile(packDir.filePath(QStringLiteral("theme-pack.json")));
+            if (!manifestFile.open(QIODevice::ReadOnly) || manifestFile.size() > 262144)
+                continue;
+            const auto manifest = QJsonDocument::fromJson(manifestFile.readAll()).object();
+            const auto id = manifest.value(QStringLiteral("id")).toString().trimmed();
+            const auto dayPath =
+                safeAssetPath(packDir, manifest.value(QStringLiteral("wallpaperDay")).toString());
+            if (validThemePackId(id) && !dayPath.isEmpty() && !ids.contains(id))
+                ids.append(id);
+        }
+    }
+    ids.sort();
+    return ids;
+}
+
+void WallpaperTheme::reloadPacks() {
+    QMap<QString, ThemePack> discovered;
+    for (const auto &rootPath : packSearchDirectories()) {
+        const QDir root(rootPath);
+        if (!root.exists())
+            continue;
+        const auto entries =
+            root.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name | QDir::LocaleAware);
+        for (const auto &entry : entries) {
+            const QDir packDir(entry.absoluteFilePath());
+            QFile manifestFile(packDir.filePath(QStringLiteral("theme-pack.json")));
+            if (!manifestFile.open(QIODevice::ReadOnly) || manifestFile.size() > 262144)
+                continue;
+            const auto manifest = QJsonDocument::fromJson(manifestFile.readAll()).object();
+            const auto id = manifest.value(QStringLiteral("id")).toString().trimmed();
+            // User packs override system packs when both share the same id.
+            if (!validThemePackId(id) || discovered.contains(id))
+                continue;
+            const auto dayPath =
+                safeAssetPath(packDir, manifest.value(QStringLiteral("wallpaperDay")).toString());
+            if (dayPath.isEmpty())
+                continue;
+            auto nightPath =
+                safeAssetPath(packDir, manifest.value(QStringLiteral("wallpaperNight")).toString());
+            if (nightPath.isEmpty())
+                nightPath = dayPath;
+            const auto fgDayPath =
+                safeAssetPath(packDir, manifest.value(QStringLiteral("foregroundDay")).toString());
+            auto fgNightPath = safeAssetPath(
+                packDir, manifest.value(QStringLiteral("foregroundNight")).toString());
+            if (fgNightPath.isEmpty())
+                fgNightPath = fgDayPath;
+
+            ThemePack pack;
+            pack.id = id;
+            pack.version = manifest.value(QStringLiteral("version")).toString(QStringLiteral("1.0"));
+            pack.author = manifest.value(QStringLiteral("author")).toString();
+            if (manifest.value(QStringLiteral("name")).isObject())
+                pack.names = manifest.value(QStringLiteral("name")).toObject().toVariantMap();
+            else if (manifest.value(QStringLiteral("name")).isString())
+                pack.names.insert(QStringLiteral("zh_CN"),
+                                  manifest.value(QStringLiteral("name")).toString());
+            if (manifest.value(QStringLiteral("description")).isObject())
+                pack.descriptions =
+                    manifest.value(QStringLiteral("description")).toObject().toVariantMap();
+            else if (manifest.value(QStringLiteral("description")).isString())
+                pack.descriptions.insert(QStringLiteral("zh_CN"),
+                                         manifest.value(QStringLiteral("description")).toString());
+            pack.dayPath = dayPath;
+            pack.nightPath = nightPath;
+            pack.foregroundDayPath = fgDayPath;
+            pack.foregroundNightPath = fgNightPath;
+            const QColor seedColor(manifest.value(QStringLiteral("seed")).toString());
+            if (seedColor.isValid())
+                pack.seed = seedColor.name(QColor::HexRgb);
+            const auto scheme = manifest.value(QStringLiteral("paletteScheme")).toString();
+            if (MaterialPalette::schemes().contains(scheme))
+                pack.paletteScheme = scheme;
+            const QColor lightClock(manifest.value(QStringLiteral("clockColorLight")).toString());
+            if (lightClock.isValid())
+                pack.clockColorLight = lightClock.name(QColor::HexRgb);
+            const QColor darkClock(manifest.value(QStringLiteral("clockColorDark")).toString());
+            if (darkClock.isValid())
+                pack.clockColorDark = darkClock.name(QColor::HexRgb);
+            discovered.insert(id, pack);
+        }
+    }
+    m_packs = discovered;
+    ++m_packRevision;
+    emit packsChanged();
+}
+
+bool WallpaperTheme::hasThemePack(const QString &id) const { return m_packs.contains(id); }
+
+QVariantMap WallpaperTheme::packInfo(const QString &id, int revision) const {
+    Q_UNUSED(revision)
+    const auto it = m_packs.constFind(id);
+    if (it == m_packs.cend())
+        return {};
+    const auto &pack = it.value();
+    return {{QStringLiteral("id"), pack.id},
+            {QStringLiteral("version"), pack.version},
+            {QStringLiteral("author"), pack.author},
+            {QStringLiteral("dayUrl"), QUrl::fromLocalFile(pack.dayPath).toString()},
+            {QStringLiteral("nightUrl"), QUrl::fromLocalFile(pack.nightPath).toString()},
+            {QStringLiteral("foregroundDayUrl"),
+             pack.foregroundDayPath.isEmpty()
+                 ? QString()
+                 : QUrl::fromLocalFile(pack.foregroundDayPath).toString()},
+            {QStringLiteral("foregroundNightUrl"),
+             pack.foregroundNightPath.isEmpty()
+                 ? QString()
+                 : QUrl::fromLocalFile(pack.foregroundNightPath).toString()},
+            {QStringLiteral("seed"), pack.seed},
+            {QStringLiteral("paletteScheme"), pack.paletteScheme},
+            {QStringLiteral("clockColorLight"), pack.clockColorLight},
+            {QStringLiteral("clockColorDark"), pack.clockColorDark}};
+}
+
+QVariantList WallpaperTheme::availableThemePacks(const QString &locale, int revision) const {
+    Q_UNUSED(revision)
+    QVariantList list;
+    for (auto it = m_packs.cbegin(); it != m_packs.cend(); ++it) {
+        const auto &pack = it.value();
+        auto info = packInfo(pack.id);
+        info.insert(QStringLiteral("name"), localizedField(pack.names, locale, pack.id));
+        info.insert(QStringLiteral("description"),
+                    localizedField(pack.descriptions, locale, QString()));
+        list.append(info);
+    }
+    return list;
+}
+
+void WallpaperTheme::selectPreviewPack(const QString &choice, const QString &variant) {
+    if (enabled())
+        return;
+    const auto it = m_packs.constFind(choice);
+    if (it == m_packs.cend()) {
+        if (!m_palette.light.isEmpty() || !m_palette.dark.isEmpty()) {
+            m_palette = {};
+            emit changed();
+        }
+        return;
+    }
+    const auto &pack = it.value();
+    const QColor seedColor(pack.seed.isEmpty() ? QStringLiteral("#c6362c") : pack.seed);
+    const auto effectiveScheme =
+        (!variant.isEmpty() && variant != QStringLiteral("auto") &&
+         MaterialPalette::schemes().contains(variant))
+            ? variant
+            : (!pack.paletteScheme.isEmpty() && pack.paletteScheme != QStringLiteral("auto")
+                   ? pack.paletteScheme
+                   : QStringLiteral("vibrant"));
+    WallpaperPalette next;
+    next.seed = seedColor.name(QColor::HexRgb);
+    next.scheme = effectiveScheme;
+    next.light = MaterialPalette::fromSeed(seedColor.rgb(), effectiveScheme, false);
+    next.dark = MaterialPalette::fromSeed(seedColor.rgb(), effectiveScheme, true);
+    if (m_palette.seed != next.seed || m_palette.scheme != next.scheme ||
+        m_palette.light != next.light) {
+        m_palette = next;
+        emit changed();
+    }
+}
+
 void WallpaperTheme::configure(const QString &configDirectory, const QString &imageDirectory) {
     if (configDirectory == m_configDirectory && imageDirectory == m_imageDirectory)
         return;
@@ -156,19 +388,39 @@ void WallpaperTheme::fail(const QString &error) {
 void WallpaperTheme::select(const QString &choice, const QUrl &custom, const QString &variant) {
     if (!enabled())
         return;
-    const auto source =
-        choice == "custom" ? custom.toLocalFile()
-        : choice == "snow"
-            ? QString(":/assets/wallpapers/first-light.svg")
-            : QString(":/assets/wallpapers/%1.svg")
-                  .arg(QStringList{"abstract", "quiet", "kemono"}.contains(choice) ? choice
-                                                                                   : "first-light");
-    const auto selection = choice + "|" + source + "|" + variant;
+    QString source;
+    QString effectiveVariant = variant;
+    if (const auto packIt = m_packs.constFind(choice); packIt != m_packs.cend()) {
+        source = packIt->dayPath;
+        if ((effectiveVariant.isEmpty() || effectiveVariant == QStringLiteral("auto")) &&
+            !packIt->paletteScheme.isEmpty()) {
+            effectiveVariant = packIt->paletteScheme;
+        }
+        if (!packIt->seed.isEmpty()) {
+            const QColor seedColor(packIt->seed);
+            const auto seedScheme = effectiveVariant == QStringLiteral("auto")
+                                        ? QStringLiteral("vibrant")
+                                        : effectiveVariant;
+            m_palette.seed = seedColor.name(QColor::HexRgb);
+            m_palette.scheme = seedScheme;
+            m_palette.light = MaterialPalette::fromSeed(seedColor.rgb(), seedScheme, false);
+            m_palette.dark = MaterialPalette::fromSeed(seedColor.rgb(), seedScheme, true);
+        }
+    } else {
+        source = choice == "custom" ? custom.toLocalFile()
+                 : choice == "snow"
+                     ? QString(":/assets/wallpapers/first-light.svg")
+                     : QString(":/assets/wallpapers/%1.svg")
+                           .arg(QStringList{"abstract", "quiet", "kemono"}.contains(choice)
+                                    ? choice
+                                    : "first-light");
+    }
+    const auto selection = choice + "|" + source + "|" + effectiveVariant;
     if (selection == m_selection)
         return;
     cancel();
     m_selection = selection;
-    run(source, selection, variant, false);
+    run(source, selection, effectiveVariant, false);
 }
 bool WallpaperTheme::importImage(const QUrl &url, const QString &variant) {
     if (!enabled() || !MaterialPalette::schemes().contains(variant))

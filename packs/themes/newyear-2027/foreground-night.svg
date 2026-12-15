@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <defs>
+    <linearGradient id="nightFar" x1="0.2" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#4e293d"/>
+      <stop offset="1" stop-color="#2f1a2f"/>
+    </linearGradient>
+    <linearGradient id="nightMid" x1="0.2" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#3f2136"/>
+      <stop offset="1" stop-color="#241527"/>
+    </linearGradient>
+    <linearGradient id="nightValley" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#53212c"/>
+      <stop offset="1" stop-color="#291322"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M430 658L923 266Q944 246 966 272L1440 694V900H400Z" fill="url(#nightFar)"/>
+  <path d="M816 364L923 266Q944 246 966 272L1070 390L975 360L949 388L915 352L879 390Z" fill="#e6b798"/>
+  <path d="M944 252L966 272L1440 694V748L1060 492L968 374Z" fill="#231223" opacity="0.58"/>
+
+  <path d="M0 716L341 342Q372 307 406 347L834 769L1000 900H0Z" fill="url(#nightMid)"/>
+  <path d="M262 430L341 342Q372 307 406 347L515 472L406 430L374 458L339 410L299 455Z" fill="#d8a28a"/>
+  <path d="M374 343L406 347L834 769L570 691L421 482Z" fill="#1b0f1e" opacity="0.65"/>
+
+  <path d="M0 702Q290 592 573 722Q795 831 1052 691Q1270 575 1440 674V900H0Z" fill="url(#nightValley)"/>
+  <path d="M0 838Q249 715 516 831Q837 951 1111 817Q1318 736 1440 787V900H0Z" fill="#211120"/>
+</svg>

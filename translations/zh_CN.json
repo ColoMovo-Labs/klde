@@ -1067,5 +1067,13 @@
   "settings.workspaces.new-name": "新工作区名称（可选）…",
   "settings.workspaces.current": "当前",
   "settings.workspaces.switch": "切换",
-  "shell.overview.move-to-workspace": "把窗口挪到工作区"
+  "shell.overview.move-to-workspace": "把窗口挪到工作区",
+  "language.packs.title": "已安装的语言与语气扩展包",
+  "language.packs.reload": "重新扫描",
+  "language.packs.apply": "启用",
+  "language.packs.active": "已启用",
+  "wallpaper.packs.title": "已安装的主题扩展包",
+  "wallpaper.packs.reload": "重新扫描",
+  "wallpaper.packs.apply": "应用主题",
+  "wallpaper.packs.active": "当前使用"
 }
