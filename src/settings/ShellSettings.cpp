@@ -32,6 +32,7 @@ ShellSettings::ShellSettings(QObject *parent) : QObject(parent) {
     define(QStringLiteral("appearance.windowRadius"), integer, 12, {}, 0, 32);
     define(QStringLiteral("appearance.focusBorder"), boolean, true);
     define(QStringLiteral("appearance.adaptiveBlurContrast"), boolean, true);
+    define(QStringLiteral("appearance.kdeSuiteTheme"), boolean, true);
     define(QStringLiteral("desktop.iconsEnabled"), boolean, true);
     define(QStringLiteral("desktop.drawerEnabled"), boolean, true);
     define(QStringLiteral("desktop.drawerFolder"), string, QStringLiteral("desktop"),

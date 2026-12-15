@@ -1,0 +1,17 @@
+[Desktop Entry]
+DefaultProfile=owoDE.profile
+
+[KonsoleWindow]
+RememberWindowSize=true
+ShowMenuBarByDefault=false
+ShowWindowTitleOnTitleBar=true
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled
+
+[TabBar]
+ExpandTabWidth=false
+NewTabButton=true
+TabBarPosition=Top
+TabBarVisibility=ShowTabBarWhenNeeded

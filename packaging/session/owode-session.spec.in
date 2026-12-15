@@ -31,6 +31,13 @@ Requires: xrdb
 Requires: dbus-daemon
 Requires: dbus-tools
 Requires: fcitx5 >= 5.1.19
+Recommends: owode-kde-integration
+Recommends: dolphin
+Recommends: konsole
+Recommends: kate
+Recommends: gwenview
+Recommends: okular
+Recommends: ark
 Recommends: fcitx5-chinese-addons
 Recommends: fcitx5-configtool
 Requires: bash

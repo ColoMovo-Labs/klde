@@ -190,7 +190,45 @@ QVariantList ExtensionManagerBackend::featureModules() const {
                    QStringLiteral("owo Editor"), zh),
     };
 
+    const QVariantList kdeSuiteApps{
+        suiteEntry(QStringLiteral("dolphin"), QStringLiteral("Dolphin 文件"),
+                   QStringLiteral("Dolphin Files"), zh),
+        suiteEntry(QStringLiteral("konsole"), QStringLiteral("Konsole 终端"),
+                   QStringLiteral("Konsole Terminal"), zh),
+        suiteEntry(QStringLiteral("kate"), QStringLiteral("Kate 编辑器"),
+                   QStringLiteral("Kate Editor"), zh),
+        suiteEntry(QStringLiteral("gwenview"), QStringLiteral("Gwenview 看图"),
+                   QStringLiteral("Gwenview Photos"), zh),
+        suiteEntry(QStringLiteral("okular"), QStringLiteral("Okular 文档"),
+                   QStringLiteral("Okular Reader"), zh),
+        suiteEntry(QStringLiteral("ark"), QStringLiteral("Ark 归档"),
+                   QStringLiteral("Ark Archives"), zh),
+    };
+    const bool kdeEngineInstalled =
+        QFileInfo::exists(QStringLiteral("/usr/lib/x86_64-linux-gnu/qt6/plugins/styles/libowode_kstyle.so")) ||
+        QFileInfo::exists(QStringLiteral("/usr/lib64/qt6/plugins/styles/libowode_kstyle.so")) ||
+        QFileInfo::exists(QStringLiteral("/usr/lib/qt6/plugins/styles/libowode_kstyle.so"));
+
     return {
+        QVariantMap{
+            {QStringLiteral("id"), QStringLiteral("kde-suite-theme")},
+            {QStringLiteral("icon"), QStringLiteral("palette")},
+            {QStringLiteral("toggleable"), true},
+            {QStringLiteral("enabled"), vals.value(QStringLiteral("appearance.kdeSuiteTheme"), true).toBool()},
+            {QStringLiteral("badge"),
+             kdeEngineInstalled
+                 ? (zh ? QStringLiteral("已安装 · KStyle + Kirigami")
+                       : QStringLiteral("Installed · KStyle + Kirigami"))
+                 : (zh ? QStringLiteral("扩展引擎 · owode-kde-integration")
+                       : QStringLiteral("Engine · owode-kde-integration"))},
+            {QStringLiteral("name"),
+             zh ? QStringLiteral("KDE 应用套件云霜原生主题引擎")
+                : QStringLiteral("KDE Gear Native owoDE Theme Engine")},
+            {QStringLiteral("description"),
+             zh ? QStringLiteral("通过 OwoStyle (KStyle)、OwoDesktop (Kirigami QQC2)、毛玻璃终端配置与圆角顶栏，将 Dolphin、Konsole、Kate、Okular 等现有 KDE 应用无缝转换为云霜原生风格")
+                : QStringLiteral("Transforms Dolphin, Konsole, Kate, Okular, and Kirigami apps into native owoDE aesthetic via OwoStyle, OwoDesktop QQC2, frosted terminal profile, and clean headerbars")},
+            {QStringLiteral("suiteApps"), kdeSuiteApps},
+        },
         QVariantMap{
             {QStringLiteral("id"), QStringLiteral("desktop-icons")},
             {QStringLiteral("icon"), QStringLiteral("apps")},
@@ -259,6 +297,8 @@ QVariantList ExtensionManagerBackend::featureModules() const {
 bool ExtensionManagerBackend::toggleFeatureModule(const QString &moduleId, bool enabled) {
     if (!m_settings)
         return false;
+    if (moduleId == QStringLiteral("kde-suite-theme"))
+        return m_settings->setValue(QStringLiteral("appearance.kdeSuiteTheme"), enabled);
     if (moduleId == QStringLiteral("desktop-icons"))
         return m_settings->setValue(QStringLiteral("desktop.iconsEnabled"), enabled);
     if (moduleId == QStringLiteral("file-drawer"))
@@ -271,10 +311,12 @@ bool ExtensionManagerBackend::toggleFeatureModule(const QString &moduleId, bool 
 }
 
 bool ExtensionManagerBackend::launchSuiteApp(const QString &binaryName) const {
-    static const QStringList allowed{QStringLiteral("owode-files"),
-                                     QStringLiteral("owode-calculator"),
-                                     QStringLiteral("owode-terminal"),
-                                     QStringLiteral("owode-editor")};
+    static const QStringList allowed{
+        QStringLiteral("owode-files"), QStringLiteral("owode-calculator"),
+        QStringLiteral("owode-terminal"), QStringLiteral("owode-editor"),
+        QStringLiteral("dolphin"), QStringLiteral("konsole"),
+        QStringLiteral("kate"), QStringLiteral("gwenview"),
+        QStringLiteral("okular"), QStringLiteral("ark")};
     if (!allowed.contains(binaryName))
         return false;
     const QString exe = QStandardPaths::findExecutable(binaryName);

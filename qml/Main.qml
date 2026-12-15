@@ -134,7 +134,7 @@ ApplicationWindow {
             accent: Tokens.primary,
             onAccent: Tokens.textOnPrimary,
             error: Tokens.error
-        }, Tokens.reducedMotion);
+        }, Tokens.reducedMotion, Shell.settings.values["appearance.kdeSuiteTheme"] !== false);
         Shell.appearance.configureWindows(Shell.settings.values["appearance.windowRadius"], Shell.settings.values["appearance.focusBorder"], Tokens.primary, Tokens.reducedMotion);
     }
     function showNotification(notificationId: string): void {
@@ -368,7 +368,7 @@ ApplicationWindow {
     Connections {
         target: Shell.settings
         function onValueChanged(key: string): void {
-            if (key.startsWith("lockscreen.clock") || key.startsWith("desktop.clock") || key.startsWith("wallpaper.") || ["appearance.dayStart", "appearance.nightStart", "appearance.windowRadius", "appearance.focusBorder", "appearance.wallpaper", "appearance.wallpaperFile", "appearance.paletteScheme"].indexOf(key) >= 0)
+            if (key.startsWith("lockscreen.clock") || key.startsWith("desktop.clock") || key.startsWith("wallpaper.") || ["appearance.dayStart", "appearance.nightStart", "appearance.windowRadius", "appearance.focusBorder", "appearance.wallpaper", "appearance.wallpaperFile", "appearance.paletteScheme", "appearance.kdeSuiteTheme"].indexOf(key) >= 0)
                 window.applyScene();
             else if (key.startsWith("depth."))
                 Qt.callLater(window.applyScene);

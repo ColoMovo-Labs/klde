@@ -1,0 +1,25 @@
+[DetailsMode]
+ExpandableFolders=true
+IconSize=22
+
+[General]
+BrowseThroughArchives=true
+GlobalViewProps=true
+ShowFullPath=false
+ShowSpaceInfo=true
+ShowStatusBar=true
+ShowToolTips=false
+ShowZoomSlider=false
+
+[IconsMode]
+IconSize=64
+MaximumTextLines=2
+PreviewSize=80
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled
+
+[MainWindow][Toolbar mainToolBar]
+IconSize=20
+ToolButtonStyle=IconOnly

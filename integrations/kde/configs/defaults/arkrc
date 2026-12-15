@@ -1,0 +1,6 @@
+[General]
+ShowInfoPanel=true
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled

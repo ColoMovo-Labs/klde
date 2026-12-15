@@ -1,0 +1,16 @@
+[General]
+Show Full Path in Title=false
+
+[KTextEditor Renderer]
+Animate Bracket Matching=true
+Line Height Multiplier=1.15
+Word Wrap Marker=false
+
+[KTextEditor View]
+Dynamic Word Wrap=true
+Line Numbers=true
+Scroll Bar Mini Map=false
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled

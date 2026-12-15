@@ -31,7 +31,8 @@ class AppearanceController : public QObject {
     bool frameActive() const { return m_frameActive; }
     void setEnabled(bool enabled);
     Q_INVOKABLE bool scheduledDark(const QString &isoDate, int dayStart, int nightStart) const;
-    Q_INVOKABLE bool publish(bool dark, const QVariantMap &colors, bool reducedMotion = false);
+    Q_INVOKABLE bool publish(bool dark, const QVariantMap &colors, bool reducedMotion = false,
+                             bool kdeSuiteTheme = true);
     Q_INVOKABLE void retry();
     Q_INVOKABLE bool configureWindows(int radius, bool focusBorder, const QColor &accent,
                                       bool reducedMotion);
@@ -40,7 +41,7 @@ class AppearanceController : public QObject {
     void syncRequested();
 
   private:
-    bool writePalette(bool dark, const QVariantMap &colors, bool reducedMotion);
+    bool writePalette(bool dark, const QVariantMap &colors, bool reducedMotion, bool kdeSuiteTheme);
     void next();
     void probeEffect();
     void effectCall(const QString &method, const QVariantList &arguments,
@@ -59,6 +60,7 @@ class AppearanceController : public QObject {
     bool m_frameActive = false;
     bool m_dark = false;
     bool m_reducedMotion = false;
+    bool m_kdeSuiteTheme = true;
     bool m_enabled = false;
     bool m_ready = false;
     bool m_failed = false;

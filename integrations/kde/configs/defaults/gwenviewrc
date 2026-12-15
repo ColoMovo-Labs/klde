@@ -1,0 +1,11 @@
+[General]
+SideBarPage=information
+
+[ImageView]
+AlphaBackgroundMode=AlphaBackgroundCheckBoard
+AnimationMethod=GLAnimation
+ThumbnailBarIsVisible=true
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled

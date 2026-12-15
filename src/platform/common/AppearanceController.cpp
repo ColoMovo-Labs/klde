@@ -216,7 +216,26 @@ bool AppearanceController::scheduledDark(const QString &isoDate, int dayStart,
     return dayStart < nightStart ? minute < dayStart || minute >= nightStart
                                  : minute >= nightStart && minute < dayStart;
 }
-bool AppearanceController::writePalette(bool dark, const QVariantMap &colors, bool reducedMotion) {
+bool hasOwoKdeStylePlugin() {
+    static const QStringList candidates{
+        QStringLiteral("/usr/lib/x86_64-linux-gnu/qt6/plugins/styles/libowode_kstyle.so"),
+        QStringLiteral("/usr/lib64/qt6/plugins/styles/libowode_kstyle.so"),
+        QStringLiteral("/usr/lib/qt6/plugins/styles/libowode_kstyle.so"),
+        QStringLiteral("/usr/local/lib/qt6/plugins/styles/libowode_kstyle.so"),
+    };
+    for (const QString &p : candidates) {
+        if (QFileInfo::exists(p))
+            return true;
+    }
+    return false;
+}
+
+bool hasOwoPapirusIcons() {
+    return QFileInfo::exists(QStringLiteral("/usr/share/icons/owode-papirus/index.theme"));
+}
+
+bool AppearanceController::writePalette(bool dark, const QVariantMap &colors, bool reducedMotion,
+                                        bool kdeSuiteTheme) {
 #if defined(OWODE_HAVE_KCONFIG)
     for (const auto *key :
          {"surface", "view", "text", "secondary", "accent", "onAccent", "error"}) {
@@ -230,16 +249,30 @@ bool AppearanceController::writePalette(bool dark, const QVariantMap &colors, bo
     const auto color = [&colors](const char *key) {
         return colorComponents(colors.value(QLatin1StringView(key)).value<QColor>());
     };
+    const QColor surfaceCol = colors.value(QStringLiteral("surface")).value<QColor>();
+    const QColor viewCol = colors.value(QStringLiteral("view")).value<QColor>();
+    const QColor accentCol = colors.value(QStringLiteral("accent")).value<QColor>();
+    const auto blend = [](const QColor &a, const QColor &b, double t) {
+        return QColor::fromRgbF(a.redF() + (b.redF() - a.redF()) * t,
+                                a.greenF() + (b.greenF() - a.greenF()) * t,
+                                a.blueF() + (b.blueF() - a.blueF()) * t);
+    };
+    const QStringList viewAlt = colorComponents(blend(viewCol, accentCol, dark ? 0.045 : 0.03));
+    const QStringList headerBg = colorComponents(blend(surfaceCol, accentCol, dark ? 0.05 : 0.035));
+
     for (const auto *name :
          {"Window", "View", "Button", "Selection", "Tooltip", "Complementary", "Header"}) {
         KConfigGroup group(&config, QStringLiteral("Colors:") + QLatin1StringView(name));
         const bool selection = QLatin1StringView(name) == "Selection";
+        const bool isView = QLatin1StringView(name) == "View";
+        const bool isHeader = QLatin1StringView(name) == "Header";
         group.writeEntry("BackgroundNormal",
-                         color(selection                           ? "accent"
-                               : QLatin1StringView(name) == "View" ? "view"
-                                                                   : "surface"),
+                         selection ? color("accent")
+                                   : (isView ? color("view")
+                                             : (isHeader ? headerBg : color("surface"))),
                          KConfig::Notify);
-        group.writeEntry("BackgroundAlternate", color(selection ? "accent" : "surface"),
+        group.writeEntry("BackgroundAlternate",
+                         selection ? color("accent") : (isView ? viewAlt : color("surface")),
                          KConfig::Notify);
         group.writeEntry("ForegroundNormal", color(selection ? "onAccent" : "text"),
                          KConfig::Notify);
@@ -255,6 +288,29 @@ bool AppearanceController::writePalette(bool dark, const QVariantMap &colors, bo
     general.writeEntry("AccentColor", color("accent"), KConfig::Notify);
     KConfigGroup kde(&config, QStringLiteral("KDE"));
     kde.writeEntry("AnimationDurationFactor", reducedMotion ? 0.0 : 1.0, KConfig::Notify);
+    if (hasOwoKdeStylePlugin()) {
+        kde.writeEntry("widgetStyle",
+                       kdeSuiteTheme ? QStringLiteral("owode") : QStringLiteral("Breeze"),
+                       KConfig::Notify);
+        kde.writeEntry("ShowIconsOnPushButtons", !kdeSuiteTheme, KConfig::Notify);
+        kde.writeEntry("ShowIconsInMenuItems", true, KConfig::Notify);
+    }
+    if (hasOwoPapirusIcons()) {
+        KConfigGroup icons(&config, QStringLiteral("Icons"));
+        icons.writeEntry("Theme",
+                         kdeSuiteTheme
+                             ? (dark ? QStringLiteral("owode-papirus-dark")
+                                     : QStringLiteral("owode-papirus"))
+                             : (dark ? QStringLiteral("Papirus-Dark") : QStringLiteral("Papirus")),
+                         KConfig::Notify);
+    }
+    const QString markerPath =
+        QDir(m_directory).filePath(QStringLiteral("owode/kde-suite-theme-disabled"));
+    if (!kdeSuiteTheme) {
+        writeUtf8File(markerPath, QByteArrayLiteral("1\n"));
+    } else if (QFileInfo::exists(markerPath)) {
+        QFile::remove(markerPath);
+    }
     KConfigGroup wm(&config, QStringLiteral("WM"));
     wm.writeEntry("activeBackground", color("surface"), KConfig::Notify);
     wm.writeEntry("activeForeground", color("text"), KConfig::Notify);
@@ -263,7 +319,7 @@ bool AppearanceController::writePalette(bool dark, const QVariantMap &colors, bo
     if (!config.sync())
         return false;
     syncGtkPreferences(m_directory, dark, reducedMotion);
-    for (const int changeType : {0, 2}) {
+    for (const int changeType : {0, 2, 4}) {
         auto message = QDBusMessage::createSignal(QStringLiteral("/KGlobalSettings"),
                                                   QStringLiteral("org.kde.KGlobalSettings"),
                                                   QStringLiteral("notifyChange"));
@@ -280,17 +336,21 @@ bool AppearanceController::writePalette(bool dark, const QVariantMap &colors, bo
     Q_UNUSED(dark)
     Q_UNUSED(colors)
     Q_UNUSED(reducedMotion)
+    Q_UNUSED(kdeSuiteTheme)
     return false;
 #endif
 }
-bool AppearanceController::publish(bool dark, const QVariantMap &colors, bool reducedMotion) {
+bool AppearanceController::publish(bool dark, const QVariantMap &colors, bool reducedMotion,
+                                   bool kdeSuiteTheme) {
     if (!m_enabled)
         return false;
-    if (m_dark == dark && m_lastColors == colors && m_reducedMotion == reducedMotion)
+    if (m_dark == dark && m_lastColors == colors && m_reducedMotion == reducedMotion &&
+        m_kdeSuiteTheme == kdeSuiteTheme)
         return true;
-    const bool palette = writePalette(dark, colors, reducedMotion);
+    const bool palette = writePalette(dark, colors, reducedMotion, kdeSuiteTheme);
     m_dark = dark;
     m_reducedMotion = reducedMotion;
+    m_kdeSuiteTheme = kdeSuiteTheme;
     m_lastColors = colors;
     m_ready = false;
     m_failed = !palette || m_settingsExecutable.isEmpty();

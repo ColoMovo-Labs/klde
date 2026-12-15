@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=owoDE YunShuang
+Name[zh_CN]=owoDE 云霜圆润顶栏
+Comment=Rounded frosted-glass Material Expressive 3 window decoration for owoDE
+Comment[zh_CN]=owoDE 云霜圆角毛玻璃一体式窗口标题栏装饰
+Encoding=UTF-8
+X-KDE-PluginInfo-Author=ColoMovo-Labs
+X-KDE-PluginInfo-Name=owode-yunshuang
+X-KDE-PluginInfo-Version=1.0.0
+X-KDE-PluginInfo-License=GPLv3
+X-KDE-PluginInfo-EnabledByDefault=true

@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=owoDE YunShuang (Dark)
+Comment=Rounded frosted expressive icon overlay for owoDE KDE Gear suite
+Inherits=Papirus-Dark,Papirus,breeze-dark,hicolor
+Directories=places/scalable
+
+[places/scalable]
+Context=Places
+Size=64
+MinSize=16
+MaxSize=512
+Type=Scalable

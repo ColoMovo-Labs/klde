@@ -1,0 +1,9 @@
+[Dlg Performance]
+SmoothScrolling=true
+
+[Main View]
+ShowLeftPanel=true
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled

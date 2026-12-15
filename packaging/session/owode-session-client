@@ -30,6 +30,16 @@ if [[ "$systemd_owner" == *'boolean true'* ]]; then activation_options+=(--syste
 session_schemas=()
 if [[ -n "${GSETTINGS_SCHEMA_DIR:-}" ]]; then session_schemas+=("GSETTINGS_SCHEMA_DIR=$GSETTINGS_SCHEMA_DIR"); fi
 if [[ -n "${OWODE_ICON_THEME:-}" ]]; then session_schemas+=("OWODE_ICON_THEME=$OWODE_ICON_THEME"); fi
+owode_qqc2_enabled=0
+if [[ ! -f "${XDG_CONFIG_HOME:-${HOME:-/nonexistent}/.config}/owode/kde-suite-theme-disabled" ]]; then
+    for qqc2_dir in /usr/lib/x86_64-linux-gnu/qt6/qml/OwoDesktop /usr/lib64/qt6/qml/OwoDesktop /usr/lib/qt6/qml/OwoDesktop; do
+        if [[ -f "$qqc2_dir/qmldir" ]]; then
+            owode_qqc2_enabled=1
+            session_schemas+=("QT_QUICK_CONTROLS_STYLE=OwoDesktop" "QT_QUICK_CONTROLS_FALLBACK_STYLE=Basic")
+            break
+        fi
+    done
+fi
 dbus-update-activation-environment "${activation_options[@]}" "${session_schemas[@]}" \
     "DISPLAY=${DISPLAY:-}" "WAYLAND_DISPLAY=$WAYLAND_DISPLAY" "XAUTHORITY=${XAUTHORITY:-}" \
     "XDG_CURRENT_DESKTOP=${XDG_CURRENT_DESKTOP:-owoDE}" \
@@ -54,6 +64,10 @@ fi
 # QT_NO_XDG_DESKTOP_PORTAL is also compositor-only; our apps need portals.
 unset QT_QPA_PLATFORM QT_NO_XDG_DESKTOP_PORTAL
 export QT_QPA_PLATFORMTHEME=kde
+if (( owode_qqc2_enabled == 1 )); then
+    export QT_QUICK_CONTROLS_STYLE=OwoDesktop
+    export QT_QUICK_CONTROLS_FALLBACK_STYLE=Basic
+fi
 sycoca_cached=0
 for sycoca_file in "${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}"/ksycoca6_*; do
     if [[ -s "$sycoca_file" ]]; then

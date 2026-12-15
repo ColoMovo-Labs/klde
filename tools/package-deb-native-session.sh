@@ -13,7 +13,7 @@ Priority: optional
 Architecture: all
 Maintainer: owoDE contributors
 Depends: klde-shell-preview (= $version), kwin-wayland (>= 4:6.3), layer-shell-qt (>= 6.3), xwayland, x11-xserver-utils, libkscreen-bin, plasma-integration, kde-style-breeze, gsettings-desktop-schemas, libglib2.0-bin, dconf-gsettings-backend, dconf-service, xdg-desktop-portal, xdg-desktop-portal-gtk, libkscreenlocker6, kde-spectacle, libkf6service-bin, qml6-module-org-kde-kirigami, plasma-desktoptheme, milou, qml6-module-org-kde-kcmutils, dbus-bin, dbus-daemon, fcitx5 (>= 5.1.12)
-Recommends: fcitx5-chinese-addons, fcitx5-config-qt, owode-window-effects, bluedevil, libkf6kcmutils-bin, pipewire-pulse | pulseaudio
+Recommends: owode-kde-integration, fcitx5-chinese-addons, fcitx5-config-qt, owode-window-effects, dolphin, konsole, kate, gwenview, okular, ark, bluedevil, libkf6kcmutils-bin, pipewire-pulse | pulseaudio
 Description: owoDE KWin Wayland login session
  Adds owoDE as an opt-in Wayland session alongside existing desktops.
  Launches the native shell and system applications in a KWin session.
