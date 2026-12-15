@@ -37,7 +37,8 @@ Item {
             const loader = findChild(center, "settingsPageLoader");
             const headline = findChild(center, "settingsHeadline");
             verify(loader !== null && headline !== null);
-            compare(center.pages.length, 14);
+            compare(center.pages.length, 15);
+            verify(center.pages.some(entry => entry.id === "extensions"));
             for (const entry of center.pages) {
                 center.openPage(entry.id);
                 compare(center.page, entry.id);
