@@ -1,106 +1,163 @@
+<div align="center">
+
+<img src="docs/assets/owode-logo.png" alt="owoDE Logo" width="84" height="84" />
+
 # owoDE · owo Desktop Environment
 
-**正在准备 owoDE 0.0.1 Alpha · 云霜（YunShuang）。**
+**代号：云霜（YunShuang）· `v0.0.1 Alpha`**
 
-一个基于 Qt 6、QML 与 KWin 的 Linux / Wayland 桌面环境。浮动胶囊顶栏、
-简洁的 Dock、随时间变化的山景时钟，以及跟随壁纸配色的深浅主题，共同组成 owoDE 的桌面体验。
+*随昼夜变色的雪山工作区 · 基于 Qt 6、Qt Quick 与 KWin 的轻盈 Linux / Wayland 桌面环境*
 
-[English](README.en.md) · [CNB](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE) ·
-[GitHub](https://github.com/ColoMovo-Labs/klde)
+<p>
+  <strong>简体中文</strong> ·
+  <a href="README.cute.md">可爱版</a> ·
+  <a href="README.en.md">English</a> ·
+  <a href="README.awww.md">awww～</a>
+</p>
 
-![owoDE 实机桌面：胶囊顶栏、夜间山景与 Dock](docs/screenshots/owode-desktop-20261112.png)
+<p>
+  <a href="https://github.com/ColoMovo-Labs/klde/releases"><img src="https://img.shields.io/badge/Release-0.0.1%20Alpha%20YunShuang-3b6bd1?style=flat-square" alt="Release 0.0.1 Alpha YunShuang" /></a>
+  <img src="https://img.shields.io/badge/Stack-Qt%206%20%7C%20Qt%20Quick%20%7C%20KWin-2e548e?style=flat-square" alt="Qt 6 KWin" />
+  <img src="https://img.shields.io/badge/Session-Wayland%20%2B%20XWayland-415775?style=flat-square" alt="Wayland" />
+  <img src="https://img.shields.io/badge/Distros-Debian%2013%20%7C%20Fedora%2045-2c6b4f?style=flat-square" alt="Debian 13 & Fedora 45" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-192f51?style=flat-square" alt="GPL-3.0-or-later" /></a>
+</p>
 
-*项目拥有者提供的实机截图，2026 年 11 月 12 日。*
+<p>
+  <a href="https://colomovo-labs.github.io/klde/?lang=zh"><strong>🌐 交互式展示官网</strong></a> ·
+  <a href="https://github.com/ColoMovo-Labs/klde/releases"><strong>📦 下载云霜 Alpha</strong></a> ·
+  <a href="https://github.com/ColoMovo-Labs/klde"><strong>GitHub 主仓库</strong></a> ·
+  <a href="https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE"><strong>CNB 镜像仓库</strong></a>
+</p>
 
-[云霜浅色桌面](docs/screenshots/yunshuang-debian13-light.png) ·
-[云霜深色桌面](docs/screenshots/yunshuang-debian13-dark.png)
+<br />
 
-## 桌面体验
+<img src="docs/screenshots/owode-desktop-20261112.png" alt="owoDE 实机桌面：胶囊顶栏、夜间山景与 Dock" width="92%" />
 
-- 原生 Wayland 顶栏与 Dock：应用启动、窗口切换、工作区、系统托盘与通知。
-- Dock 保留最小化应用，单窗口点击恢复并置前，多窗口可选择要恢复的窗口；支持更换启动器 Logo。
-- 时序胶囊：山景、太阳与月亮随本地时间变化；音乐、网络、音量、电源等系统状态集中展示。
-- 自定义壁纸支持本地路径和网络图片地址，自动生成 Material You 深浅配色，提供 end-4 风格自动选色与多种方案；支持透明、模糊、动效和界面密度调整。
-- 整体显示缩放，修改后可确认保留或自动恢复。
-- 原生锁屏：日期位于时钟上方，默认安卓风格圆润粗体，保留多种时钟字体与本地字体导入。
-- 在 owoDE 内管理工作区，手动切换浮动或平铺；浮动应用提供三个窗口按钮。
-- 可独立构建的应用：高精度及程序员计算器、Files 文件管理器；另有离线手写公式计算器开发版。
+<sub><em>owoDE 实机运行截图 · 胶囊顶栏、时序雪山与 Dock</em></sub>
 
-云霜 Alpha 提供 Debian 13 amd64 和 Fedora 45 x86_64 两套配对安装包。
-预发布前的剩余工作、测试记录和安装说明集中保存在下列文档中。
+</div>
 
-## 安装与应用
+---
 
-- [云霜安装、升级与恢复](docs/release/0.0.1/INSTALLATION.md)
-- [GitHub Releases](https://github.com/ColoMovo-Labs/klde/releases)
-- [预发布验收进度](docs/development/production-readiness.md)
-- [云霜发布说明](docs/release/0.0.1/RELEASE_NOTES.md)
-- [Files 文件管理器](apps/files/README.md)
-- [高精度与程序员计算器](apps/calculator/README.md)
-- [离线手写公式计算器](apps/formula-calculator/README.md)
+## ✨ 0.0.1 Alpha「云霜」核心亮点
 
-预发布安装包通过 CNB 流水线生成，并附对应源码、提交编号、校验值与测试记录。
-`KLDE`、`klde-shell` 和 `org.klde.*` 保留为源码与包的兼容标识。
+| 特性 | 说明 |
+| :--- | :--- |
+| **🏔️ 昼夜雪山与景深时钟** | 同一片雪山在晴昼与雪夜之间自然过渡；景深时钟藏在山脊后方，随本机时间实时走动，支持多字体样式与本地字体导入。 |
+| **💊 浮动时序胶囊顶栏** | 顶栏胶囊中的山景、太阳与月亮随本地时间变化；音乐、网络、音量、电源、通知与工作区状态集中呈现。 |
+| **🪟 平铺 / 浮动双工作流** | 每个工作区支持平铺与浮动自由切换；最小化窗口自动收至 Dock，单窗口点击置前还原，多窗口支持预览选择。 |
+| **🎨 Monet 壁纸配色与全套深浅色** | 跟随壁纸自动提取协调配色，支持调节透明、模糊、动效与界面密度；显示缩放改动后支持确认保留或自动回退。 |
+| **🐾 Kemono / Furry 友好多语风** | 内置 `Hello, owo` 初次设置向导，支持在 **简体中文 / 可爱版 / English / awww～** 等语风间自由切换。 |
+| **🔒 纯本地偏好，安全卸载** | 外观、固定应用与快捷键均保存在 `~/.config/owode`；独立登录会话不覆盖原桌面，卸载会话即可无痕恢复。 |
 
-## 设计与架构
+> [!NOTE]
+> `KLDE`、`klde-shell`、`KLDE.Shell` 和 `org.klde.*` 保留作为底层源码、包名与 CI 兼容标识；面向用户的桌面品牌统一为 **owoDE（owo Desktop Environment）**。
 
-QML 界面 → Qt 模型与控制器 → 系统服务与 KWin 适配。
+---
 
-[总体架构](ARCHITECTURE.md) · [设计语言](DESIGN.md) ·
-[Monet 配色](docs/design/monet-palette.md) · [路线图](ROADMAP.md) ·
-[窗口管理](docs/architecture/window-management.md) · [第三方来源](docs/legal/third-party.md)
+## 🧰 owo 可选应用套件（App Suite）
 
-## 开发
+除了核心桌面 Shell，我们还提供了一组以 Qt 6 / Qt Quick 打造的轻量原生应用，均已通过 `CTest` 与 `qmllint` 自动化检验：
 
-CircleCI 是权威环境；本地主要用于编辑、审阅和提交。云端构建使用 Ubuntu 26.04
-和 Fedora 44 的系统 Qt，不把本地笔记本性能当作运行时性能指标。
+| 应用 | 当前版本 | 核心能力 | 源码分支 |
+| :--- | :---: | :--- | :--- |
+| **owo Files** (`owode-files`) | `0.2.0` | KIO 文件浏览、属性面板 (`Alt+Enter`)、在此打开终端 (`F4`)、新建文本 (`Ctrl+Alt+N`)、智能重命名 (`F2`) | [`feat/app-files-0.2.0`](https://github.com/ColoMovo-Labs/klde/tree/feat/app-files-0.2.0) |
+| **owo Calculator** (`owode-calculator`) | `0.3.0` | 科学/高精度与程序员模式、输入即算实时预览、会话历史面板 (`Ctrl+H`)、结果一键复制反馈 | [`feat/app-calculator-0.3.0`](https://github.com/ColoMovo-Labs/klde/tree/feat/app-calculator-0.3.0) |
+| **owo Utilities** (`owode-utilities`) | `0.2.0` | 文本编辑器（行内查找 `Ctrl+F`/`F3`、状态栏、字号缩放、拖放打开）+ 看图器（自然排序目录切换、滚轮缩放、左右旋转） | [`feat/app-utilities-0.2.0`](https://github.com/ColoMovo-Labs/klde/tree/feat/app-utilities-0.2.0) |
+| **owo Terminal** (`owode-terminal`) | `0.1.1` | 跟随云霜昼夜配色的轻量终端，支持多标签页与快捷键切换 | 独立套件包 |
+| **套件整合分支** | `YunShuang` | 包含上述 3 项应用套件的完整增量提交 | [`feat/app-suite-yunshuang`](https://github.com/ColoMovo-Labs/klde/tree/feat/app-suite-yunshuang) |
 
-```sh
-# 这些命令用于已配置的云端构建环境
+---
+
+## 📦 快速试用云霜（0.0.1 Alpha）
+
+Debian 13 与 Fedora 45 双平台发布包均已各通过 **35 项自动化测试**，每个 ZIP 内含配套的桌面 Shell 与登录会话包。安装后注销，在登录界面选择 **`owoDE (Wayland)`** 即可体验。
+
+### Debian 13 (`amd64` · 24 MB)
+
+```bash
+# 下载 owoDE-0.0.1-Alpha-YunShuang-Debian13-amd64.zip 后执行：
+unzip owoDE-0.0.1-Alpha-YunShuang-Debian13-amd64.zip -d owode-debian && cd owode-debian
+sha256sum -c SHA256SUMS
+sudo apt install ./klde-shell-preview_0.1.0-1_amd64.deb ./owode-session_0.1.0-1_all.deb
+```
+
+<sub>恢复原桌面：登录界面直接切回；卸载登录会话项：<code>sudo apt remove owode-session</code></sub>
+
+### Fedora 45 (`x86_64` · 21 MB)
+
+```bash
+# 下载 owoDE-0.0.1-Alpha-YunShuang-Fedora45-x86_64.zip 后执行：
+unzip owoDE-0.0.1-Alpha-YunShuang-Fedora45-x86_64.zip -d owode-fedora && cd owode-fedora
+sha256sum -c SHA256SUMS
+sudo dnf --setopt=localpkg_gpgcheck=False install ./klde-shell-preview-*.rpm ./owode-session-*.rpm
+```
+
+<sub>Alpha RPM 尚未签名，该参数仅作用于本次安装；卸载登录会话项：<code>sudo dnf remove owode-session</code></sub>
+
+> 完整发布包、冻结源码与校验值请前往 **[GitHub Releases](https://github.com/ColoMovo-Labs/klde/releases)**，详细升级与回退指南见 [安装文档](https://github.com/ColoMovo-Labs/klde/blob/release/yunshuang-0.0.1-alpha/docs/release/0.0.1/INSTALLATION.md) 与 [发布说明](https://github.com/ColoMovo-Labs/klde/blob/release/yunshuang-0.0.1-alpha/docs/release/0.0.1/RELEASE_NOTES.md)。
+
+---
+
+## 🏗️ 架构与技术文档
+
+```text
+┌────────────────────────────────────────────────────────┐
+│  QML / Qt Quick Presentation (Top Bar · Dock · Panels) │
+├────────────────────────────────────────────────────────┤
+│  Qt 6 Models & Controllers (Theme · Audio · Fcitx5)    │
+├────────────────────────────────────────────────────────┤
+│  KWin Compositor · LayerShellQt · Wayland · XWayland   │
+└────────────────────────────────────────────────────────┘
+```
+
+- [总体架构 (`ARCHITECTURE.md`)](ARCHITECTURE.md) · [设计语言 (`DESIGN.md`)](DESIGN.md) · [路线图 (`ROADMAP.md`)](ROADMAP.md)
+- [窗口管理设计](docs/architecture/window-management.md) · [模糊与视觉架构](docs/architecture/blur.md) · [性能与优化记录](docs/development/performance.md)
+- [第三方来源与许可](docs/legal/third-party.md) · [CNB 完整设计文档库](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE/-/tree/main/docs)
+
+<details>
+<summary>🛠️ 从源码自行构建（CMake / Ninja / Qt 6）</summary>
+
+```bash
+# 配置、编译并运行自动化测试
 cmake --preset ci
 cmake --build --preset ci
 ctest --preset ci
 
-# 使用云端构建出的安装文件运行普通预览
+# 启动独立预览窗口（不会替换当前桌面会话）
 klde-shell
 
-# Fedora / KWin 目标机上显式请求原生表面（缺少 LayerShellQt 时会安全失败）
+# 在支持 LayerShellQt 的 KWin 目标机上启用原生表面
 klde-shell --native-shell-surfaces
 ```
 
-普通预览不会注册登录会话，也不会替换现有面板。真实会话启动和清理说明见
-[CircleCI 工作流](docs/development/circleci.md)、[Fedora 运行时](docs/development/fedora-runtime.md)
-和 [Real Session 0.2](docs/development/real-session-02.md)。
+在 Qt Design Studio 中可直接打开 `design/owoDE.qmlproject` 预览桌面、Ribbon、Dock、锁屏与设置界面。
 
-### Fedora 开发制品
+</details>
 
-Fedora 44 的 CircleCI 构建仍提供开发快照和独立预览包。云霜的配对 RPM 在 Fedora 45
-构建和验收，安装说明见 [云霜安装指南](docs/release/0.0.1/INSTALLATION.md#fedora-45)。
+---
 
-## 贡献与许可
+## 🐾 Kemono / Furry 友好社区
 
-请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)、[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-和 [SECURITY.md](SECURITY.md)。代码和构建配置使用 **GPL-3.0-or-later**；原创
-文档与艺术资源默认使用 **CC BY-SA 4.0**。第三方代码和资源保留其原始许可，
-来源记录见 [docs/legal/third-party.md](docs/legal/third-party.md)。
+<table border="0">
+  <tr>
+    <td width="110" align="center">
+      <img src="docs/assets/yunshuang-welcome.webp" alt="云霜欢迎贴纸" width="96" />
+    </td>
+    <td>
+      <strong>「让我们开始接下来的旅行吧～」</strong><br /><br />
+      owoDE 在保持现代桌面克制与高效的同时，也欢迎喜欢 Kemono / Furry 与轻松语风的小伙伴。
+      你可以在 <a href="https://colomovo-labs.github.io/klde/?lang=cute">官网可爱版</a> 或桌面向导 <code>Hello, owo</code> 中自由切换语风，也可以随时切回标准中文或英文。
+    </td>
+  </tr>
+</table>
 
-owoDE 与 GitHub 上的 `ColoMovo-Labs/klde`、CNB 上的
-`ColoMovo-lab/owo_desktop_envirment_owoDE` 是同一项目的两个公开代码托管位置。
-GitHub 和 CircleCI 继续保留；CNB 镜像不会替换 CircleCI 的权威检查。
+---
 
-项目与 Canonical、Ubuntu Kylin、Kylinsoft、KDE、GNOME、Google、Apple、Microsoft
-或其他灵感来源没有隶属、赞助或商标授权关系。
+## 🤝 镜像、贡献与开源许可
 
-## Visual Workspace · 可视化工作区
-
-首个计划版本为 **v0.0.1 Alpha · YunShuang（云霜）**。Debian 包沿用 `0.1.0` 版本系列，以便候选版用户升级。
-
-在 Qt Design Studio 打开 [`design/owoDE.qmlproject`](design/owoDE.qmlproject)。
-桌面、背景、Ribbon、Dock、启动器、快捷设置、通知、锁屏视觉、语言/欢迎页、设置与窗口/OSD 可分别选择。
-[`中文操作与兼容性说明`](docs/development/visual-workspace.md)解释共享组件、保存与云端验收。
-
-### WowType 输入法适配准备
-
-系统会话通过 Fcitx5 控制器读取真实分组并回读确认切换；Visual Lab 保留模拟选择器。
-WowType 作为可选的独立 Fcitx5 插件接入，提供设置入口与只读诊断，不会自动安装、
-重启输入法或改动用户主题。详见 [WowType 接入与验收](docs/architecture/wowtype.md)。
+- **双平台公开托管**：GitHub [`ColoMovo-Labs/klde`](https://github.com/ColoMovo-Labs/klde) 与 CNB [`ColoMovo-lab/owo_desktop_envirment_owoDE`](https://cnb.cool/ColoMovo-lab/owo_desktop_envirment_owoDE) 为同一项目的公开代码托管地址。
+- **参与贡献**：欢迎阅读 [CONTRIBUTING.md](CONTRIBUTING.md)、[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) 与 [SECURITY.md](SECURITY.md)。
+- **开源许可**：源代码与构建配置采用 **GPL-3.0-or-later**，原创文档与艺术资源默认采用 **CC BY-SA 4.0**；第三方组件保留其原始许可（见 [docs/legal/third-party.md](docs/legal/third-party.md)）。
+- **声明**：本项目与 Canonical、Ubuntu Kylin、Kylinsoft、KDE、GNOME、Google、Apple、Microsoft 等机构或项目无隶属、赞助或商标授权关系。
