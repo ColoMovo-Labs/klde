@@ -16,14 +16,14 @@ Item {
     property alias toggleButton: toggle
     property alias detailsButton: details
     signal detailsRequested
-    readonly property color ink: radioOn ? Tokens.textOnPrimary : Tokens.textPrimary
+    readonly property color ink: radioOn ? Tokens.glassTextOnPrimary : Tokens.glassTextPrimary
     implicitHeight: Math.round(76 * Tokens.densityScale)
     implicitWidth: 168
 
     Rectangle {
         anchors.fill: parent
         radius: Math.min(Tokens.radiusXL, height / 2)
-        color: !root.available && !root.showDetails ? Qt.alpha(Tokens.textPrimary, 0.10) : root.radioOn ? ControlTheme.roles.primary : ControlTheme.roles.secondaryContainer
+        color: !root.available && !root.showDetails ? Qt.alpha(Tokens.glassTextPrimary, 0.12) : root.radioOn ? ControlTheme.roles.primary : ControlTheme.roles.secondaryContainer
     }
     RowLayout {
         anchors.fill: parent
@@ -52,7 +52,7 @@ Item {
                 spacing: Tokens.space12
                 Glyph {
                     name: root.glyph
-                    lightInk: root.radioOn ? !Tokens.darkMode : Tokens.darkMode
+                    lightInk: root.radioOn ? !Tokens.glassDark : Tokens.glassDark
                     tintColor: root.ink
                     Layout.preferredWidth: Tokens.iconM
                     Layout.preferredHeight: Tokens.iconM
@@ -74,7 +74,7 @@ Item {
                         text: root.detail
                         textFormat: Text.PlainText
                         font: Tokens.caption
-                        color: root.radioOn ? Tokens.textOnPrimary : Tokens.textSecondary
+                        color: root.radioOn ? Tokens.glassTextOnPrimary : Tokens.glassTextSecondary
                         elide: Text.ElideRight
                     }
                 }

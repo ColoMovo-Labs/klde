@@ -361,6 +361,9 @@ bool NativeSurfaceController::attach(QObject *object, const QString &role,
                 [this, window] { applyExclusiveZone(window); });
         connect(window, &QWindow::visibleChanged, this,
                 [this, window] { applyExclusiveZone(window); });
+    }
+    if (role == QStringLiteral("wallpaper") || role == QStringLiteral("ribbon") ||
+        role == QStringLiteral("dock")) {
         if (auto *quick = qobject_cast<QQuickWindow *>(window)) {
             observeInputTree(quick->contentItem(), window);
             updateInputRegion(window);

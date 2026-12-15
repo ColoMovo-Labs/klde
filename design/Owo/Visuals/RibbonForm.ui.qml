@@ -8,7 +8,8 @@ import QtQuick.Layouts
 Item {
     id: root
     width: Tokens.previewWidth
-    implicitHeight: Math.max(centerHeight, leftHost.y + leftHost.height, rightHost.y + rightHost.height)
+    readonly property real laneHeight: Math.max(Tokens.ribbonBandHeight, centerHeight)
+    implicitHeight: Math.max(laneHeight, leftHost.y + leftHost.height, rightHost.y + rightHost.height)
     height: implicitHeight
     readonly property bool stacked: false
     readonly property real sideWidth: Math.max(0, centerHost.x - Tokens.ribbonGroupGap)
@@ -23,7 +24,7 @@ Item {
     Item {
         id: leftHost
         x: 0
-        y: 0
+        y: Math.max(0, Math.round((root.laneHeight - height) / 2))
         width: Math.min(root.leftWidth, root.sideWidth)
         height: root.showSamples ? sampleLeft.implicitHeight : Tokens.ribbonBandHeight
         Row {
@@ -99,7 +100,7 @@ Item {
         id: centerHost
         z: 1
         x: Math.round((parent.width - width) / 2)
-        y: Math.round((Tokens.ribbonBandHeight - height) / 2)
+        y: Math.max(0, Math.round((root.laneHeight - height) / 2))
         width: root.centerWidth
         height: root.centerHeight
         TemporalLandscapeForm {

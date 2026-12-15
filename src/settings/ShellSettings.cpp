@@ -31,6 +31,12 @@ ShellSettings::ShellSettings(QObject *parent) : QObject(parent) {
     define(QStringLiteral("appearance.nightStart"), integer, 19 * 60, {}, 0, 1439);
     define(QStringLiteral("appearance.windowRadius"), integer, 12, {}, 0, 32);
     define(QStringLiteral("appearance.focusBorder"), boolean, true);
+    define(QStringLiteral("appearance.adaptiveBlurContrast"), boolean, true);
+    define(QStringLiteral("desktop.iconsEnabled"), boolean, true);
+    define(QStringLiteral("desktop.drawerEnabled"), boolean, true);
+    define(QStringLiteral("desktop.drawerFolder"), string, QStringLiteral("desktop"),
+           {QStringLiteral("desktop"), QStringLiteral("downloads"),
+            QStringLiteral("documents"), QStringLiteral("pictures")});
     define(QStringLiteral("lockscreen.clockStyle"), string, QStringLiteral("android"),
            {QStringLiteral("android"), QStringLiteral("condensed"), QStringLiteral("slender"),
             QStringLiteral("geometric"), QStringLiteral("rounded"), QStringLiteral("mono"),

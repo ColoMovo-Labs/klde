@@ -60,6 +60,7 @@ def main():
         "lab.scene.",
         "wallpaper.builtin.",
         "wallpaper.palette.",
+        "wallpaper.packs.",
         "settings.title",
         "settings.open",
         "settings.close",
@@ -70,6 +71,8 @@ def main():
         "settings.clock.title",
         "settings.dock.",
         "settings.desktop.",
+        "desktop.",
+        "extensions.",
     )
     for locale in ("en", "zh_CN"):
         cute = read(ROOT / f"translations/voices/cute/{locale}.json")

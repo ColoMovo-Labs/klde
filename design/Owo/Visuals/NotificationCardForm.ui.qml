@@ -22,9 +22,9 @@ Rectangle {
     property alias dismissButton: dismissButton
     implicitHeight: content.implicitHeight + (root.decorationVisible ? Tokens.space32 : Tokens.space16)
     radius: root.severity === 2 ? Tokens.radiusM : Tokens.radiusL
-    color: root.decorationVisible ? root.severity === 2 ? Tokens.surfaceContainerHigh : Tokens.surfaceContainer : "transparent"
+    color: root.decorationVisible ? root.severity === 2 ? Qt.tint(Tokens.glassSurfaceContainer, Qt.rgba(Tokens.error.r, Tokens.error.g, Tokens.error.b, 0.16)) : Tokens.glassSurfaceContainer : "transparent"
     border.width: root.decorationVisible ? root.highlighted ? Tokens.space2 : root.severity === 2 ? Tokens.space1 : 0 : 0
-    border.color: root.highlighted ? Tokens.primary : Tokens.error
+    border.color: root.highlighted ? Tokens.glassPrimary : Tokens.error
     RowLayout {
         id: content
         anchors.fill: parent
@@ -32,7 +32,8 @@ Rectangle {
         spacing: Tokens.space12
         Glyph {
             name: root.iconName
-            tintColor: root.severity === 2 ? Tokens.error : root.highlighted ? Tokens.primary : Tokens.iconTint
+            lightInk: Tokens.glassDark
+            tintColor: root.severity === 2 ? Tokens.error : root.highlighted ? Tokens.glassPrimary : Tokens.glassIconTint
             Layout.preferredWidth: Tokens.iconM
             Layout.preferredHeight: Tokens.iconM
             Layout.alignment: Qt.AlignTop
@@ -48,7 +49,7 @@ Rectangle {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 font: Tokens.caption
-                color: Tokens.textSecondary
+                color: Tokens.glassTextSecondary
             }
             Text {
                 id: headingLabel
@@ -59,7 +60,7 @@ Rectangle {
                 maximumLineCount: root.headingMaximumLines
                 elide: Text.ElideRight
                 font: Tokens.notificationHeading
-                color: root.severity === 2 ? Tokens.error : Tokens.textPrimary
+                color: root.severity === 2 ? Tokens.error : Tokens.glassTextPrimary
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
             }
@@ -71,7 +72,7 @@ Rectangle {
                 maximumLineCount: root.bodyMaximumLines
                 elide: Text.ElideRight
                 font: Tokens.body
-                color: Tokens.textSecondary
+                color: Tokens.glassTextSecondary
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
             }

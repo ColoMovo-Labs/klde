@@ -13,6 +13,7 @@ ApplicationWindow {
     id: window
     property string initialView: "desktop"
     property bool initialDark: false
+    property bool initialDarkBackdrop: false
     property string initialLocale: ""
     property string initialVoice: ""
     property string initialScenario: "laptop-balanced"
@@ -73,12 +74,16 @@ ApplicationWindow {
     property Popup screenshotSource: null
     property string screenshotScreenName: ""
     readonly property bool nativePanelVisible: panels ? panels.some(panel => panel !== settingsCenter && panel.visible) : false
+    onNativePanelVisibleChanged: {
+        if (!nativePanelVisible && !initialDarkBackdrop)
+            Shell.screenshot.resetBackdropProbe();
+    }
     readonly property Item panelParent: nativeSurfaceMode ? (nativePopupLoader.item ? (nativePopupLoader.item as ApplicationWindow).contentItem : null) : Overlay.overlay
     readonly property bool lockSurfaceMode: initialView === "lock-screen"
     readonly property bool welcomeMode: initialView === "welcome"
     readonly property var snapshot: Shell.state.snapshot
-    readonly property real popupTop: nativeSurfaceMode ? nativeRibbonHeight(nativePopupLoader.item ? nativePopupLoader.item.outputName : "") : ribbon.y + ribbon.restingHeight + Tokens.space16
-    readonly property var panels: [launcher, quickSettings, blurLab, settingsCenter, trayPopup, inputPopup, notificationCenter, statusDashboard, candidate, mockLab, appSuite, systemUiGallery, temporalSettings, lockPreview, clockCanvas, sessionMenu, windowOverview, dockWindowList]
+    readonly property real popupTop: nativeSurfaceMode ? nativeRibbonHeight(nativePopupLoader.item ? nativePopupLoader.item.outputName : "") + Tokens.space8 : ribbon.y + ribbon.restingHeight + Tokens.space16
+    readonly property var panels: [launcher, quickSettings, blurLab, settingsCenter, trayPopup, inputPopup, notificationCenter, statusDashboard, candidate, mockLab, appSuite, systemUiGallery, temporalSettings, desktopFileDrawer, lockPreview, clockCanvas, sessionMenu, windowOverview, dockWindowList]
     onRenderingAllowedChanged: Shell.blur.renderingAllowed = renderingAllowed
     readonly property bool useCanvasClock: WallpaperSource.effects.mode === "depth" || Shell.settings.values["lockscreen.clockLayout"] === "free"
     property url lastMatteAsset: ""
@@ -152,6 +157,8 @@ ApplicationWindow {
             "weather": "weather",
             "language": "language",
             "ribbon-settings": "ribbon",
+            "extensions": "extensions",
+            "settings-extensions": "extensions",
             "settings-shortcuts": "shortcuts",
             "settings-displays": "displays",
             "settings-workspaces": "workspaces",
@@ -219,6 +226,9 @@ ApplicationWindow {
         case "app-suite":
             target = appSuite;
             break;
+        case "file-drawer":
+            target = desktopFileDrawer;
+            break;
         case "gallery":
             target = systemUiGallery;
             break;
@@ -252,6 +262,14 @@ ApplicationWindow {
                 nativeSettingsLoader.item.showOnOutput(triggerScreen);
                 settingsCenter.open();
             } else if (nativeSurfaceMode) {
+                if (Shell.settings.values["appearance.adaptiveBlurContrast"] !== false && !Tokens.darkMode) {
+                    const hostW = nativePopupLoader.item ? nativePopupLoader.item.width : window.width;
+                    const hostH = nativePopupLoader.item ? nativePopupLoader.item.height : window.height;
+                    Shell.screenshot.probeBackdropRegion(triggerScreen, target.x, target.y,
+                                                         Math.max(120, target.width),
+                                                         Math.max(120, target.height),
+                                                         hostW, hostH);
+                }
                 if (nativePopupLoader.item)
                     nativePopupLoader.item.route(triggerScreen);
                 pendingNativePanel = target;
@@ -417,6 +435,16 @@ ApplicationWindow {
     }
     Binding {
         target: Tokens
+        property: "darkWallpaperPalette"
+        value: Shell.wallpaperTheme.dark
+    }
+    Binding {
+        target: Tokens
+        property: "glassBackdropDark"
+        value: window.initialDarkBackdrop || (Shell.settings.values["appearance.adaptiveBlurContrast"] !== false && !Tokens.darkMode && window.nativePanelVisible && Shell.screenshot.backdropDark)
+    }
+    Binding {
+        target: Tokens
         property: "wallpaperChoice"
         value: window.snapshot.appearance.wallpaper
     }
@@ -431,6 +459,20 @@ ApplicationWindow {
         anchors.fill: parent
         allowDesktopClock: (Shell.settings.persistent || window.useCanvasClock) && !window.welcomeMode && (!window.snapshot.appearance.ambient || window.useCanvasClock)
         visible: !window.nativeSurfaceMode
+    }
+    DesktopCanvas {
+        id: previewDesktopCanvas
+        parent: desktopLayout.backgroundHost
+        anchors.fill: parent
+        anchors.topMargin: Tokens.ribbonBandHeight + Shell.ribbon.margin + Tokens.space16
+        anchors.bottomMargin: Tokens.dockHeight + Tokens.space32
+        anchors.leftMargin: Tokens.space16
+        anchors.rightMargin: Tokens.space16
+        z: 5
+        visible: !window.nativeSurfaceMode && !window.welcomeMode && !window.lockSurfaceMode && !window.snapshot.appearance.focus
+        onDrawerRequested: window.showView("file-drawer")
+        onExtensionsRequested: window.showView("extensions")
+        onWallpaperSettingsRequested: window.showView("settings-appearance")
     }
     StatusRibbon {
         id: ribbon
@@ -656,6 +698,14 @@ ApplicationWindow {
         heightLimit: parent ? Math.max(320, parent.height - y - (dock.visible ? Tokens.dockHeight + Tokens.space24 : Tokens.space16)) : Tokens.settingsHeight
         onWeatherRequested: window.showView("weather")
         onScreenshotRequested: window.captureAfterClosing(temporalSettings)
+    }
+    DesktopFileDrawerPopup {
+        id: desktopFileDrawer
+        parent: window.panelParent
+        backdropSource: window.nativeSurfaceMode ? null : wallpaper
+        x: parent ? Math.round(Math.max(Shell.ribbon.margin, parent.width - width - Shell.ribbon.margin)) : 0
+        y: window.popupTop
+        heightLimit: parent ? Math.max(340, parent.height - y - (dock.visible ? Tokens.dockHeight + Tokens.space24 : Tokens.space16)) : 560
     }
     LockScreenPreview {
         id: lockPreview
@@ -939,6 +989,27 @@ ApplicationWindow {
                 clockBounds: nativeClock.clockBounds
                 z: obscuresClock ? 0 : 2
                 visible: window.snapshot.appearance.ambient && !window.useCanvasClock
+            }
+            DesktopCanvas {
+                anchors.fill: parent
+                anchors.topMargin: Tokens.ribbonBandHeight + Shell.ribbon.margin + Tokens.space16
+                anchors.bottomMargin: Tokens.dockHeight + Tokens.space32
+                anchors.leftMargin: Tokens.space16
+                anchors.rightMargin: Tokens.space16
+                z: 4
+                visible: !window.welcomeMode && !window.lockSurfaceMode && !window.snapshot.appearance.focus
+                onDrawerRequested: {
+                    window.triggerScreen = nativeWallpaperSurface.name;
+                    window.showView("file-drawer");
+                }
+                onExtensionsRequested: {
+                    window.triggerScreen = nativeWallpaperSurface.name;
+                    window.showView("extensions");
+                }
+                onWallpaperSettingsRequested: {
+                    window.triggerScreen = nativeWallpaperSurface.name;
+                    window.showView("settings-appearance");
+                }
             }
             Component.onCompleted: {
                 attached = Shell.surface.attach(nativeWallpaperSurface, "wallpaper", name);

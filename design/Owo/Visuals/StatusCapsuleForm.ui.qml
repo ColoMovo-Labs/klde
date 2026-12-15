@@ -60,6 +60,7 @@ Button {
                 // outward and makes icon-only capsules optically centered.
                 implicitWidth: Tokens.capsuleIconSize
                 implicitHeight: Tokens.capsuleIconSize
+                Layout.alignment: Qt.AlignVCenter
                 Item {
                     id: meterSlot
                     anchors.fill: parent
@@ -83,6 +84,7 @@ Button {
                 font: Tokens.label
                 elide: Text.ElideRight
                 verticalAlignment: Text.AlignVCenter
+                Layout.alignment: Qt.AlignVCenter
                 Layout.maximumWidth: root.detailed ? Tokens.widgetSize : Tokens.widgetSize / 2
             }
         }

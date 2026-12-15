@@ -292,5 +292,13 @@
   "yunshuang.ribbon.edit": "自定义顶栏组件",
   "clock.canvas.open": "打开个性化景深时钟画布…",
   "clock.canvas.title": "个性化 · 景深聚焦时钟画布",
-  "clock.canvas.subtitle": "自由拖动与缩放时钟排版，锁屏界面与桌面将为你实时保持一致"
+  "clock.canvas.subtitle": "自由拖动与缩放时钟排版，锁屏界面与桌面将为你实时保持一致",
+  "settings.page.extensions": "应用与扩展功能",
+  "settings.desktop.icons": "在桌面上为你准备好文件和图标",
+  "settings.desktop.drawer": "启用快速文件抽屉（坐和放宽，文件触手可及）",
+  "desktop.drawer.title": "你的文件抽屉",
+  "desktop.drawer.empty": "这里暂时还没有任何内容。一切都在为你准备就绪。",
+  "extensions.hub.title": "扩展与个性化功能管理",
+  "extensions.hub.summary": "我们已为你准备就绪：%1 个主题包、%2 个语言体验包与 %3 项系统功能扩展",
+  "extensions.state.active": "已为你准备就绪"
 }

@@ -30,6 +30,10 @@ ShellPopup {
             icon: "list"
         },
         {
+            id: "extensions",
+            icon: "apps"
+        },
+        {
             id: "workspaces",
             icon: "overview"
         },
@@ -284,6 +288,8 @@ ShellPopup {
                                         return desktopPage;
                                     case "ribbon":
                                         return ribbonPage;
+                                    case "extensions":
+                                        return extensionsPage;
                                     case "workspaces":
                                         return workspacesPage;
                                     case "shortcuts":
@@ -443,11 +449,40 @@ ShellPopup {
                 title: I18n.t("settings.page.desktop")
                 OwoSwitch {
                     Layout.fillWidth: true
+                    objectName: "settingsDesktopIcons"
+                    text: I18n.t("settings.desktop.icons")
+                    checked: Shell.settings.values["desktop.iconsEnabled"] !== false
+                    onToggled: requested => Shell.settings.setValue("desktop.iconsEnabled", requested)
+                }
+                OwoSwitch {
+                    Layout.fillWidth: true
+                    objectName: "settingsDesktopDrawer"
+                    text: I18n.t("settings.desktop.drawer")
+                    checked: Shell.settings.values["desktop.drawerEnabled"] !== false
+                    onToggled: requested => Shell.settings.setValue("desktop.drawerEnabled", requested)
+                }
+                OwoSwitch {
+                    Layout.fillWidth: true
                     objectName: "settingsAmbient"
                     text: I18n.t("settings.desktop.ambient")
                     checked: Shell.state.snapshot.appearance.ambient
                     onToggled: requested => Shell.state.requestValue("appearance.ambient", requested)
                 }
+                OwoButton {
+                    text: I18n.t("settings.desktop.open-extensions")
+                    onClicked: root.openPage("extensions")
+                }
+            }
+        }
+    }
+    Component {
+        id: extensionsPage
+        ExtensionsSettingsContent {
+            onOpenAppearanceRequested: root.openPage("appearance")
+            onOpenLanguageRequested: root.openPage("language")
+            onOpenFileDrawerRequested: {
+                root.close();
+                root.viewRequested("file-drawer");
             }
         }
     }

@@ -8,6 +8,8 @@
 #include "backends/MockWindowManagerBackend.h"
 #include "backends/PresentationBackends.h"
 #include "capture/KWinScreenshotBackend.h"
+#include "desktop/DesktopItemsBackend.h"
+#include "extensions/ExtensionManagerBackend.h"
 #include "i18n/LocaleVoiceModel.h"
 #include "input/Fcitx5Backend.h"
 #include "live/HostTelemetrySource.h"
@@ -72,6 +74,8 @@ class ShellServices final : public QObject {
     Q_PROPERTY(klde::ShellSettings *settings READ settings CONSTANT)
     Q_PROPERTY(klde::TodoStore *todos READ todos CONSTANT)
     Q_PROPERTY(klde::KWinScreenshotBackend *screenshot READ screenshot CONSTANT)
+    Q_PROPERTY(klde::DesktopItemsBackend *desktopItems READ desktopItems CONSTANT)
+    Q_PROPERTY(klde::ExtensionManagerBackend *extensions READ extensions CONSTANT)
     Q_PROPERTY(klde::SystemSettingsBridge *systemSettings READ systemSettings CONSTANT)
     Q_PROPERTY(QObject *wifiNetworks READ wifiNetworks CONSTANT)
     Q_PROPERTY(klde::MockScenarioManager *mockScenarios READ mockScenarios CONSTANT)
@@ -122,6 +126,8 @@ class ShellServices final : public QObject {
     ShellSettings *settings() { return &m_settings; }
     TodoStore *todos() { return &m_todos; }
     KWinScreenshotBackend *screenshot() { return &m_screenshot; }
+    DesktopItemsBackend *desktopItems() { return &m_desktopItems; }
+    ExtensionManagerBackend *extensions() { return &m_extensions; }
     SystemSettingsBridge *systemSettings() { return &m_systemSettings; }
     QObject *wifiNetworks() const { return m_network.get(); }
     MockScenarioManager *mockScenarios() { return &m_mockScenarios; }
@@ -215,6 +221,8 @@ class ShellServices final : public QObject {
     KWinScreenshotBackend m_screenshot;
     WallpaperTheme m_wallpaperTheme;
     WallpaperMatting m_matting;
+    DesktopItemsBackend m_desktopItems;
+    ExtensionManagerBackend m_extensions;
     QString m_lastWallpaperSelectionKey;
     bool m_applyingWallpaper = false;
     bool m_darkMode = false;

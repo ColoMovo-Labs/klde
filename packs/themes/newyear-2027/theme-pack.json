@@ -1,21 +1,21 @@
 {
   "id": "newyear-2027",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "ColoMovo Labs",
   "name": {
-    "zh_CN": "2027 新春瑞雪",
-    "en": "New Year 2027 · Crimson Snow"
+    "zh_CN": "2027 小月灯笼瑞雪",
+    "en": "New Year 2027 · Moon Lantern 3D"
   },
   "description": {
-    "zh_CN": "2027 新年限定主题包：瑞雪初霁朱金晨曦与除夕烟火孔明灯夜景，原生支持雪岭景深时钟遮挡与朱砂金配色",
-    "en": "2027 New Year special edition: auspicious vermilion-gold alpine dawn & firework lantern night with depth-clock ridge occlusion"
+    "zh_CN": "2027 新年微缩 3D 主题包：云朵小月挂红灯笼与喜庆小鞭炮立体摆件，温润暖瓷浅色与静谧深蓝夜景",
+    "en": "2027 New Year miniature 3D diorama theme: tactile crescent moon with hanging lantern & festive firecrackers"
   },
-  "wallpaperDay": "day.svg",
-  "wallpaperNight": "night.svg",
-  "foregroundDay": "foreground-day.svg",
-  "foregroundNight": "foreground-night.svg",
-  "seed": "#c6362c",
-  "paletteScheme": "vibrant",
-  "clockColorLight": "#8c1d18",
-  "clockColorDark": "#ffd98a"
+  "wallpaperDay": "day.jpg",
+  "wallpaperNight": "night.jpg",
+  "foregroundDay": "foreground-day.png",
+  "foregroundNight": "foreground-night.png",
+  "seed": "#c85a32",
+  "paletteScheme": "tonal-spot",
+  "clockColorLight": "#6e3b26",
+  "clockColorDark": "#ffe3a3"
 }

@@ -9,7 +9,7 @@ repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 
-pack_version="1.0.0"
+pack_version="1.1.0"
 pack_release="1"
 
 # 1. Build Universal User-Installable ZIP Bundles

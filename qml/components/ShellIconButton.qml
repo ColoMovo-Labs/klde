@@ -26,8 +26,8 @@ OwoButton {
             name: control.iconName
             width: Tokens.iconM
             height: width
-            lightInk: control.selected ? !Tokens.darkMode : Tokens.darkMode
-            tintColor: control.selected ? Tokens.textOnPrimary : control.hovered ? Tokens.primary : Tokens.iconTint
+            lightInk: control.selected ? !Tokens.glassDark : Tokens.glassDark
+            tintColor: control.selected ? Tokens.glassTextOnPrimary : control.hovered ? Tokens.glassPrimary : Tokens.glassIconTint
             opacity: control.enabled ? 1 : Tokens.mutedOpacity
         }
     }

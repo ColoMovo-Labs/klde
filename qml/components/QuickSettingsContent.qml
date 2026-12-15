@@ -109,13 +109,13 @@ Item {
                     font.family: Tokens.title.family
                     font.pixelSize: 28
                     font.weight: Font.DemiBold
-                    color: Tokens.textPrimary
+                    color: Tokens.glassTextPrimary
                 }
                 Text {
                     Layout.fillWidth: true
                     text: root.dateText
                     font: Tokens.caption
-                    color: Tokens.textSecondary
+                    color: Tokens.glassTextSecondary
                     elide: Text.ElideRight
                 }
             }

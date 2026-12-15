@@ -22,6 +22,8 @@ class KWinScreenshotBackend : public QObject {
     Q_PROPERTY(int frozenHeight READ frozenHeight NOTIFY frozenFrameChanged)
     Q_PROPERTY(QString targetScreen READ targetScreen NOTIFY frozenFrameChanged)
     Q_PROPERTY(QString lastSavedPath READ lastSavedPath NOTIFY lastSavedPathChanged)
+    Q_PROPERTY(qreal backdropLuminance READ backdropLuminance NOTIFY backdropLuminanceChanged)
+    Q_PROPERTY(bool backdropDark READ backdropDark WRITE setBackdropDark NOTIFY backdropLuminanceChanged)
 
   public:
     explicit KWinScreenshotBackend(QObject *parent = nullptr);
@@ -34,6 +36,9 @@ class KWinScreenshotBackend : public QObject {
     int frozenHeight() const;
     QString targetScreen() const { return m_targetScreen; }
     QString lastSavedPath() const { return m_lastSavedPath; }
+    qreal backdropLuminance() const { return m_backdropLuminance; }
+    bool backdropDark() const { return m_backdropDark; }
+    void setBackdropDark(bool dark);
 
     QQuickImageProvider *createImageProvider();
     QImage frozenFrameCopy() const;
@@ -47,13 +52,18 @@ class KWinScreenshotBackend : public QObject {
     Q_INVOKABLE bool copyFileToClipboard(const QString &path) const;
     Q_INVOKABLE bool copyImageToClipboard(const QImage &image) const;
     Q_INVOKABLE void clearFrozenFrame();
+    Q_INVOKABLE void probeBackdropRegion(const QString &screenName, qreal x, qreal y, qreal w,
+                                         qreal h, qreal screenW, qreal screenH);
+    Q_INVOKABLE void resetBackdropProbe();
 
     static bool isKWinScreenShot2Available();
+    static qreal computeRegionLuminance(const QImage &image, const QRect &region);
 
   signals:
     void busyChanged();
     void frozenFrameChanged();
     void lastSavedPathChanged();
+    void backdropLuminanceChanged();
     void captured(const QString &screenName, bool hasFrozenFrame);
 
   private:
@@ -65,6 +75,9 @@ class KWinScreenshotBackend : public QObject {
     QString m_targetScreen;
     QString m_lastSavedPath;
     int m_revision = 0;
+    quint64 m_probeGeneration = 0;
+    qreal m_backdropLuminance = 0.78;
+    bool m_backdropDark = false;
     bool m_busy = false;
 };
 

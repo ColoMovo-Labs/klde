@@ -18,8 +18,13 @@ QtObject {
     property string wallpaperChoice: "snow"
     property string accentChoice: "auto"
     property var wallpaperPalette: null
+    property var darkWallpaperPalette: null
+    property bool glassBackdropDark: false
+    readonly property bool glassDark: darkMode || (transparencyEnabled && glassBackdropDark)
     readonly property var monetPalette: MonetPalette.withAccent(wallpaperPalette && wallpaperPalette.primary ? wallpaperPalette : MonetPalette.paletteFor(wallpaperChoice, darkMode), accentChoice, darkMode)
+    readonly property var glassMonetPalette: MonetPalette.withAccent(glassDark ? (darkWallpaperPalette && darkWallpaperPalette.primary ? darkWallpaperPalette : MonetPalette.paletteFor(wallpaperChoice, true)) : (wallpaperPalette && wallpaperPalette.primary ? wallpaperPalette : MonetPalette.paletteFor(wallpaperChoice, false)), accentChoice, glassDark)
     readonly property color accent: accentChoice === "teal" ? accentTeal : accentChoice === "lilac" ? accentLilac : accentChoice === "apricot" ? accentApricot : monetPalette.primary
+    readonly property color glassAccent: accentChoice === "teal" ? (glassDark ? "#99d1c8" : "#22685d") : accentChoice === "lilac" ? (glassDark ? "#d6b8ed" : "#76518e") : accentChoice === "apricot" ? (glassDark ? "#efc29f" : "#885834") : glassMonetPalette.primary
 
     // These are Material Expressive-style semantic roles.  The seed comes from
     // the selected wallpaper so the entire shell moves together as one palette,
@@ -47,6 +52,20 @@ QtObject {
     readonly property color warning: monetPalette.warning
     readonly property color success: monetPalette.success
     readonly property color shadow: monetPalette.shadow
+
+    // Adaptive high-contrast tokens for translucent frosted-glass popups.
+    // Automatically switch to light-on-dark ink when blurring over dark app windows in Light Mode.
+    readonly property color glassSurface: glassDark ? (design.manualColors ? design.surfaceDark : glassMonetPalette.surface) : surface
+    readonly property color glassSurfaceContainer: glassDark ? (design.manualColors ? design.surfaceContainerDark : glassMonetPalette.surfaceContainer) : surfaceContainer
+    readonly property color glassSurfaceElevated: glassDark ? (glassBackdropDark && !darkMode ? "#1c1c22" : (design.manualColors ? design.surfaceElevatedDark : glassMonetPalette.surfaceElevated)) : surfaceElevated
+    readonly property color glassPrimary: glassDark ? (design.manualColors ? design.primaryDark : glassAccent) : primary
+    readonly property color glassPrimaryContainer: glassDark ? (accentChoice === "auto" ? glassMonetPalette.primaryContainer : Qt.tint(glassSurface, Qt.rgba(glassPrimary.r, glassPrimary.g, glassPrimary.b, 0.24))) : primaryContainer
+    readonly property color glassTextPrimary: glassDark ? (glassBackdropDark && !darkMode ? "#f7f4f3" : (design.manualColors ? design.textPrimaryDark : glassMonetPalette.textPrimary)) : textPrimary
+    readonly property color glassTextSecondary: glassDark ? (glassBackdropDark && !darkMode ? "#ddd5d3" : (design.manualColors ? design.textSecondaryDark : glassMonetPalette.textSecondary)) : textSecondary
+    readonly property color glassTextDisabled: glassDark ? (design.manualColors ? design.textDisabledDark : glassMonetPalette.textDisabled) : textDisabled
+    readonly property color glassTextOnPrimary: glassDark ? (accentChoice === "auto" ? glassMonetPalette.onPrimary : "#152633") : textOnPrimary
+    readonly property color glassOutline: glassDark ? (design.manualColors ? design.outlineDark : glassMonetPalette.outline) : outline
+    readonly property color glassIconTint: Qt.tint(glassTextPrimary, Qt.rgba(glassPrimary.r, glassPrimary.g, glassPrimary.b, glassDark ? 0.36 : 0.34))
     readonly property real outlineOpacity: 0.20
     readonly property real shadowOpacity: darkMode ? 0.30 : 0.14
     readonly property real mutedOpacity: 0.35
@@ -216,9 +235,9 @@ QtObject {
                 shadow: 0
             },
             "acrylic": {
-                tint: surfaceElevated,
+                tint: glassSurfaceElevated,
                 blurRadius: 16,
-                tintOpacity: darkMode ? 0.42 : 0.34,
+                tintOpacity: darkMode ? 0.56 : (glassBackdropDark ? 0.56 : 0.56),
                 saturation: 1.40,
                 grain: 0.012,
                 rim: 0.46,

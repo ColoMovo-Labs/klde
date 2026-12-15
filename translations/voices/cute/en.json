@@ -503,5 +503,10 @@
   "wallpaper.packs.title": "Cozy theme bundles ✨",
   "wallpaper.packs.reload": "Peek again",
   "wallpaper.packs.apply": "Dress up",
-  "wallpaper.packs.active": "Wearing this"
+  "wallpaper.packs.active": "Wearing this",
+  "settings.page.extensions": "Goodie Packs",
+  "desktop.drawer.title": "Pocket Drawer",
+  "desktop.drawer.empty": "Nothing tucked in this drawer yet~",
+  "extensions.hub.title": "owo Extension Box",
+  "extensions.state.active": "Wearing~"
 }

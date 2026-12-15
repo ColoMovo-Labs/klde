@@ -27,7 +27,7 @@ LabPanel {
                 Label {
                     text: I18n.t("lab.center.count").arg(Shell.notifications.count)
                     font: Tokens.label
-                    color: Tokens.textPrimary
+                    color: Tokens.glassTextPrimary
                     Layout.fillWidth: true
                 }
                 Label {
@@ -51,7 +51,7 @@ LabPanel {
             visible: Shell.notifications.native && !Shell.notifications.available
             text: I18n.t("notification.service.readonly")
             font: Tokens.body
-            color: Tokens.textSecondary
+            color: Tokens.glassTextSecondary
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
         }
@@ -59,7 +59,7 @@ LabPanel {
             visible: Shell.notifications.count === 0
             text: I18n.t("friendly.notifications.empty")
             font: Tokens.body
-            color: Tokens.textSecondary
+            color: Tokens.glassTextSecondary
         }
         Repeater {
             model: Shell.notifications

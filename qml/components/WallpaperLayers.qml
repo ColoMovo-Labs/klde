@@ -96,6 +96,7 @@ Item {
         dateColor: Tokens.textPrimary
         dimColor: Tokens.background
         dimOpacity: root.lockPreview && !Tokens.darkMode ? Tokens.wallpaperDim : 0
+        topSafeMargin: root.lockPreview ? 16 : (Shell.ribbon.enabled ? Tokens.ribbonBandHeight + Shell.ribbon.margin + Tokens.space16 : 16)
         transparencyEnabled: Tokens.transparencyEnabled
         blurEnabled: Shell.scenes.current.visual.blurEnabled
         blurQuality: Shell.scenes.current.visual.blurQuality

@@ -35,7 +35,8 @@ OwoSlider {
         spacing: 8
         Glyph {
             name: control.glyph
-            tintColor: control.enabled ? Tokens.primary : Tokens.textDisabled
+            lightInk: Tokens.glassDark
+            tintColor: control.enabled ? Tokens.glassPrimary : Tokens.glassTextDisabled
             Layout.preferredWidth: 16
             Layout.preferredHeight: 16
             Accessible.ignored: true
@@ -44,14 +45,14 @@ OwoSlider {
             Layout.fillWidth: true
             text: control.label
             font: Tokens.caption
-            color: control.enabled ? Tokens.textPrimary : Tokens.textDisabled
+            color: control.enabled ? Tokens.glassTextPrimary : Tokens.glassTextDisabled
             elide: Text.ElideRight
             Accessible.ignored: true
         }
         Label {
             text: !control.enabled && control.unavailableLabel ? control.unavailableLabel : Math.round(control.value) + "%"
             font: Tokens.label
-            color: control.enabled ? Tokens.textPrimary : Tokens.textDisabled
+            color: control.enabled ? Tokens.glassTextPrimary : Tokens.glassTextDisabled
             Accessible.ignored: true
         }
     }

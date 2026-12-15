@@ -70,6 +70,9 @@ int main(int argc, char *argv[]) {
                                    QStringLiteral("settings-about"),
                                    QStringLiteral("settings-shortcuts"),
                                    QStringLiteral("settings-displays"),
+                                   QStringLiteral("settings-extensions"),
+                                   QStringLiteral("extensions"),
+                                   QStringLiteral("file-drawer"),
                                    QStringLiteral("session"),
                                    QStringLiteral("tray")};
     const QCommandLineOption smokeOption(
@@ -100,6 +103,9 @@ int main(int argc, char *argv[]) {
         QStringLiteral("view"), QStringLiteral("desktop"));
     const QCommandLineOption darkOption(QStringLiteral("dark"),
                                         QStringLiteral("Start with dark appearance"));
+    const QCommandLineOption darkBackdropOption(
+        QStringLiteral("dark-backdrop"),
+        QStringLiteral("Simulate a dark blurred backdrop under translucent popups"));
     const QCommandLineOption idleOption(
         QStringLiteral("audit-idle"),
         QStringLiteral("Count frames for one settled second in smoke-test mode"));
@@ -133,7 +139,8 @@ int main(int argc, char *argv[]) {
                        managedSessionOption});
     parser.addOptions({cropOption, focusOption, lockStateOption, islandStateOption,
                        welcomePageOption, debugGeometryOption, smokeOption, captureOption,
-                       viewOption, darkOption, idleOption, localeOption, voiceOption, helloOption});
+                       viewOption, darkOption, darkBackdropOption, idleOption, localeOption,
+                       voiceOption, helloOption});
     parser.process(app);
     if (parser.isSet(helloOption)) {
         const auto request = QDBusMessage::createMethodCall(
@@ -257,6 +264,7 @@ int main(int argc, char *argv[]) {
     engine.setInitialProperties(
         {{QStringLiteral("initialView"), parser.value(viewOption)},
          {QStringLiteral("initialDark"), parser.isSet(darkOption)},
+         {QStringLiteral("initialDarkBackdrop"), parser.isSet(darkBackdropOption)},
          {QStringLiteral("initialLocale"), parser.value(localeOption)},
          {QStringLiteral("initialVoice"), parser.value(voiceOption)},
          {"initialScenario", parser.value(scenarioOption)},

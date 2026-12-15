@@ -74,6 +74,7 @@ ShellServices *ShellServices::create(QQmlEngine *engine, QJSEngine *) {
             engine->property("owodeManagedSession").toBool())
             services->m_settings.setValue("onboarding.pending", true);
         services->m_todos.open(QDir(configDirectory).filePath(QStringLiteral("todos.json")));
+        services->m_desktopItems.configure(configDirectory);
         services->m_systemTime = std::make_unique<SystemTimeBackend>();
         const auto publishTime = [services] {
             services->m_state.publishLive(QStringLiteral("time"),
@@ -202,8 +203,10 @@ ShellServices *ShellServices::create(QQmlEngine *engine, QJSEngine *) {
 }
 ShellServices::ShellServices(QObject *parent)
     : QObject(parent), m_dockApplications(&m_applications), m_search(&m_applications),
-      m_scenes(&m_system, &m_blur), m_shortcuts(this), m_mockScenarios(&m_state), m_time(&m_state),
-      m_telemetry(&m_state), m_wallpaperEffects(&m_state, &m_settings), m_waydroid(&m_state) {
+      m_scenes(&m_system, &m_blur), m_shortcuts(this),
+      m_extensions(&m_wallpaperTheme, &m_language, &m_settings, &m_state, this),
+      m_mockScenarios(&m_state), m_time(&m_state), m_telemetry(&m_state),
+      m_wallpaperEffects(&m_state, &m_settings), m_waydroid(&m_state) {
     m_agentSessions = {
         QVariantMap{{QStringLiteral("id"), QStringLiteral("antigravity")},
                     {QStringLiteral("name"), QStringLiteral("Antigravity")},

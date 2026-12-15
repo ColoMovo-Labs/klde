@@ -503,5 +503,10 @@
   "wallpaper.packs.title": "已安装的主题礼包 ✨",
   "wallpaper.packs.reload": "再翻翻看",
   "wallpaper.packs.apply": "换上新装",
-  "wallpaper.packs.active": "正穿着呢"
+  "wallpaper.packs.active": "正穿着呢",
+  "settings.page.extensions": "百宝扩展箱",
+  "desktop.drawer.title": "小文件抽屉",
+  "desktop.drawer.empty": "抽屉里空空如也喵~",
+  "extensions.hub.title": "云霜百宝扩展箱",
+  "extensions.state.active": "正在穿戴~"
 }

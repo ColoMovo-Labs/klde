@@ -7,6 +7,8 @@ qt_add_qml_module(klde_backends STATIC
     SOURCES
         applications/DesktopApplicationBackend.h applications/DesktopApplicationBackend.cpp
         capture/KWinScreenshotBackend.h capture/KWinScreenshotBackend.cpp
+        desktop/DesktopItemsBackend.h desktop/DesktopItemsBackend.cpp
+        extensions/ExtensionManagerBackend.h extensions/ExtensionManagerBackend.cpp
         models/ApplicationEntry.h
         backends/PresentationBackends.h backends/PresentationBackends.cpp
         backends/WallpaperDepth.h backends/WallpaperDepth.cpp
@@ -99,5 +101,5 @@ if(OWODE_HAVE_ONNXRUNTIME)
 endif()
 # qmltyperegistrar emits conditional includes by header basename.
 target_include_directories(klde_backends PRIVATE
-    applications backends live models i18n input mock platform/common platform/wayland settings shortcuts status weather theme)
+    applications backends capture desktop extensions live models i18n input mock platform/common platform/wayland settings shortcuts status weather theme)
 target_compile_options(klde_backends PRIVATE -Wall -Wextra -Wpedantic)

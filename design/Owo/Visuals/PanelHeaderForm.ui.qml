@@ -16,7 +16,7 @@ RowLayout {
             id: titleText
             Layout.fillWidth: true
             font: Tokens.title
-            color: Tokens.textPrimary
+            color: Tokens.glassTextPrimary
             wrapMode: Text.WordWrap
         }
         Text {
@@ -24,7 +24,7 @@ RowLayout {
             visible: text.length > 0
             Layout.fillWidth: true
             font: Tokens.caption
-            color: Tokens.textSecondary
+            color: Tokens.glassTextSecondary
             wrapMode: Text.WordWrap
         }
     }

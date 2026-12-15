@@ -34,11 +34,11 @@ ShellPopup {
         return doneCount;
     }
 
-    // Soft translucent glass layers with zero opaque borders
-    readonly property color glassTile: Qt.alpha(Tokens.surfaceElevated, Tokens.darkMode ? 0.22 : 0.40)
-    readonly property color glassPill: Qt.alpha(Tokens.surfaceElevated, Tokens.darkMode ? 0.30 : 0.54)
-    readonly property color glassHover: Qt.alpha(Tokens.surfaceElevated, Tokens.darkMode ? 0.38 : 0.68)
-    readonly property color hairline: Qt.alpha(Tokens.textPrimary, Tokens.darkMode ? 0.08 : 0.06)
+    // Soft translucent glass layers with zero opaque borders (auto-adapts to dark blurred backdrops)
+    readonly property color glassTile: Tokens.glassDark ? Qt.rgba(1, 1, 1, 0.10) : Qt.alpha(Tokens.glassSurfaceElevated, 0.44)
+    readonly property color glassPill: Tokens.glassDark ? Qt.rgba(1, 1, 1, 0.16) : Qt.alpha(Tokens.glassSurfaceElevated, 0.58)
+    readonly property color glassHover: Tokens.glassDark ? Qt.rgba(1, 1, 1, 0.24) : Qt.alpha(Tokens.glassSurfaceElevated, 0.72)
+    readonly property color hairline: Qt.alpha(Tokens.glassTextPrimary, Tokens.glassDark ? 0.12 : 0.07)
 
     readonly property string liveSecondsText: {
         if (!Shell.time.reading.mock)
@@ -108,12 +108,12 @@ ShellPopup {
                             font.pixelSize: 30
                             font.weight: Font.Bold
                             font.features: ({ "tnum": 1 })
-                            color: Tokens.textPrimary
+                            color: Tokens.glassTextPrimary
                         }
                         Rectangle {
                             visible: Shell.time.reading.mock
                             radius: Tokens.radiusPill
-                            color: Qt.alpha(Tokens.primary, 0.16)
+                            color: Qt.alpha(Tokens.glassPrimary, 0.18)
                             implicitWidth: mockBadgeText.implicitWidth + Tokens.space12
                             implicitHeight: 22
                             Label {
@@ -121,25 +121,30 @@ ShellPopup {
                                 anchors.centerIn: parent
                                 text: I18n.t("settings.mock.badge")
                                 font: Tokens.caption
-                                color: Tokens.primary
+                                color: Tokens.glassPrimary
                             }
                         }
                     }
                     Label {
                         text: root.dateMetaText
                         font: Tokens.caption
-                        color: Tokens.textSecondary
+                        color: Tokens.glassTextSecondary
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
                 }
 
-                // Weather Pill (Borderless Translucent)
+                // Weather Pill (Borderless Translucent, Symmetrically Padded)
                 AbstractButton {
                     id: weatherPill
                     objectName: "temporalWeather"
-                    implicitHeight: 34
-                    implicitWidth: weatherRow.implicitWidth + Tokens.space24
+                    Layout.alignment: Qt.AlignVCenter
+                    leftPadding: Tokens.space12
+                    rightPadding: Tokens.space12
+                    topPadding: 0
+                    bottomPadding: 0
+                    implicitHeight: 36
+                    implicitWidth: leftPadding + rightPadding + weatherRow.implicitWidth
                     hoverEnabled: true
                     Accessible.role: Accessible.Button
                     Accessible.name: weatherLabel.text
@@ -147,71 +152,89 @@ ShellPopup {
                     onClicked: root.weatherRequested()
                     background: Rectangle {
                         radius: Tokens.radiusPill
-                        color: weatherPill.down ? Qt.alpha(Tokens.primary, 0.22) : weatherPill.hovered ? root.glassHover : root.glassPill
+                        color: weatherPill.down ? Qt.alpha(Tokens.glassPrimary, 0.24) : weatherPill.hovered ? root.glassHover : root.glassPill
                         border.width: weatherPill.visualFocus ? 2 : 0
-                        border.color: Tokens.primary
+                        border.color: Tokens.glassPrimary
                     }
-                    contentItem: RowLayout {
-                        id: weatherRow
-                        spacing: Tokens.space6
-                        Glyph {
-                            name: Shell.weather.available && Shell.weather.category ? "weather-" + Shell.weather.category : "weather"
-                            lightInk: Tokens.darkMode
-                            width: 16
-                            height: 16
-                            Layout.alignment: Qt.AlignVCenter
-                            Accessible.ignored: true
-                        }
-                        Label {
-                            id: weatherLabel
-                            text: Shell.weather.available ? I18n.t(Shell.weather.conditionId) + " · " + I18n.number(Shell.weather.temperature, 0) + "°" : I18n.t("lab.module.weather")
-                            font: Tokens.label
-                            color: Tokens.textPrimary
-                            Layout.alignment: Qt.AlignVCenter
-                            Accessible.ignored: true
+                    contentItem: Item {
+                        implicitWidth: weatherRow.implicitWidth
+                        implicitHeight: weatherRow.implicitHeight
+                        RowLayout {
+                            id: weatherRow
+                            anchors.centerIn: parent
+                            spacing: Tokens.space6
+                            Glyph {
+                                name: Shell.weather.available && Shell.weather.category ? "weather-" + Shell.weather.category : "weather"
+                                lightInk: Tokens.glassDark
+                                tintColor: Tokens.glassTextPrimary
+                                width: 16
+                                height: 16
+                                Layout.alignment: Qt.AlignVCenter
+                                Accessible.ignored: true
+                            }
+                            Label {
+                                id: weatherLabel
+                                text: Shell.weather.available ? I18n.t(Shell.weather.conditionId) + " · " + I18n.number(Shell.weather.temperature, 0) + "°" : I18n.t("lab.module.weather")
+                                font: Tokens.label
+                                color: Tokens.glassTextPrimary
+                                Layout.alignment: Qt.AlignVCenter
+                                Accessible.ignored: true
+                            }
                         }
                     }
                 }
 
-                // Screenshot Pill (Borderless Soft Accent)
+                // Screenshot Pill (Borderless Soft Accent, Symmetrically Padded)
                 AbstractButton {
                     id: capturePill
                     objectName: "temporalCaptureRegion"
-                    implicitHeight: 34
-                    implicitWidth: captureRow.implicitWidth + Tokens.space24
+                    Layout.alignment: Qt.AlignVCenter
+                    leftPadding: Tokens.space12
+                    rightPadding: Tokens.space12
+                    topPadding: 0
+                    bottomPadding: 0
+                    implicitHeight: 36
+                    implicitWidth: leftPadding + rightPadding + captureRow.implicitWidth
                     hoverEnabled: true
                     Accessible.role: Accessible.Button
                     Accessible.name: I18n.t("yunshuang.screenshot.title")
                     onClicked: root.screenshotRequested()
                     background: Rectangle {
                         radius: Tokens.radiusPill
-                        color: capturePill.down ? Qt.darker(Tokens.primary, 1.12) : capturePill.hovered ? Qt.lighter(Tokens.primary, 1.06) : Qt.alpha(Tokens.primary, Tokens.darkMode ? 0.86 : 0.90)
+                        color: capturePill.down ? Qt.darker(Tokens.glassPrimary, 1.12) : capturePill.hovered ? Qt.lighter(Tokens.glassPrimary, 1.06) : Qt.alpha(Tokens.glassPrimary, 0.92)
                         border.width: capturePill.visualFocus ? 2 : 0
-                        border.color: Tokens.textPrimary
+                        border.color: Tokens.glassTextPrimary
                     }
-                    contentItem: RowLayout {
-                        id: captureRow
-                        spacing: Tokens.space6
-                        Glyph {
-                            name: "screenshot"
-                            lightInk: !Tokens.darkMode
-                            width: 16
-                            height: 16
-                            Layout.alignment: Qt.AlignVCenter
-                            Accessible.ignored: true
-                        }
-                        Label {
-                            text: I18n.t("yunshuang.screenshot.title")
-                            textFormat: Text.PlainText
-                            font: Tokens.label
-                            color: Tokens.textOnPrimary
-                            Layout.alignment: Qt.AlignVCenter
-                            Accessible.ignored: true
+                    contentItem: Item {
+                        implicitWidth: captureRow.implicitWidth
+                        implicitHeight: captureRow.implicitHeight
+                        RowLayout {
+                            id: captureRow
+                            anchors.centerIn: parent
+                            spacing: Tokens.space6
+                            Glyph {
+                                name: "screenshot"
+                                lightInk: !Tokens.glassDark
+                                tintColor: Tokens.glassTextOnPrimary
+                                width: 16
+                                height: 16
+                                Layout.alignment: Qt.AlignVCenter
+                                Accessible.ignored: true
+                            }
+                            Label {
+                                text: I18n.t("yunshuang.screenshot.title")
+                                textFormat: Text.PlainText
+                                font: Tokens.label
+                                color: Tokens.glassTextOnPrimary
+                                Layout.alignment: Qt.AlignVCenter
+                                Accessible.ignored: true
+                            }
                         }
                     }
                 }
 
                 ShellIconButton {
+                    Layout.alignment: Qt.AlignVCenter
                     iconName: "close"
                     text: I18n.t("lab.close")
                     onClicked: root.close()
@@ -261,12 +284,12 @@ ShellPopup {
                                     Label {
                                         text: monthGrid.locale.toString(root.visibleMonth, I18n.t("temporal.calendar.month-format"))
                                         font: Tokens.label
-                                        color: Tokens.textPrimary
+                                        color: Tokens.glassTextPrimary
                                     }
                                     Rectangle {
                                         visible: root.monthOffset !== 0
                                         radius: Tokens.radiusPill
-                                        color: Qt.alpha(Tokens.primary, 0.16)
+                                        color: Qt.alpha(Tokens.glassPrimary, 0.18)
                                         implicitWidth: todayResetLabel.implicitWidth + Tokens.space12
                                         implicitHeight: 20
                                         Label {
@@ -274,7 +297,7 @@ ShellPopup {
                                             anchors.centerIn: parent
                                             text: I18n.t("temporal.calendar.today")
                                             font: Tokens.caption
-                                            color: Tokens.primary
+                                            color: Tokens.glassPrimary
                                         }
                                     }
                                 }
@@ -303,7 +326,7 @@ ShellPopup {
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
                                 font: Tokens.caption
-                                color: Tokens.textSecondary
+                                color: Tokens.glassTextSecondary
                                 Accessible.name: model.longName
                             }
                         }
@@ -329,13 +352,13 @@ ShellPopup {
                                     height: width
                                     radius: width / 2
                                     visible: cell.isToday
-                                    color: Tokens.primary
+                                    color: Tokens.glassPrimary
                                 }
                                 Label {
                                     anchors.centerIn: parent
                                     font: cell.isToday ? Tokens.label : Tokens.caption
                                     text: I18n.number(cell.model.day, 0)
-                                    color: cell.isToday ? Tokens.textOnPrimary : cell.inCurrentMonth ? Tokens.textPrimary : Qt.alpha(Tokens.textSecondary, 0.48)
+                                    color: cell.isToday ? Tokens.glassTextOnPrimary : cell.inCurrentMonth ? Tokens.glassTextPrimary : Qt.alpha(Tokens.glassTextSecondary, 0.50)
                                     Accessible.ignored: true
                                 }
                                 Rectangle {
@@ -363,7 +386,7 @@ ShellPopup {
                             Label {
                                 text: I18n.t("temporal.desktop-mode")
                                 font: Tokens.caption
-                                color: Tokens.textSecondary
+                                color: Tokens.glassTextSecondary
                             }
                             DesktopModeChoice {
                                 id: modeSelect
@@ -678,7 +701,7 @@ ShellPopup {
                                 Label {
                                     text: I18n.t("temporal.todo.title")
                                     font: Tokens.label
-                                    color: Tokens.textPrimary
+                                    color: Tokens.glassTextPrimary
                                 }
                                 Item {
                                     Layout.fillWidth: true
@@ -694,7 +717,7 @@ ShellPopup {
                                         anchors.centerIn: parent
                                         text: I18n.number(root.completedTodos, 0) + " / " + I18n.number(Shell.todos.entries.length, 0)
                                         font: Tokens.caption
-                                        color: Tokens.textSecondary
+                                        color: Tokens.glassTextSecondary
                                     }
                                 }
                             }
@@ -713,8 +736,8 @@ ShellPopup {
                                     rightPadding: Tokens.space12
                                     maximumLength: 160
                                     font: Tokens.body
-                                    color: Tokens.textPrimary
-                                    placeholderTextColor: Tokens.textSecondary
+                                    color: Tokens.glassTextPrimary
+                                    placeholderTextColor: Tokens.glassTextSecondary
                                     placeholderText: I18n.t("temporal.todo.placeholder")
                                     Accessible.name: placeholderText
                                     selectByMouse: true
@@ -723,15 +746,17 @@ ShellPopup {
                                         radius: Tokens.radiusPill
                                         color: todoTitle.activeFocus ? root.glassHover : root.glassPill
                                         border.width: todoTitle.activeFocus ? 1.5 : 0
-                                        border.color: Tokens.primary
+                                        border.color: Tokens.glassPrimary
                                     }
                                 }
 
                                 AbstractButton {
                                     id: addTodo
                                     objectName: "temporalAddTodo"
+                                    leftPadding: Tokens.space16
+                                    rightPadding: Tokens.space16
                                     implicitHeight: 36
-                                    implicitWidth: Math.max(64, addLbl.implicitWidth + Tokens.space24)
+                                    implicitWidth: Math.max(64, leftPadding + rightPadding + addLbl.implicitWidth)
                                     hoverEnabled: true
                                     enabled: todoTitle.text.trim().length > 0
                                     Accessible.name: addLbl.text
@@ -741,15 +766,15 @@ ShellPopup {
                                     }
                                     background: Rectangle {
                                         radius: Tokens.radiusPill
-                                        color: !addTodo.enabled ? root.glassPill : addTodo.down ? Qt.darker(Tokens.primary, 1.1) : Qt.alpha(Tokens.primary, 0.90)
+                                        color: !addTodo.enabled ? root.glassPill : addTodo.down ? Qt.darker(Tokens.glassPrimary, 1.1) : Qt.alpha(Tokens.glassPrimary, 0.90)
                                         border.width: addTodo.visualFocus ? 2 : 0
-                                        border.color: Tokens.textPrimary
+                                        border.color: Tokens.glassTextPrimary
                                     }
                                     contentItem: Label {
                                         id: addLbl
                                         text: I18n.t("temporal.todo.add")
                                         font: Tokens.label
-                                        color: addTodo.enabled ? Tokens.textOnPrimary : Tokens.textDisabled
+                                        color: addTodo.enabled ? Tokens.glassTextOnPrimary : Tokens.glassTextDisabled
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
                                     }
@@ -760,11 +785,16 @@ ShellPopup {
                                 visible: !Shell.todos.writable || Shell.todos.entries.length === 0
                                 text: I18n.t(Shell.todos.writable ? "temporal.todo.empty" : "temporal.todo.save-failed")
                                 font: Tokens.caption
-                                color: Tokens.textSecondary
+                                color: Tokens.glassTextSecondary
                                 wrapMode: Text.WordWrap
                                 Layout.fillWidth: true
                                 topPadding: Tokens.space4
                                 bottomPadding: Tokens.space4
+                            }
+
+                            Item {
+                                visible: !todoScroll.visible
+                                Layout.fillHeight: true
                             }
 
                             ScrollView {
@@ -817,7 +847,7 @@ ShellPopup {
                                                     font.pixelSize: Tokens.body.pixelSize
                                                     elide: Text.ElideRight
                                                     font.strikeout: todoRowCard.modelData.done
-                                                    color: todoRowCard.modelData.done ? Tokens.textSecondary : Tokens.textPrimary
+                                                    color: todoRowCard.modelData.done ? Tokens.glassTextSecondary : Tokens.glassTextPrimary
                                                 }
                                                 ShellIconButton {
                                                     objectName: "temporalTodoRemove-" + todoRowCard.modelData.id

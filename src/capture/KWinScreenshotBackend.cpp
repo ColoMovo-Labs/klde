@@ -323,4 +323,140 @@ bool KWinScreenshotBackend::copyImageToClipboard(const QImage &image) const {
     return false;
 }
 
+void KWinScreenshotBackend::setBackdropDark(bool dark) {
+    const qreal lum = dark ? 0.08 : 0.78;
+    if (m_backdropDark == dark && qFuzzyCompare(m_backdropLuminance, lum))
+        return;
+    ++m_probeGeneration;
+    m_backdropDark = dark;
+    m_backdropLuminance = lum;
+    emit backdropLuminanceChanged();
+}
+
+void KWinScreenshotBackend::resetBackdropProbe() {
+    ++m_probeGeneration;
+    if (!m_backdropDark && qFuzzyCompare(m_backdropLuminance, 0.78))
+        return;
+    m_backdropDark = false;
+    m_backdropLuminance = 0.78;
+    emit backdropLuminanceChanged();
+}
+
+qreal KWinScreenshotBackend::computeRegionLuminance(const QImage &image, const QRect &region) {
+    if (image.isNull())
+        return 0.78;
+    const QRect rect = region.isEmpty() ? image.rect() : region.intersected(image.rect());
+    if (rect.isEmpty())
+        return 0.78;
+
+    static const auto srgbChannel = [](int byteVal) -> double {
+        const double c = std::clamp(byteVal, 0, 255) / 255.0;
+        return c <= 0.04045 ? c / 12.92 : std::pow((c + 0.055) / 1.055, 2.4);
+    };
+
+    const int cols = std::clamp(rect.width(), 1, 24);
+    const int rows = std::clamp(rect.height(), 1, 24);
+    double sum = 0.0;
+    int count = 0;
+    for (int ry = 0; ry < rows; ++ry) {
+        const int py = rect.top() + (ry * rect.height() + rect.height() / 2) / rows;
+        for (int rx = 0; rx < cols; ++rx) {
+            const int px = rect.left() + (rx * rect.width() + rect.width() / 2) / cols;
+            const QColor c = image.pixelColor(std::clamp(px, rect.left(), rect.right()),
+                                              std::clamp(py, rect.top(), rect.bottom()));
+            sum += 0.2126 * srgbChannel(c.red()) + 0.7152 * srgbChannel(c.green()) +
+                   0.0722 * srgbChannel(c.blue());
+            ++count;
+        }
+    }
+    return count > 0 ? std::clamp(sum / count, 0.0, 1.0) : 0.78;
+}
+
+void KWinScreenshotBackend::probeBackdropRegion(const QString &screenName, qreal x, qreal y,
+                                                qreal w, qreal h, qreal screenW, qreal screenH) {
+    if (!isKWinScreenShot2Available() || w <= 1.0 || h <= 1.0)
+        return;
+
+    int pipeFds[2]{-1, -1};
+    if (::pipe2(pipeFds, O_CLOEXEC) != 0)
+        return;
+
+    const quint64 generation = ++m_probeGeneration;
+    auto readFuture = QtConcurrent::run([readFd = pipeFds[0]] { return drainPipeFd(readFd); });
+
+    const QVariantMap options{
+        {QStringLiteral("include-cursor"), false},
+        {QStringLiteral("include-decoration"), true},
+        {QStringLiteral("native-resolution"), false},
+    };
+
+    const auto pending = [&] {
+        QDBusUnixFileDescriptor writeFd;
+        writeFd.giveFileDescriptor(pipeFds[1]);
+        const bool byName = !screenName.isEmpty();
+        QDBusMessage msg = QDBusMessage::createMethodCall(
+            QStringLiteral("org.kde.KWin"), QStringLiteral("/org/kde/KWin/ScreenShot2"),
+            QStringLiteral("org.kde.KWin.ScreenShot2"),
+            byName ? QStringLiteral("CaptureScreen") : QStringLiteral("CaptureActiveScreen"));
+        if (byName)
+            msg << screenName << options << QVariant::fromValue(writeFd);
+        else
+            msg << options << QVariant::fromValue(writeFd);
+        return QDBusConnection::sessionBus().asyncCall(msg, 1500);
+    }();
+
+    auto *dbusWatcher = new QDBusPendingCallWatcher(pending, this);
+    connect(dbusWatcher, &QDBusPendingCallWatcher::finished, this,
+            [this, dbusWatcher, readFuture, generation, x, y, w, h, screenW, screenH]() mutable {
+                dbusWatcher->deleteLater();
+                const QDBusPendingReply<QVariantMap> reply = *dbusWatcher;
+                if (reply.isError()) {
+                    auto *drain = new QFutureWatcher<QByteArray>(this);
+                    connect(drain, &QFutureWatcher<QByteArray>::finished, drain,
+                            &QObject::deleteLater);
+                    drain->setFuture(readFuture);
+                    return;
+                }
+                const QVariantMap results = reply.value();
+                const int imgW = results.value(QStringLiteral("width")).toInt();
+                const int imgH = results.value(QStringLiteral("height")).toInt();
+                const int stride = results.value(QStringLiteral("stride")).toInt();
+                const int rawFormat = results.value(QStringLiteral("format")).toInt();
+
+                auto *futureWatcher = new QFutureWatcher<QByteArray>(this);
+                connect(futureWatcher, &QFutureWatcher<QByteArray>::finished, this,
+                        [this, futureWatcher, generation, imgW, imgH, stride, rawFormat, x, y, w, h,
+                         screenW, screenH] {
+                            futureWatcher->deleteLater();
+                            if (generation != m_probeGeneration)
+                                return;
+                            const QByteArray raw = futureWatcher->result();
+                            const auto format = static_cast<QImage::Format>(rawFormat);
+                            if (imgW <= 0 || imgH <= 0 || stride <= 0 ||
+                                format <= QImage::Format_Invalid || format >= QImage::NImageFormats ||
+                                raw.size() < static_cast<qsizetype>(stride) * imgH) {
+                                return;
+                            }
+                            const QImage view(reinterpret_cast<const uchar *>(raw.constData()),
+                                              imgW, imgH, stride, format);
+                            const qreal sw = safeFactor(screenW, imgW);
+                            const qreal sh = safeFactor(screenH, imgH);
+                            const qreal sx = static_cast<qreal>(imgW) / sw;
+                            const qreal sy = static_cast<qreal>(imgH) / sh;
+                            const QRect subRect(qRound(x * sx), qRound(y * sy),
+                                                std::max(1, qRound(w * sx)),
+                                                std::max(1, qRound(h * sy)));
+                            const qreal lum = computeRegionLuminance(view, subRect);
+                            const bool isDark = lum < 0.36;
+                            if (m_backdropDark != isDark ||
+                                std::abs(m_backdropLuminance - lum) > 0.01) {
+                                m_backdropLuminance = lum;
+                                m_backdropDark = isDark;
+                                emit backdropLuminanceChanged();
+                            }
+                        });
+                futureWatcher->setFuture(readFuture);
+            });
+}
+
 } // namespace klde

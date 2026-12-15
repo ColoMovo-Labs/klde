@@ -64,6 +64,7 @@ Item {
     property color accentColor: "#1769a8"
     property color dimColor: "#e8efff"
     property real dimOpacity: 0
+    property real topSafeMargin: 16
 
     // Bounded translucency follows the shell's effect tier. Keep the digits
     // sharp instead of running a live blur in the authentication process.
@@ -120,7 +121,8 @@ Item {
         return clockInkTop + clockMetrics.tightBoundingRect.height;
     }
     readonly property real clockInkHeight: Math.max(20, clockInkBottom - clockInkTop)
-    readonly property real blockVisualWidth: Math.min(clock.width, Math.max(80, clock.contentWidth, root.showDate && String(root.dateText).length > 0 ? date.contentWidth : 0))
+    readonly property real maxBlockWidth: Math.max(80, root.width - root.edgeMargin * 2)
+    readonly property real blockVisualWidth: Math.min(maxBlockWidth, Math.max(80, clockProbe.implicitWidth, root.showDate && String(root.dateText).length > 0 ? dateProbe.implicitWidth : 0))
     readonly property real blockVisualLeft: {
         const bw = blockVisualWidth;
         const minL = edgeMargin;
@@ -169,20 +171,29 @@ Item {
         text: clock.text
     }
     Text {
+        id: clockProbe
+        visible: false
+        text: root.formattedTimeText
+        textFormat: Text.PlainText
+        lineHeight: clock.lineHeight
+        font: clock.font
+    }
+    Text {
+        id: dateProbe
+        visible: false
+        text: root.dateText
+        textFormat: Text.PlainText
+        font: date.font
+    }
+    Text {
         id: clock
         objectName: "lockAmbientClock"
         visible: !root.freeLayout && root.clockVisible && root.width > 0 && root.height > 0
-        width: Math.max(0, root.width - root.edgeMargin * 2)
-        x: {
-            const bw = root.blockVisualWidth;
-            if (root.clockAlign === "left")
-                return root.blockVisualLeft;
-            if (root.clockAlign === "right")
-                return root.blockVisualLeft - Math.max(0, width - bw);
-            return root.blockVisualLeft - Math.max(0, width - bw) * 0.5;
-        }
+        width: root.blockVisualWidth
+        x: root.blockVisualLeft
         y: {
-            const minTop = root.showDate && root.datePosition === "above" ? date.height + 24 : 16;
+            const safeTop = Math.max(16, root.topSafeMargin);
+            const minTop = root.showDate && root.datePosition === "above" ? safeTop + date.height + 12 : safeTop;
             const visualH = Math.max(24, root.clockLayout === "stacked" ? contentHeight : clockMetrics.tightBoundingRect.height);
             const targetTop = root.height * (root.clockY / 1000.0) - visualH / 2;
             const clampedTop = Math.max(minTop, Math.min(Math.max(minTop, root.height - visualH - 16), targetTop));
@@ -350,7 +361,7 @@ Item {
             const gap = Math.max(8, Math.min(20, root.height * 0.015));
             if (root.datePosition === "below")
                 return Math.min(Math.max(12, root.height - height - 16), root.clockInkBottom + gap);
-            return Math.max(16, root.clockInkTop - height - gap);
+            return Math.max(root.topSafeMargin, root.clockInkTop - height - gap);
         }
         text: root.dateText
         textFormat: Text.PlainText
