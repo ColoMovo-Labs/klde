@@ -93,10 +93,6 @@ ExtensionManagerBackend::ExtensionManagerBackend(WallpaperTheme *wallpaperTheme,
             emit extensionsChanged();
         });
     if (m_language) {
-        connect(m_language, &LocaleVoiceModel::packsChanged, this, [this] {
-            ++m_revision;
-            emit extensionsChanged();
-        });
         connect(m_language, &LocaleVoiceModel::changed, this, [this] {
             ++m_revision;
             emit extensionsChanged();
@@ -108,7 +104,7 @@ ExtensionManagerBackend::ExtensionManagerBackend(WallpaperTheme *wallpaperTheme,
             emit extensionsChanged();
         });
     if (m_state)
-        connect(m_state, &SystemStateModel::snapshotChanged, this, [this] {
+        connect(m_state, &SystemStateModel::changed, this, [this] {
             ++m_revision;
             emit extensionsChanged();
         });
@@ -126,8 +122,7 @@ QVariantList ExtensionManagerBackend::themePacks() const {
         return {};
     const QString locale = m_language ? m_language->locale() : QStringLiteral("zh_CN");
     const QString activeWallpaper =
-        m_state ? m_state->snapshot().toMap().value(QStringLiteral("appearance")).toMap().value(QStringLiteral("wallpaper")).toString()
-                : QString();
+        m_state ? m_state->value(QStringLiteral("appearance.wallpaper")).toString() : QString();
     const QStringList searchDirs = WallpaperTheme::packSearchDirectories();
     QVariantList raw = m_wallpaperTheme->availableThemePacks(locale, m_wallpaperTheme->packRevision());
     QVariantList enriched;
@@ -445,12 +440,7 @@ bool ExtensionManagerBackend::removeUserPack(const QString &kind, const QString 
     }
 
     if (isTheme && m_state) {
-        const auto currentWp = m_state->snapshot()
-                                   .toMap()
-                                   .value(QStringLiteral("appearance"))
-                                   .toMap()
-                                   .value(QStringLiteral("wallpaper"))
-                                   .toString();
+        const auto currentWp = m_state->value(QStringLiteral("appearance.wallpaper")).toString();
         if (currentWp == packId)
             m_state->requestValue(QStringLiteral("appearance.wallpaper"), QStringLiteral("snow"));
     } else if (!isTheme && m_language && m_language->voice() == packId) {
