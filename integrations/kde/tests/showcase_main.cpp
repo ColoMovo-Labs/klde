@@ -362,8 +362,8 @@ Pane {
         return false;
     }
 
+    QGuiApplication::setPalette(pal);
     QQuickWindow win;
-    win.setPalette(pal);
     win.setColor(pal.color(QPalette::Window));
     win.resize(740, 460);
 
